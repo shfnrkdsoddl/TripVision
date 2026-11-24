@@ -67,6 +67,17 @@ TripVision/         # 저장소 최상위 (로컬 경로: D:\dev\TripVision)
 - Python 환경 관리는 **uv**를 쓴다 (`pyproject.toml` + `uv.lock`을 커밋). AI 서버를 처음부터 `Server/ai/`에 두는 이유는 나중에 `Server/api/`를 추가할 때 코드를 옮기지 않기 위해서다.
 - Git은 최상위(`TripVision/`)에서만 관리한다. `App/`, `Server/` 등 하위 폴더에서 `git init` 하지 않는다.
 
+### 서버 구성 결정: Python AI 서버 먼저, Spring은 나중에
+서버는 역할에 따라 둘로 나눈다.
+
+| 서버 | 역할 | 시기 |
+|---|---|---|
+| `Server/ai/` Python (FastAPI → LangGraph) | 대체지 후보 추리기, LLM 선택, 존재 검증 | MVP에서 먼저 |
+| `Server/api/` Spring Boot (Kotlin) | 경로 저장 등 일반 백엔드 | 교육 과정에서 Spring을 배운 뒤 |
+
+- 검토한 대안: (B) 처음부터 Spring과 Python을 함께 두고 Spring이 AI 서버를 호출, (C) Spring 하나로 구성하고 JVM 라이브러리(Spring AI 등)로 LLM 호출.
+- 고른 이유: MVP의 핵심인 AI 추천과 검증 결과물이 가장 빨리 나온다. LLM 도구(LangGraph 등)는 Python 생태계가 가장 앞서 있다. Spring은 배운 뒤 붙여서 "역할에 따라 서버를 나눴다"는 구조로 확장한다.
+
 ## 5. MVP 범위
 
 1. Kotlin 앱: 부산 관광지 몇 곳으로 경로를 만들고 보여 주기
@@ -74,6 +85,15 @@ TripVision/         # 저장소 최상위 (로컬 경로: D:\dev\TripVision)
 3. AI 서버: 같은 경로 맥락에서 실내 대체지를 LLM이 고르고 이유를 설명
 4. 검증: 추천 장소가 TourAPI 데이터에 실제로 있는지 확인
 5. 앱에서 "대체지로 바꾸기", 시연 영상 촬영
+
+### AI 서버 개발 순서 (전후 비교를 위해)
+1. FastAPI 뼈대 + `/health` (완료)
+2. TourAPI로 부산 관광지 데이터를 받아 로컬 파일로 저장 (검증의 기준 데이터)
+3. **기준선:** LangGraph 없이 LLM 한 번 호출로 대체지 추천
+4. LangGraph로 나누기: 후보 추리기 → LLM 선택 → 존재 검증 → 실패하면 재시도
+5. 3과 4를 같은 조건에서 측정해 비교 (존재하지 않는 장소 추천 비율, 응답 시간)
+
+- 3을 일부러 거치는 이유: 포트폴리오의 "전" 수치를 만들고, LangGraph를 도입해야 하는 근거(검증·재시도 흐름)를 직접 확인하기 위해서다.
 
 ### MVP에서 하지 않는 것
 게시판·동행 모집, 회원 평가, 로그인, 날씨 외의 이상 상황, 원본 Java 코드 이식
