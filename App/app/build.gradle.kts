@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.shp.myapplication"
+    namespace = "com.shp.tripvision"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.shp.myapplication"
+        applicationId = "com.shp.tripvision"
         minSdk = 28
         targetSdk = 37
         versionCode = 1

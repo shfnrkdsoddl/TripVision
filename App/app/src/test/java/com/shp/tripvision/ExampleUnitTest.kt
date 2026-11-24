@@ -1,4 +1,4 @@
-package com.shp.myapplication
+package com.shp.tripvision
 
 import org.junit.Test
 

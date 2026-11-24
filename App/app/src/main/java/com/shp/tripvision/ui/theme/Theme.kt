@@ -1,4 +1,4 @@
-package com.shp.myapplication.ui.theme
+package com.shp.tripvision.ui.theme
 
 import android.app.Activity
 import android.os.Build

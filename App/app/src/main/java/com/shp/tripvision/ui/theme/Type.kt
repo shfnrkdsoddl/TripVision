@@ -1,4 +1,4 @@
-package com.shp.myapplication.ui.theme
+package com.shp.tripvision.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

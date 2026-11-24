@@ -1,4 +1,4 @@
-package com.shp.myapplication.ui.theme
+package com.shp.tripvision.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
