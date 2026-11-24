@@ -1,0 +1,31 @@
+# ===== 비밀 정보 (API 키) =====
+# 키는 절대 커밋하지 않는다. 예시는 .env.example 로 남긴다.
+.env
+.env.*
+!.env.example
+local.properties
+
+# ===== 개인용 Claude Code 지침 =====
+CLAUDE.local.md
+
+# ===== Python (Server/ai) =====
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===== Android (App) =====
+# 세부 항목은 App/.gitignore 에서 관리한다.
+.gradle/
+build/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ===== IDE / OS =====
+.vscode/
+.DS_Store
+Thumbs.db
