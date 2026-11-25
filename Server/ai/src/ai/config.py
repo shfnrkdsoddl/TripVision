@@ -10,5 +10,8 @@ class Settings(BaseSettings):
     tour_api_key: str = ""
     kma_api_key: str = ""
 
+    # LLM (OpenAI). 키는 .env에만 둔다.
+    openai_api_key: str = ""
+
 
 settings = Settings()
