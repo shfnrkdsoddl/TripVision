@@ -65,6 +65,10 @@ TripVision/         # 저장소 최상위 (로컬 경로: D:\dev\TripVision)
     └── api/        # (나중에) Spring Boot (Kotlin)
 ```
 - Python 환경 관리는 **uv**를 쓴다 (`pyproject.toml` + `uv.lock`을 커밋). AI 서버를 처음부터 `Server/ai/`에 두는 이유는 나중에 `Server/api/`를 추가할 때 코드를 옮기지 않기 위해서다.
+- **스마트 앱 컨트롤이 켜진 Windows 장치**에서는 uv가 받는 Python 빌드와 `uvicorn.exe` 같은 실행 파일이 서명이 없어 차단된다(os error 4551). 이런 장치에서는 아래처럼 실행한다. 다른 장치에서는 README의 기본 명령(`uv run uvicorn ...`)을 그대로 쓴다.
+  1. python.org 공식 Python 3.12(서명됨)를 설치한다: `winget install --id Python.Python.3.12 -e --scope user`
+  2. uv가 직접 Python을 받지 않게 사용자 환경 변수 `UV_PYTHON_PREFERENCE=only-system`을 설정한다.
+  3. 실행 파일 대신 모듈로 서버를 실행한다: `uv run python -m uvicorn ai.main:app --reload`
 - Git은 최상위(`TripVision/`)에서만 관리한다. `App/`, `Server/` 등 하위 폴더에서 `git init` 하지 않는다.
 
 ### 서버 구성 결정: Python AI 서버 먼저, Spring은 나중에
