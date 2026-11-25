@@ -15,5 +15,16 @@ uv sync
 uv run uvicorn ai.main:app --reload
 ```
 
+## 장소 데이터 수집 (TourAPI)
+
+```powershell
+uv run python -m ai.collect_places
+```
+
+- 부산 장소 목록(모든 관광 타입)과 대체 후보 타입의 설명글을 `data/places_busan.json`에 저장한다. `data/`는 git에 올리지 않는다.
+- 설명글은 장소마다 1회 호출이라 하루 한도를 넘는다. 기본 900회까지 받고 멈추며, 다음 날 같은 명령을 다시 실행하면 이어서 받는다.
+
+## 서버 확인
+
 - 상태 확인: http://127.0.0.1:8000/health
 - API 문서(자동 생성): http://127.0.0.1:8000/docs
