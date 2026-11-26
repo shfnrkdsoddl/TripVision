@@ -137,6 +137,9 @@ TripVision/         # 저장소 최상위 (로컬 경로: D:\dev\TripVision)
 | 경로 저장 | 앱 안 Room | 로그인 없이 바로 동작. 추천 요청 때 경로를 함께 보낸다. Spring 서버가 생기면 동기화를 붙인다 |
 | 앱 구조 | Compose + MVVM + Hilt + Retrofit + Room | 국내 Android 채용에서 가장 흔한 조합이라 면접에서 바로 설명할 수 있다 |
 | 앱·서버 API 약속 | FastAPI가 자동 생성하는 OpenAPI 문서(`/docs`)를 기준으로 한다 | 서버 코드가 곧 명세라 문서와 구현이 어긋나지 않는다 |
+| 화면 설계 (11-26) | 와이어프레임 v0: `docs/design/2026-11-26-wireframe-v0.png` ([Figma](https://www.figma.com/design/QIcTifUcqpR0jW0NCUGEDH)). 하단 탭 3개(내 경로/탐색/설정), 드로어·스플래시 없음, 장소 상세·추천은 바텀시트 | 이유는 `docs/devlog.md` 11-26 참고. 와이어프레임은 덮어쓰지 않고, 구현 후에는 앱이 기준 |
+| 화면 이동 (11-26) | Navigation Compose | 자료와 채용 공고에서 가장 흔하다 |
+| Hilt 도입 시점 (11-26) | 첫 화면을 수동 의존성 주입으로 완성한 뒤 | 직접 연결해 본 뒤 바꾸면 Hilt가 대신해 주는 일을 설명할 수 있다 |
 
 ### LLM 결정 (2026-11-25)
 - **제공자: OpenAI.** 가격은 Claude와 등급별로 거의 같아(저가 $0.10/$0.50, 중간 $2/$10 per 1M 토큰) 가격으로는 차이가 없었고, 중저가 등급(Terra $1/$5)이 하나 더 있다.
