@@ -14,6 +14,70 @@ YYYY-MM-DD (요일)
 -->
 
 
+2026-11-28 (토)
+========================================
+
+### 한 일
+- Android 폴더 구조를 정했다.
+- 데이터 모델을 작성했다: `Place`, `PlaceType`, `Route`, `RouteStop` (`data/model/`)
+- 경로 저장소를 작성했다: `RouteRepository` 인터페이스 + `FakeRouteRepository` (`data/repository/`)
+  - 가짜 데이터는 수집한 실제 부산 장소 7곳(실제 contentId·좌표)으로 경로 2개를 만들었다. "부산 1박 2일"의 감천문화마을 13:00이 비 예보 시나리오 대상이다.
+- Android Studio의 코드 검사 설정(`.idea/inspectionProfiles`)을 git에서 제외했다.
+
+### 결정 (무엇을, 왜)
+- **폴더 구조: `data`는 종류별(model, repository, 나중에 local·remote), `ui`는 화면별(routelist, routedetail, routeedit, search, recommend, settings), `navigation`은 따로.** 데이터는 출처(가짜 → Room → 서버)가 바뀌는 단위라 종류로, 화면은 기능 단위로 작업하므로 화면별로 묶었다. 빈 폴더·파일은 미리 만들지 않는다.
+- **2021년 `Route` 구조를 다시 설계했다.**
+  | 2021 | 문제 | 이번 |
+  |---|---|---|
+  | `String spots` (장소 목록을 문자열 하나에) | 순서 변경·장소별 시각·장소 교체가 어렵고, 한 칸에 값 하나 원칙에 어긋남 | `List<RouteStop>` |
+  | `String routeDate`, `departureTime`, `arrivalTime` | 하루짜리만 표현, 장소별 방문 시각 없음 (비 예보는 장소별 시각 기준) | `startDate: LocalDate`, `RouteStop.visitAt: LocalDateTime` |
+  | `String theme` | 테마는 이제 장소의 속성(분류 코드) | 삭제 |
+  | `String userId` | 로그인이 MVP에 없음 | 삭제 (Spring 서버 때 추가) |
+  | (없음) | 경로 이름 표시 불가 | `title` 추가 |
+- **모델은 모두 `val` + `List`, 값을 바꿀 때는 `copy()`.** Compose는 새 객체로 바뀌어야 변화를 알아채므로, 객체 안의 값만 바꾸면 화면이 갱신되지 않는 버그가 생긴다.
+- **`RouteStop`에 `id: Long` 추가.** `order`는 순서를 바꾸면 같이 바뀌어서, 대체지 교체 대상 지정·`LazyColumn` key·Room 기본 키로 쓸 수 없다.
+- **`RouteStop`에 `Place`를 통째로(필요한 필드만) 저장.** 11-26 수집에서 하루 사이 장소 8곳이 사라졌다. `contentId`만 저장하면 서버 데이터에서 사라진 장소를 경로 화면에 표시할 수 없다.
+- **머무는 시간(`stayMinutes`)은 지금 넣지 않는다.** "출발 30분 전 알림" 단계에서 추가한다.
+- **장소 타입은 문자열 대신 `PlaceType` enum** (TourAPI `contentTypeId` + 표시 이름, `fromId()`로 변환). 타입 필터·실내 판단처럼 값을 비교하는 로직에서 오타를 막는다.
+- **Repository = 화면이 데이터를 요청하는 단 하나의 창구.** 화면(ViewModel)은 `RouteRepository` 인터페이스만 알고, 구현(가짜/Room/서버)은 바깥에서 넣어 준다. 이 "넣어 주는 일"을 자동화하는 것이 Hilt다.
+- **`getRoutes()`는 `asStateFlow()`로 읽기 전용으로 내보낸다.** 목록은 Repository 안에서만 바뀌게 한다.
+- **`saveRoute()`는 같은 id면 교체, 없으면 추가.** 경로 편집 후 저장할 때 경로가 두 개로 늘지 않게.
+
+### 수치 (측정 조건 포함)
+- 없음
+
+### 문제와 해결
+- **`FakeRouteRepository`를 `interface`로 선언함** → 메뉴판(약속)만 있고 실제 객체를 만들 수 없다. `class`로 바꾸고 `override`로 내용을 채웠다.
+- **컴파일 오류 `Return type of 'getRoutes' is not a subtype...`, `inferred type is 'Route', but 'String' was expected`** → 목록을 `listOf("부산1박2일", ...)`처럼 문자열로 만들어 `List<String>`이 됐다. 실제 `Route` 객체로 목록을 만들어 해결했다. 오류 두 개의 원인이 한 줄이었다.
+
+### 다음에 할 일
+- `RouteListViewModel` + `RouteListScreen` ("내 경로" 화면, Hilt 없이 직접 연결)
+- Navigation Compose 의존성 추가와 하단 탭 3개 뼈대 (`kotlinx.serialization` 플러그인 포함)
+- Hilt 도입
+- 실내 판단 규칙 (`docs/data-notes.md`의 "내일 정할 것")
+- 데이터 스냅샷 압축을 개인 클라우드에 올리기
+
+
+2026-11-27 (금)
+========================================
+
+### 한 일
+- AGP를 9.5.2에서 9.5.3으로 업데이트했다. (디버그 빌드·단위 테스트 통과 확인)
+- 저장소 README 뼈대를 작성했다. (다른 장치에서 작업)
+
+### 결정 (무엇을, 왜)
+- 없음
+
+### 수치 (측정 조건 포함)
+- 없음
+
+### 문제와 해결
+- 없음
+
+### 다음에 할 일
+- Android 데이터 모델부터 시작
+
+
 2026-11-26 (목)
 ========================================
 
