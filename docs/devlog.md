@@ -14,6 +14,43 @@ YYYY-MM-DD (요일)
 -->
 
 
+2026-11-29 (일)
+========================================
+
+### 한 일
+- lifecycle을 2.11.1로 올리고 `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose`를 추가했다.
+- **"내 경로" 화면을 완성했다:** `RouteListViewModel` + `RouteListScreen`. 가짜 저장소의 경로 2개가 실제 기기에서 카드로 보인다. 처음으로 **데이터 → ViewModel → 화면** 흐름이 앱에서 동작한다.
+  - 로딩(가운데 진행 표시), 빈 상태(안내 문구 + "첫 경로 만들기"), 목록(카드: 제목 + "12월 6일(일) ~ 7일(월) · 장소 6곳") 세 상태
+  - 빈 상태 `@Preview`
+- 화면 공용 날짜·시각 형식 `ui/util/DateTimeFormat.kt`를 만들었다.
+- `MainActivity`에서 템플릿 대신 "내 경로" 화면을 띄운다. (탭 없이 임시)
+- (약 1시간은 자기소개서 PPT 작업)
+
+### 결정 (무엇을, 왜)
+- **UiState는 `data class` 하나 (`isLoading`, `routes`).** 빈 상태는 따로 필드를 두지 않고 `!isLoading && routes.isEmpty()`로 판단한다.
+- **ViewModel은 `stateIn(viewModelScope, WhileSubscribed(5_000), 초기값)`으로 `StateFlow`를 만든다.** 화면이 안 보이면 5초 뒤 수집을 멈추고, 화면 회전처럼 잠깐 끊기는 경우에는 유지한다 (Google 권장값).
+- **Hilt 없이 `viewModelFactory { initializer { ... } }`로 Repository를 직접 넣었다.** 화면마다 공장을 만들고 구현을 직접 생성해야 하는 불편이 Hilt 도입의 근거가 된다.
+- **화면을 두 단계로 나눴다:** `RouteListScreen`(ViewModel에서 상태를 꺼냄) / `RouteListContent`(받은 상태로 그리기만). ViewModel 없이 `@Preview`를 만들 수 있고, 화면 이동은 `onRouteClick` 같은 함수로만 받아 Navigation에서 정한다.
+- **날짜 형식은 `ui/util`에 모으고 확장 함수(`toMonthDay()`, `toDay()`, `toShortDate()`, `toTime()`)로 꺼내 쓴다.** 여러 화면에서 같은 형식을 쓰므로 한곳에서 관리한다. `DateTimeFormatter`는 불변이라 최상위에 한 번 만들어 재사용한다 (Composable 안에서 매번 만들지 않음). `Locale.KOREAN` 고정으로 휴대폰 언어와 관계없이 "(토)"로 표시한다.
+- **카드 부제 조합(`Route.summary()`)은 화면 파일에 둔다.** 형식은 공용, 조합 규칙은 그 화면만의 것이다.
+- **탭 뼈대는 다음으로 미뤘다.** 템플릿의 `NavigationSuiteScaffold` 안에 `Scaffold`가 이미 있어, 화면의 `Scaffold`까지 넣으면 3겹이 되어 하단 여백이 이중으로 생긴다. Navigation Compose를 붙일 때 정리한다.
+- **날씨 칩("비 예보 1곳")은 기상청 연동 뒤에 추가.**
+
+### 수치 (측정 조건 포함)
+- 없음
+
+### 문제와 해결
+- **Gradle·Kotlin 데몬이 메모리를 약 2.5GB 차지 (메모리 사용률 91%)** → 명령줄 빌드 확인 때 뜬 데몬이 빌드 후에도 남아 있었다. 빌드 확인 뒤 `gradlew --stop`으로 끄기로 했다.
+- **와이어프레임의 요일 오류:** 2026-12-06을 "(토)"로 적었지만 실제로는 일요일이다. 앱은 `LocalDate`로 계산해 올바르게 표시한다. (와이어프레임은 덮어쓰지 않는 원칙이라 그대로 둔다)
+
+### 다음에 할 일
+- Navigation Compose 의존성 + 하단 탭 3개 뼈대 (내 경로 / 탐색 / 설정), 템플릿 코드 정리
+- Hilt 도입 (`Factory` 제거)
+- 실내 판단 규칙 (`docs/data-notes.md`의 "내일 정할 것")
+- 기상청 클라이언트 (격자 변환)
+- 데이터 스냅샷 압축을 개인 클라우드에 올리기
+
+
 2026-11-28 (토)
 ========================================
 
