@@ -8,6 +8,7 @@
 1. 분류 코드 규칙(indoor_rules)으로 실내 / 야외 / 애매를 나눈다.
 2. 애매한 곳만 LLM이 이름·분류·설명글을 읽고 indoor / outdoor / mixed로 판단한다.
    결과는 캐시에 저장해 다시 실행해도 같은 장소는 다시 부르지 않는다.
+3. 직접 검수한 장소(review/indoor_manual.json)는 사람 판단으로 덮어쓴다. (source: manual)
 - 장소 스냅샷(places_busan.json)은 읽기만 한다. 측정은 같은 스냅샷으로 해야 하기 때문이다.
 """
 import argparse
@@ -23,9 +24,18 @@ from ai.llm import LlmError, OpenAIResponses
 LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
 LLM_CACHE_FILE = DATA_DIR / "indoor_llm_cache.json"
 LABELS_FILE = DATA_DIR / "indoor_labels.json"
+# 직접 검수 결과. 사람이 만든 작은 기준 데이터라 git에 올린다 (data/와 달리 다시 받을 수 없음).
+MANUAL_FILE = DATA_DIR.parent / "review" / "indoor_manual.json"
 
 MODEL = "gpt-5.4-mini"
 OVERVIEW_MAX_CHARS = 800  # 설명글이 길면 앞부분만 보낸다 (토큰 절약)
+
+# 프롬프트를 바꾸면 버전을 올린다. 캐시의 버전이 다르면 다시 분류한다.
+#   v1 (11-30): "주요 관람·활동 대부분"이 실내인가  ← 사용 중
+#   v2 (11-30, 쓰지 않음): "그곳에 가는 주된 목적"이 실내인가 + 예시(전망·거리 → 야외).
+#       새 검수 표본에서 v1과 3단계 일치가 같고(15/25), 후보 여부 일치는 더 낮았다(16 vs 18/25).
+#       예시를 지나치게 일반화해 부산타워(실내 전망대)를 야외로 판단했다. (docs/data-notes.md)
+PROMPT_VERSION = 1
 
 SYSTEM_PROMPT = """너는 부산 관광지 데이터를 분류한다.
 비가 오는 날 여행 일정을 대신할 장소를 찾기 위해, 장소가 실내인지 판단한다.
@@ -79,7 +89,10 @@ def main() -> None:
     print(f"스냅샷 {snapshot['meta']['collected_at']}: 후보 {len(places)}건 중 제외 {len(excluded)}건 → {len(candidates)}건")
     print(f"  규칙: {dict(Counter(rule.values()))}")
 
-    cache: dict[str, dict] = _read_json(LLM_CACHE_FILE, {})
+    # 프롬프트 버전이 다른 캐시는 쓰지 않는다 (버전 표시가 없으면 v1)
+    cache: dict[str, dict] = {
+        k: v for k, v in _read_json(LLM_CACHE_FILE, {}).items() if v.get("prompt_version", 1) == PROMPT_VERSION
+    }
     todo = [p for p in ambiguous if p["contentid"] not in cache]
     if args.limit is not None:
         todo = todo[: args.limit]
@@ -95,12 +108,13 @@ def main() -> None:
             except (LlmError, OSError) as e:
                 print(f"  ! 중단 ({p['title']}): {e}")
                 break
-            cache[p["contentid"]] = {**result, "usage": usage.to_dict()}
+            cache[p["contentid"]] = {**result, "prompt_version": PROMPT_VERSION, "usage": usage.to_dict()}
             if i % 20 == 0:
                 _write_json(LLM_CACHE_FILE, cache)
                 print(f"    {i}/{len(todo)}")
         _write_json(LLM_CACHE_FILE, cache)
 
+    manual: dict[str, dict] = _read_json(MANUAL_FILE, {}).get("labels", {})
     labels, pending = {}, 0
     for p in candidates:
         cid = p["contentid"]
@@ -111,6 +125,9 @@ def main() -> None:
         else:
             labels[cid] = {"indoor": "ambiguous", "source": "pending"}
             pending += 1
+        if cid in manual:
+            # 직접 검수한 장소는 사람 판단을 쓴다. 규칙·LLM 결과는 비교용으로 남긴다.
+            labels[cid] = {"indoor": manual[cid]["indoor"], "source": "manual", "auto": labels[cid]["indoor"]}
         labels[cid].update(title=p["title"], lcls3=p["lcls3"], weak=is_weak(p))
 
     used = [cache[p["contentid"]]["usage"] for p in ambiguous if p["contentid"] in cache]
@@ -121,11 +138,14 @@ def main() -> None:
             "created_at": datetime.now(KST).isoformat(timespec="seconds"),
             "snapshot_collected_at": snapshot["meta"]["collected_at"],
             "model": MODEL,
+            "prompt_version": PROMPT_VERSION,
             "excluded": len(excluded),
             "candidates": len(candidates),
             "rule_counts": dict(Counter(rule.values())),
             "final_counts": dict(final),
             "weak": sum(1 for v in labels.values() if v["weak"]),
+            "source_counts": dict(Counter(v["source"] for v in labels.values())),
+            "manual_changed": sum(1 for v in labels.values() if v["source"] == "manual" and v["auto"] != v["indoor"]),
             "llm_calls": len(used),
             "llm_tokens": tokens,
             "llm_seconds_avg": round(sum(u["seconds"] for u in used) / len(used), 2) if used else None,

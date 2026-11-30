@@ -1,0 +1,355 @@
+{
+ "_설명": "실내 판단 직접 검수 결과 (2026-11-30). classify_indoor가 규칙·LLM보다 우선 적용한다. 표본 1은 기준을 정하기 전, 표본 2는 LLM 답을 보지 않고 판단했다.",
+ "labels": {
+  "1756609": {
+   "title": "부산 국제수산물도매시장",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "337442": {
+   "title": "연등사(부산)",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "3353856": {
+   "title": "해월전망대",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "3511000": {
+   "title": "주식회사 놀핏",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": "장소가 아니라 프로그램 운영 업체"
+  },
+  "2470024": {
+   "title": "삼진어묵 체험·역사과학관",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "3375297": {
+   "title": "태종대 오션플라잉 테마파크",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": "짚라인이 목적이면 야외"
+  },
+  "1942245": {
+   "title": "김민부전망대",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "1608673": {
+   "title": "부산진일신여학교",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "1607286": {
+   "title": "문화공감 수정(부산 수정동 일본식 가옥)",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "127151": {
+   "title": "부산 차이나타운",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "outdoor",
+   "note": "혼합일 수도 (식당)"
+  },
+  "2705325": {
+   "title": "해운대리버크루즈",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "1358310": {
+   "title": "부산종합운동장",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "1117817": {
+   "title": "송정전통재래시장",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "1303709": {
+   "title": "애플아울렛",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "3442423": {
+   "title": "부산기후변화체험교육관",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "3511057": {
+   "title": "주식회사뷰티홀릭",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "3061044": {
+   "title": "을숙도인라인스케이트장",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "1304431": {
+   "title": "해운대 로데오거리",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": "차이나타운과 흡사"
+  },
+  "2994680": {
+   "title": "클럽디 오아시스",
+   "indoor": "outdoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "1607655": {
+   "title": "부산공동어시장",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "128053": {
+   "title": "선암사(부산)",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "3544138": {
+   "title": "부네치아 선셋 전망대",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "2663155": {
+   "title": "죽성드림세트장",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": "실내 갤러리"
+  },
+  "2381553": {
+   "title": "부산영화촬영스튜디오",
+   "indoor": "indoor",
+   "sample": 1,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "2815627": {
+   "title": "롯데월드 어드벤처 부산",
+   "indoor": "mixed",
+   "sample": 1,
+   "llm_v1": "mixed",
+   "note": "대부분의 기구가 야외"
+  },
+  "1878218": {
+   "title": "부평깡통시장",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "304695": {
+   "title": "마하사(부산)",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "2669544": {
+   "title": "역사의 디오라마",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "2789678": {
+   "title": "금정산성 막걸리",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "2456224": {
+   "title": "렛츠런파크 부산경남",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "3015559": {
+   "title": "히어로테마파크 정관점",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "1277679": {
+   "title": "부산타워",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "1942239": {
+   "title": "초량교회",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "1942299": {
+   "title": "남선창고터",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "3064821": {
+   "title": "자갈치 크루즈",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "127004": {
+   "title": "해운대 관광특구",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "131715": {
+   "title": "부산 아시아드주경기장",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "2776286": {
+   "title": "정관신도시시장",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "2532877": {
+   "title": "신세계사이먼 부산 프리미엄 아울렛",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": "매장은 실내"
+  },
+  "3336060": {
+   "title": "국립청소년생태센터",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": "숙소는 실내, 활동은 야외"
+  },
+  "2660770": {
+   "title": "부산 치유의 숲",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "3060820": {
+   "title": "몽키몽키롤러장",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "3511011": {
+   "title": "주식회사아래모래",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "indoor",
+   "note": ""
+  },
+  "2875886": {
+   "title": "좌동재래시장",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "319563": {
+   "title": "성암사(부산)",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "2721158": {
+   "title": "천마산하늘전망대",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  },
+  "3015226": {
+   "title": "부산자연곤충마을",
+   "indoor": "mixed",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "2456767": {
+   "title": "F1963",
+   "indoor": "indoor",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": "실내 위주지만 야외 정원 있음"
+  },
+  "2755676": {
+   "title": "구포 어린이교통공원",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "mixed",
+   "note": ""
+  },
+  "1608716": {
+   "title": "온정개건비",
+   "indoor": "outdoor",
+   "sample": 2,
+   "llm_v1": "outdoor",
+   "note": ""
+  }
+ }
+}
