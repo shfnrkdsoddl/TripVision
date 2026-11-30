@@ -24,6 +24,10 @@ YYYY-MM-DD (요일)
   - 실행 스크립트 `classify_indoor.py`: 애매한 195건만 `gpt-5.4-mini`로 분류하고 캐시에 저장, 결과는 `data/indoor_labels.json`.
 - **기상청 단기예보 클라이언트 `kma.py`를 만들었다.** 위경도 → 격자 변환, 최근 발표 시각 계산, 방문 시각의 비 예보 판단.
 - **실내 판단을 직접 검수했다 (25건 × 2회).** 1차 결과를 보고 프롬프트 v2(주된 목적 기준)를 만들어 다시 분류한 뒤, 겹치지 않는 2차 표본으로 v1과 v2를 비교했다. 검수 50건은 `Server/ai/review/indoor_manual.json`에 저장해 최종 결과에 반영했다.
+- (주 PC) 다른 장치의 `data/`(실내 판단 결과·LLM 캐시)를 옮겨 오고, 검수 반영본을 `classify_indoor.py`로 다시 만들었다. LLM 호출 0회로 같은 결과(실내 246 / 혼합 81 / 야외 296)를 확인했다.
+- (주 PC) **하단 탭 3개 뼈대:** Navigation Compose 2.10.2 + `kotlinx.serialization`. `navigation/`에 `Routes.kt`(화면 주소), `TopLevelDestination.kt`(탭 3개), `TripVisionApp.kt`(NavigationSuiteScaffold + NavHost). 탐색·설정은 빈 화면. 템플릿 코드를 정리해 `MainActivity`는 진입점만 남았다.
+- (주 PC) **Hilt 도입:** Hilt 2.60.1, KSP 2.3.14, androidx.hilt 1.4.0. Gradle 설정은 Claude가, 코드 6단계는 직접 작성했다. `TripVisionApplication`(`@HiltAndroidApp`), Manifest, `MainActivity`(`@AndroidEntryPoint`), `FakeRouteRepository`(`@Inject constructor`), `di/RepositoryModule`(`@Binds @Singleton`), `RouteListViewModel`(`@HiltViewModel`) + `hiltViewModel()`. ViewModel의 `Factory`를 지웠다.
+- **1주차 계획한 앱·서버 작업을 모두 마쳤다.**
 
 ### 결정 (무엇을, 왜)
 - **사후면세점 900건은 대체 후보에서 뺀다.** 약국·이불가게 같은 개별 상점이라 여행 대체지가 아니다.
@@ -36,6 +40,12 @@ YYYY-MM-DD (요일)
 - **LLM 호출은 SDK 없이 httpx로 직접.** 의존성을 늘리지 않고, 제공자를 바꿀 때 `llm.py` 하나만 바꾸면 되게 했다.
 - **기상청: 단기예보만 쓴다.** 약 3일치라 내일·모레 경로까지 볼 수 있어 MVP 시나리오에 충분하다. 초단기예보는 필요해지면 추가한다.
 - **비 예보 기준: 강수형태(비·비/눈·눈·소나기) 또는 강수확률 70% 이상.** 2021 원본과 같은 기준이라 비교하기 쉽다. 70은 설정값(`RAIN_POP_THRESHOLD`)으로 뒀다.
+- **화면 주소는 문자열 대신 `@Serializable` 타입.** 예전 `"route_detail/{id}"` 방식은 오타를 실행해야 알 수 있다. 넘길 값이 없는 화면은 `object`, 값이 있는 화면은 `data class`로 만든다.
+- **하단 탭 이동은 표준 공식 `popUpTo(시작 화면){ saveState = true }` + `launchSingleTop` + `restoreState`.** 탭을 바꿔도 뒤로 가기 기록이 쌓이지 않고, 탭으로 돌아오면 스크롤 등 상태가 복원된다.
+- **Hilt를 도입한 이유:** 직접 연결(ViewModel Factory)은 ① 화면마다 Factory가 반복되고 ② **Factory마다 Repository를 새로 만들어 화면끼리 데이터가 어긋난다**(편집 화면에서 저장한 경로가 목록에 안 보임). Room·OkHttp처럼 하나만 있어야 하는 자원이 여러 개 생기는 문제도 있다. Hilt는 객체의 생성과 수명(스코프)을 선언 한 곳에서 관리해, Repository를 앱 전체에서 하나(`@Singleton`)로 공유하고 인터페이스와 구현의 연결을 `RepositoryModule` 한 곳에 모은다. 가짜 저장소를 Room으로 바꿀 때 `@Binds` 한 줄만 바꾸면 된다.
+- **Hilt의 비용도 기록:** 빌드 시간 증가(KSP 코드 생성), 연결이 코드에 직접 안 보임, 낯선 오류 메시지(대신 실행 전 컴파일 시점에 잡힘). Hilt 없이도 Application에 객체를 하나 두는 수동 DI(AppContainer)로 해결할 수 있지만, 화면과 객체가 늘수록 관리 코드를 손으로 써야 한다. 이 앱은 화면 6개 이상 + 데이터 출처가 가짜 → Room → 서버로 바뀌므로 도입한다.
+- **Hilt 코드는 직접 작성.** Claude가 처음에 코드까지 바꾸다가 멈추고 Gradle 설정만 남겨 되돌린 뒤, 6단계를 직접 작성했다. 면접에서 설명할 수 있어야 하기 때문이다.
+- **`@Inject`는 `javax.inject`로 통일.** Hilt 최신 버전은 `jakarta.inject`도 지원하지만, `@Singleton`과 공식 문서 예제가 `javax`라 한 가지로 맞췄다.
 
 ### 수치 (측정 조건 포함)
 - **실내 판단** (스냅샷 2026-11-26 22:19, 후보 623건): 규칙 실내 181 / 야외 247 / 애매 195 → LLM(v1) 후 실내 243 / 혼합 85 / 야외 295 → 검수 50건 반영 후 **실내 246 / 혼합 81 / 야외 296**, `weak` 33건
@@ -52,10 +62,14 @@ YYYY-MM-DD (요일)
 - **프롬프트 캐시가 적용되지 않음 (cached 0)** → 시스템 프롬프트가 캐시 최소 길이(1,024토큰)보다 짧다. 실내 분류는 비용이 작아 그대로 두고, 후보 목록이 들어가는 대체지 추천에서 캐시를 다시 확인한다.
 - **1차 검수 92%가 2차에서는 60%** → 1차 표본을 보고 프롬프트를 고쳤기 때문에, 그 표본으로 다시 재면 좋게 나올 수밖에 없다. 평가는 튜닝에 쓰지 않은 표본으로만 한다. 남은 불일치는 대부분 "혼합"과의 한 칸 차이였고, 사람 판단끼리도 갈렸다(같은 5일장을 야외/혼합으로 다르게 판단).
 - **프롬프트 예시가 오히려 오답을 만듦** → v2의 "전망 → 야외" 예시 때문에 실내 전망대인 부산타워를 야외로 판단했다. 예시는 규칙처럼 일반화되므로 넣을 때 조심한다.
+- **설정 화면 이름을 바꾼 뒤 명령줄 빌드 실패 (`Unresolved reference 'SettingScreen'`)** → `SettingScreen`을 `SettingsScreen`으로 바꾸면서 `TripVisionApp.kt`에 예전 이름의 import가 남았다. 이름은 `Shift+F6`(Rename)으로 바꿔야 쓰는 곳까지 함께 바뀐다.
 
 ### 다음에 할 일
-- Navigation Compose + 하단 탭 3개 뼈대, Hilt 도입 (주 PC)
-- 데이터 스냅샷 압축을 개인 클라우드에 올리기
+- (2주차) 평가 시나리오 세트 설계: 경로 20~30개 + 기대 조건. 튜닝용과 평가용 표본을 나눈다 (11-30 검수에서 배운 점)
+- (2주차) LLM 단일 호출 기준선 → "전" 수치
+- (2주차) 앱: 경로 상세 화면, 경로 만들기 화면
+- `RouteListViewModel.kt` 끝의 빈 줄 정리
+- 데이터 스냅샷(`data/` 전체, 실내 판단 결과 포함)을 날짜 붙여 압축해 개인 클라우드에 올리기
 
 
 2026-11-29 (일)
