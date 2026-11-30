@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     tour_api_key: str = ""
     kma_api_key: str = ""
 
+    # 비 예보 기준: 강수확률(%)이 이 값 이상이면 비 예보로 본다. (강수형태가 비·눈이면 확률과 관계없이 비 예보)
+    rain_pop_threshold: int = 70
+
     # LLM (OpenAI). 키는 .env에만 둔다.
     openai_api_key: str = ""
 
