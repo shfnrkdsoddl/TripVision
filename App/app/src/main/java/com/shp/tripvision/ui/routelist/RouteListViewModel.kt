@@ -2,11 +2,10 @@ package com.shp.tripvision.ui.routelist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.shp.tripvision.data.model.Route
-import com.shp.tripvision.data.repository.FakeRouteRepository
 import com.shp.tripvision.data.repository.RouteRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -17,7 +16,8 @@ data class RouteListUiState(
     val routes: List<Route> = emptyList(),
 )
 
-class RouteListViewModel(repository: RouteRepository) : ViewModel() {
+@HiltViewModel
+class RouteListViewModel @Inject constructor(repository: RouteRepository) : ViewModel() {
     val uiState: StateFlow<RouteListUiState> = repository.getRoutes()
         .map { routes -> RouteListUiState(isLoading = false, routes = routes) }
         .stateIn(
@@ -26,9 +26,5 @@ class RouteListViewModel(repository: RouteRepository) : ViewModel() {
             initialValue = RouteListUiState(),
         )
 
-    companion object {
-        val Factory = viewModelFactory {
-            initializer { RouteListViewModel(FakeRouteRepository()) }
-        }
-    }
+
 }

@@ -26,8 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shp.tripvision.data.model.Route
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.toDay
@@ -37,7 +37,7 @@ import com.shp.tripvision.ui.util.toMonthDay
 fun RouteListScreen(
     onRouteClick: (Long) -> Unit,
     onAddClick: () -> Unit,
-    viewModel: RouteListViewModel = viewModel(factory = RouteListViewModel.Factory)
+    viewModel: RouteListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     RouteListContent(uiState = uiState, onRouteClick = onRouteClick, onAddClick = onAddClick)

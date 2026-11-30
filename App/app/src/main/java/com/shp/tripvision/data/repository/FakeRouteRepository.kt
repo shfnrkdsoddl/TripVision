@@ -10,9 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 import java.time.LocalDateTime
+import javax.inject.Inject
 
-//가짜 저장소
-class FakeRouteRepository : RouteRepository {
+
+class FakeRouteRepository @Inject constructor() : RouteRepository {
 
     private val routes = MutableStateFlow(listOf(busanTrip, haeundaeTrip))
 
@@ -28,6 +29,7 @@ class FakeRouteRepository : RouteRepository {
         }
     }
 }
+
 
 //가짜 데이터
 
@@ -103,12 +105,42 @@ private val busanTrip = Route(
     title = "부산 1박 2일",
     startDate = LocalDate.of(2026, 12, 6),
     stops = listOf(
-        RouteStop(id = 1, order = 0, visitAt = LocalDateTime.of(2026, 12, 6, 10, 0), place = FakePlaces.haeundaeBeach),
-        RouteStop(id = 2, order = 1, visitAt = LocalDateTime.of(2026, 12, 6, 13, 0), place = FakePlaces.gamcheonVillage),
-        RouteStop(id = 3, order = 2, visitAt = LocalDateTime.of(2026, 12, 6, 16, 0), place = FakePlaces.jagalchiMarket),
-        RouteStop(id = 4, order = 3, visitAt = LocalDateTime.of(2026, 12, 6, 18, 30), place = FakePlaces.gaemijip),
-        RouteStop(id = 5, order = 4, visitAt = LocalDateTime.of(2026, 12, 7, 10, 0), place = FakePlaces.huinnyeoulVillage),
-        RouteStop(id = 6, order = 5, visitAt = LocalDateTime.of(2026, 12, 7, 13, 0), place = FakePlaces.maritimeMuseum),
+        RouteStop(
+            id = 1,
+            order = 0,
+            visitAt = LocalDateTime.of(2026, 12, 6, 10, 0),
+            place = FakePlaces.haeundaeBeach
+        ),
+        RouteStop(
+            id = 2,
+            order = 1,
+            visitAt = LocalDateTime.of(2026, 12, 6, 13, 0),
+            place = FakePlaces.gamcheonVillage
+        ),
+        RouteStop(
+            id = 3,
+            order = 2,
+            visitAt = LocalDateTime.of(2026, 12, 6, 16, 0),
+            place = FakePlaces.jagalchiMarket
+        ),
+        RouteStop(
+            id = 4,
+            order = 3,
+            visitAt = LocalDateTime.of(2026, 12, 6, 18, 30),
+            place = FakePlaces.gaemijip
+        ),
+        RouteStop(
+            id = 5,
+            order = 4,
+            visitAt = LocalDateTime.of(2026, 12, 7, 10, 0),
+            place = FakePlaces.huinnyeoulVillage
+        ),
+        RouteStop(
+            id = 6,
+            order = 5,
+            visitAt = LocalDateTime.of(2026, 12, 7, 13, 0),
+            place = FakePlaces.maritimeMuseum
+        ),
     ),
 )
 
@@ -117,7 +149,17 @@ private val haeundaeTrip = Route(
     title = "해운대 당일치기",
     startDate = LocalDate.of(2026, 12, 20),
     stops = listOf(
-        RouteStop(id = 7, order = 0, visitAt = LocalDateTime.of(2026, 12, 20, 11, 0), place = FakePlaces.gwangalliBeach),
-        RouteStop(id = 8, order = 1, visitAt = LocalDateTime.of(2026, 12, 20, 15, 0), place = FakePlaces.haeundaeBeach),
+        RouteStop(
+            id = 7,
+            order = 0,
+            visitAt = LocalDateTime.of(2026, 12, 20, 11, 0),
+            place = FakePlaces.gwangalliBeach
+        ),
+        RouteStop(
+            id = 8,
+            order = 1,
+            visitAt = LocalDateTime.of(2026, 12, 20, 15, 0),
+            place = FakePlaces.haeundaeBeach
+        ),
     ),
 )
