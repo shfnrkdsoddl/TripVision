@@ -198,3 +198,16 @@ OpenAI의 데이터 공유 프로그램(입력·출력을 학습용으로 공유
 - 수치를 남길 수 있는 작업(응답 시간, 추천 정확도 등)은 측정 조건과 함께 기록해 둔다. 포트폴리오의 전후 비교에 쓴다.
 - **작업일지는 `docs/devlog.md` 한 파일**에 쓴다. 최신 날짜가 위, 날짜 줄 아래 `====`로 구분한다. 항목: 한 일 / 결정(무엇을, 왜) / 수치(측정 조건 포함) / 문제와 해결 / 다음에 할 일. 사실 위주로 쓰고, 개인적인 감상은 저장소 밖 노트에 둔다.
 - 막혔다가 해결한 문제는 `docs/troubleshooting.md`에 TS-번호로 원인·확인 방법·해결·배운 점을 남긴다.
+
+### 문서 안내 (새 대화를 시작하면 여기부터)
+| 문서 | 내용 |
+|---|---|
+| `docs/devlog.md` | 날짜별 한 일·결정·수치·다음 할 일. **맨 위 최신 일지의 "다음에 할 일"이 현재 진행 지점** |
+| `docs/eval-design.md` | 평가 설계(원칙·시나리오·측정 항목), 기준선 B0·B1 수치, LLM 심판 대조 결과와 결정. **추천·평가·LangGraph 작업 전에 읽는다** |
+| `docs/data-notes.md` | 부산 TourAPI 후보 분류 분포, 실내 판단 결과 |
+| `docs/troubleshooting.md` | 트러블슈팅 기록 (TS-번호) |
+| `docs/design/` | 와이어프레임 (날짜별, 덮어쓰지 않음) |
+| `Server/ai/eval/` | 평가 시나리오(`scenarios.json`, `"use": true`만 사용), 측정 원본(`runs/`), 심판 대조(`judge/`), B0 이름 판정 |
+
+- `Server/ai/data/`(TourAPI 스냅샷·실내 판단 결과)는 git에 없다. 다른 장치에는 압축해 옮긴다.
+- 검수 지도·채점 화면은 `data/`를 로컬 서버로 띄워 연다: `python -m http.server 8765 --bind 127.0.0.1 --directory Server/ai/data` → `http://localhost:8765/scenarios_map.html`, `/calibration.html`
