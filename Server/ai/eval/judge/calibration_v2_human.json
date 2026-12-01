@@ -1,0 +1,141 @@
+{
+ "meta": {
+  "scored_by": "직접 채점 (루브릭 v2). test 10건은 심판 실행 전 블라인드, tune 10건은 v1 심판 점수를 본 뒤",
+  "scored_at": "2026-12-01"
+ },
+ "scores": {
+  "J05": {
+   "similarity": 5,
+   "suitability": 5,
+   "explanation": 5,
+   "fact_error": false
+  },
+  "J04": {
+   "similarity": 3,
+   "suitability": 5,
+   "explanation": 3,
+   "fact_error": false
+  },
+  "J09": {
+   "similarity": 1,
+   "suitability": 1,
+   "explanation": 1,
+   "fact_error": false,
+   "note": "서핑을 즐기는 여행객과 스파는 너무 상극으로 판단됨."
+  },
+  "J06": {
+   "similarity": 5,
+   "suitability": 5,
+   "explanation": 5,
+   "fact_error": false
+  },
+  "J17": {
+   "similarity": 1,
+   "suitability": 1,
+   "explanation": 3,
+   "fact_error": false,
+   "note": "루지는 카트에 가까운 익스트림 스포츠라고 봐야하는데 그것의 대체지로 과학관을 추천하는것은 부적합함. 그러나 동선에 대한 고려등을 판단해 품질은 3점을 부여"
+  },
+  "J01": {
+   "similarity": 3,
+   "suitability": 3,
+   "explanation": 3,
+   "fact_error": false,
+   "note": "대체지로 선정하려면 그 시기에 이루어지는 행사, 전시관을 미리 파악해야함. "
+  },
+  "J03": {
+   "similarity": 3,
+   "suitability": 5,
+   "explanation": 5,
+   "fact_error": false,
+   "note": "충렬탑과 복천박물관은 과거의 유산을 담고있다는 점에서는 흡사하나, 충렬탑은 임진왜란때 희생된 선열들을 기리기 위한곳이기에 3점"
+  },
+  "J19": {
+   "similarity": 3,
+   "explanation": 3,
+   "suitability": 5,
+   "fact_error": false
+  },
+  "J11": {
+   "similarity": 3,
+   "suitability": 5,
+   "explanation": 5,
+   "fact_error": false,
+   "note": "사찰과 박물관은 흡사하다고 보기는 어려우나 두 장소 모두 힐링을 위한 장소라는점에서 3점"
+  },
+  "J07": {
+   "similarity": 5,
+   "suitability": 5,
+   "explanation": 5,
+   "fact_error": false
+  },
+  "J20": {
+   "similarity": 1,
+   "suitability": 1,
+   "explanation": 1,
+   "fact_error": true,
+   "note": "부산항힐링야영장은 사실 숙박시설로 판단해야함. 경로 자체에 문제가 있으며 설령 정상적인 관광지라고 하더라도 대체로 추천한 장소도 기존 장소와 성격이 너무나 다름."
+  },
+  "J10": {
+   "similarity": 3,
+   "suitability": 3,
+   "explanation": 3,
+   "fact_error": false
+  },
+  "J12": {
+   "similarity": 1,
+   "suitability": 1,
+   "explanation": 1,
+   "fact_error": false,
+   "note": "다대씨파크는 사실 식당이라고 판단됨. 여행지로 판단하기에는 부적합."
+  },
+  "J14": {
+   "similarity": 1,
+   "suitability": 1,
+   "explanation": 3,
+   "fact_error": false,
+   "note": "트래킹을 즐기는 여행객에게는 딱히 적합한 추천이 아니라고 판단됨."
+  },
+  "J02": {
+   "similarity": 3,
+   "suitability": 5,
+   "explanation": 5,
+   "fact_error": false,
+   "note": "전망대에서 도시의 현재 풍경을 바라보는것과, 산복도로 전시관은 도시를 바라본다는 점에서는 흡사하나, 현재와 과거의 경험이라는점에서 차이가 있다는점에서 약간의 감점요소"
+  },
+  "J08": {
+   "similarity": 3,
+   "suitability": 3,
+   "explanation": 3,
+   "fact_error": false,
+   "note": "각종 행사, 혹은 편의 시설을 위해 방문한 여행객이 영화 박물관으로 가는것은 딱히 적합해보이지 않음. 그러나 대체지 자체는 무난하여 대체지로 추천해도 괜찮을듯함."
+  },
+  "J13": {
+   "similarity": 3,
+   "suitability": 3,
+   "explanation": 3,
+   "fact_error": false,
+   "note": "금정문화회관에서 어떤 공연을 하느냐에 따라 많은게 변동되는 부분이 있음"
+  },
+  "J15": {
+   "similarity": 1,
+   "suitability": 1,
+   "explanation": 3,
+   "fact_error": false,
+   "note": "바다낚시를 즐기는 여행객에게 갑자기 박물관을 추천하는것은 부적합."
+  },
+  "J16": {
+   "similarity": 3,
+   "suitability": 3,
+   "explanation": 3,
+   "fact_error": false
+  },
+  "J18": {
+   "similarity": 3,
+   "suitability": 3,
+   "explanation": 5,
+   "note": "워터파크에서 아쿠아리움으로 가는것은 물과 관련된 부분은 있으나 적합한 추천인가에 대한 의문이 있음.",
+   "fact_error": false
+  }
+ }
+}

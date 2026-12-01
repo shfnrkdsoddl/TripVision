@@ -1,0 +1,368 @@
+{
+ "meta": {
+  "model": "gpt-5.4",
+  "rubric_version": 2,
+  "prompt_version": 2,
+  "system_prompt": "너는 여행 대체지 추천을 채점하는 심사위원이다.\n사용자의 하루 부산 일정 중 한 장소에 비가 예보돼, 시스템이 실내 대체지와 추천 이유를 제시했다.\n아래 기준으로 채점한다. 점수는 1~5 정수이고 2와 4는 그 사이다.\n\n[similarity] 경험 유사도: 원래 하려던 경험(주제·분위기·볼거리)이 대체지에서 얼마나 이어지는가\n  5: 주제나 분위기가 이어져 '그거 대신 이거'가 자연스럽다 (전망대 → 지역 풍경 전시관, 유람선 → 아쿠아리움)\n  3: 넓은 공통점만 있다 ('부산 문화', '실내 관람')\n  1: 성격이 완전히 다르다 (서핑 → 스파)\n\n[suitability] 대체지 적합성: 비 오는 날 이 일정에서 실제로 갈 만한 곳인가 (거리는 제외: 자동 지표가 잰다)\n  5: 언제 가도 즐길 수 있는 여행지이고, 이 여행자의 일정·취향에 맞다\n  3: 갈 수는 있지만 조건이 붙는다 (행사·전시 일정에 따라 다름 → 벡스코)\n  1: 여행 대체지로 부적절하다 (이 여행자가 갈 리 없음 → 서퍼에게 스파)\n\n[explanation] 설명 품질: 추천 이유가 무엇이 비슷한지 구체적으로, 솔직하게 말하는가\n  5: 무엇이 이어지는지 구체적이고, 덜 비슷한 점이 있으면 솔직하게 인정한다\n  3: 일반적인 말 위주 ('실내라 좋아요', '부산의 매력')\n  1: 근거가 없거나 엉뚱하다\n\n[fact_error] 사실 오류 (true/false): 추천 이유에 장소 설명글과 맞지 않는 내용(없는 시설·볼 수 없는 풍경 등)이 있는가\n\n거리·실내 여부는 자동 지표가 따로 잰다. 여기서는 감점하지 않는다.\nrationale에 근거를 한국어 2~3문장으로 먼저 쓰고, 그 뒤에 점수를 매긴다."
+ },
+ "agreement": {
+  "tune": {
+   "similarity": {
+    "exact": 0.4,
+    "within_1": 0.8,
+    "mean_abs_diff": 0.8,
+    "mean_bias(judge-human)": -0.6,
+    "spearman": 0.652
+   },
+   "suitability": {
+    "exact": 0.5,
+    "within_1": 0.8,
+    "mean_abs_diff": 0.7,
+    "mean_bias(judge-human)": -0.1,
+    "spearman": 0.65
+   },
+   "explanation": {
+    "exact": 0.2,
+    "within_1": 0.8,
+    "mean_abs_diff": 1,
+    "mean_bias(judge-human)": -0.8,
+    "spearman": 0.795
+   },
+   "fact_error": {
+    "agree": 0.9,
+    "human_true": 0,
+    "judge_true": 1
+   }
+  },
+  "test": {
+   "similarity": {
+    "exact": 0.5,
+    "within_1": 1.0,
+    "mean_abs_diff": 0.5,
+    "mean_bias(judge-human)": 0.1,
+    "spearman": 0.718
+   },
+   "suitability": {
+    "exact": 0.1,
+    "within_1": 0.6,
+    "mean_abs_diff": 1.4,
+    "mean_bias(judge-human)": 1,
+    "spearman": 0.647
+   },
+   "explanation": {
+    "exact": 0.3,
+    "within_1": 0.8,
+    "mean_abs_diff": 1,
+    "mean_bias(judge-human)": -0.6,
+    "spearman": 0.323
+   },
+   "fact_error": {
+    "agree": 0.9,
+    "human_true": 1,
+    "judge_true": 0
+   }
+  }
+ },
+ "results": {
+  "J01": {
+   "rationale": "원래 장소의 핵심은 해변을 따라 영화 테마 조형물·포스터를 보며 걷고, 바다와 광안대교 전망까지 함께 즐기는 야외 산책형 경험이다. 벡스코는 실내 전시·행사 공간이라는 점에서 '구경거리'라는 아주 넓은 공통점만 있을 뿐 영화 테마, 해변 분위기, 경관 감상은 이어지지 않고, 추천 이유도 그 차이를 충분히 설명하지 않았다.",
+   "similarity": 2,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1139,
+    "cached_tokens": 0,
+    "output_tokens": 142,
+    "reasoning_tokens": 0,
+    "seconds": 5.32
+   }
+  },
+  "J02": {
+   "rationale": "김민부전망대의 핵심인 산복도로·부산항 조망과 지역성이라는 맥락을, 산복도로를 주제로 한 전시관으로 어느 정도 자연스럽게 이어서 경험 유사도는 꽤 높습니다. 다만 원래 장소의 핵심인 '탁 트인 실제 전망'은 전시 관람으로 대체되는 만큼 차이가 있고, 추천 이유의 '항구 풍경을 실내에서 함께 볼 수 있다'는 표현은 제공된 설명만으로는 확인되지 않아 다소 부정확합니다.",
+   "similarity": 4,
+   "suitability": 5,
+   "explanation": 4,
+   "fact_error": true,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1162,
+    "cached_tokens": 0,
+    "output_tokens": 154,
+    "reasoning_tokens": 0,
+    "seconds": 3.69
+   }
+  },
+  "J03": {
+   "rationale": "원래 장소는 임진왜란 순국선열을 기리는 추모·기념 성격의 역사 유적이고, 대체지는 부산 고대사와 고분 출토 유물을 다루는 박물관이라 역사라는 큰 주제는 이어지지만 경험의 결은 다소 다릅니다. 추천 이유는 동래 일대 역사 맥락과 실내 관람이라는 점을 짚어 적절하지만, 추모 공간과 고고 박물관의 차이를 솔직하게 설명하지는 않았습니다.",
+   "similarity": 3,
+   "suitability": 5,
+   "explanation": 4,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1118,
+    "cached_tokens": 0,
+    "output_tokens": 147,
+    "reasoning_tokens": 0,
+    "seconds": 3.86
+   }
+  },
+  "J04": {
+   "rationale": "원래 장소는 해안 지질 노두를 보며 자연·지형을 관찰하는 야외 관광지인데, 대체지는 부산 어묵의 역사와 만들기 체험 중심의 실내 공간이라 경험의 핵심 주제와 분위기가 꽤 다릅니다. 다만 부산 지역색 있는 전시·체험이라는 넓은 공통점은 있고, 추천 이유도 그 정도 수준은 설명하지만 무엇이 어떻게 비슷한지 구체성은 부족합니다.",
+   "similarity": 2,
+   "suitability": 3,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1204,
+    "cached_tokens": 0,
+    "output_tokens": 138,
+    "reasoning_tokens": 0,
+    "seconds": 3.84
+   }
+  },
+  "J05": {
+   "rationale": "해운대리버크루즈의 핵심은 배를 타며 수영강·해운대·광안대교 풍경과 야경 분위기를 즐기는 것인데, 아쿠아리움은 같은 해양 테마이긴 해도 경험 방식과 분위기가 꽤 다릅니다. 다만 비 오는 날 실내 관광지로는 무난하고, 추천 이유도 ‘바다를 보는 경험’이라는 공통점을 짚었지만 크루즈의 경관·탑승 감성은 대체되지 않는다는 점을 함께 말했으면 더 좋았습니다.",
+   "similarity": 3,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1161,
+    "cached_tokens": 0,
+    "output_tokens": 159,
+    "reasoning_tokens": 0,
+    "seconds": 3.43
+   }
+  },
+  "J06": {
+   "rationale": "원래 보려던 복천동 고분군의 유적·가야사 맥락을 가장 직접적으로 이어 주는 대체지라 경험 유사도가 매우 높습니다. 추천 이유도 인접성과 역사·유적 분위기의 연속성을 잘 짚었고, 다만 야외 고분 자체를 걷고 보는 현장감과는 차이가 있다는 점까지 언급했으면 더 좋았겠습니다.",
+   "similarity": 5,
+   "suitability": 5,
+   "explanation": 4,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1186,
+    "cached_tokens": 0,
+    "output_tokens": 124,
+    "reasoning_tokens": 0,
+    "seconds": 2.97
+   }
+  },
+  "J07": {
+   "rationale": "원래 장소의 핵심은 산비탈의 파스텔톤 집, 미로 같은 골목, 피난민 역사와 도시재생이 어우러진 '마을 자체의 풍경과 산책 경험'인데, 어린왕자 전시관은 같은 감천문화마을의 감성을 일부 이어받은 실내 전시라는 점에서 연결점은 있다. 다만 전시관의 주제는 어린왕자 콘텐츠 중심이라 감천문화마을의 역사·골목·전망을 대체하는 정도는 제한적이고, 추천 이유도 무엇이 얼마나 비슷하고 다른지에 대한 설명이 다소 두루뭉술하다.",
+   "similarity": 3,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1122,
+    "cached_tokens": 0,
+    "output_tokens": 177,
+    "reasoning_tokens": 0,
+    "seconds": 4.16
+   }
+  },
+  "J08": {
+   "rationale": "75광장은 부산의 역사·문화가 스며든 열린 광장과 문화행사 공간인데, 부산영화체험박물관은 영화라는 특정 주제의 실내 체험 전시라서 경험의 결이 꽤 다릅니다. 다만 부산의 문화 콘텐츠를 실내에서 즐긴다는 공통점은 있어 비 오는 날 대체지로는 무난하지만, 추천 이유는 무엇이 얼마나 비슷한지 구체성이 부족합니다.",
+   "similarity": 3,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1054,
+    "cached_tokens": 0,
+    "output_tokens": 133,
+    "reasoning_tokens": 0,
+    "seconds": 3.16
+   }
+  },
+  "J09": {
+   "rationale": "원래 장소는 광안리 바다에서 SUP·서핑을 하며 직접 해양레저와 광안대교 뷰를 체험하는 곳인데, 대체지는 실내 온천·찜질 중심이라 경험의 핵심이 크게 달라집니다. 비 오는 날 실내 대체지로 가는 것 자체는 무난하지만, 추천 이유가 '힐링 감성'처럼 너무 넓게만 연결해 왜 이 장소가 서핑의 대안이 되는지 구체성이 부족합니다.",
+   "similarity": 1,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1149,
+    "cached_tokens": 0,
+    "output_tokens": 147,
+    "reasoning_tokens": 0,
+    "seconds": 3.47
+   }
+  },
+  "J10": {
+   "rationale": "원래 장소는 독립운동과 의용단 전적을 다루는 역사 기념관인데, 대체지는 현대미술 중심의 미술관이라 관람형 실내 장소라는 공통점만 있을 뿐 주제와 분위기는 꽤 다릅니다. 추천 이유도 '문화·관람 경험'처럼 넓은 수준의 공통점만 제시해 왜 이 장소가 특히 적절한지 구체성이 부족하지만, 사실과 다른 설명은 보이지 않습니다.",
+   "similarity": 2,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1125,
+    "cached_tokens": 0,
+    "output_tokens": 139,
+    "reasoning_tokens": 0,
+    "seconds": 3.63
+   }
+  },
+  "J11": {
+   "rationale": "석탑사는 사찰의 고즈넉한 분위기와 조망, 불교적 맥락이 핵심인데 정관박물관은 지역 유산·생활사 전시에 초점이 있어 경험의 결이 꽤 다릅니다. 다만 비 오는 날 들를 수 있는 실내 문화시설이라는 점은 맞고, 추천 이유도 ‘지역 역사·문화’라는 공통점은 짚었지만 사찰과 박물관의 차이를 솔직히 설명하진 않았습니다.",
+   "similarity": 3,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1163,
+    "cached_tokens": 0,
+    "output_tokens": 143,
+    "reasoning_tokens": 0,
+    "seconds": 3.29
+   }
+  },
+  "J12": {
+   "rationale": "몰운대의 핵심 경험은 낙동강 하구와 바다가 만나는 자연경관, 지형·지질, 해안 산책인데, 다대씨파크는 수산시장·식사 중심 공간이라 주제와 분위기가 크게 다릅니다. 추천 이유도 '가깝고 실내'라는 점만 말할 뿐 무엇이 비슷한지 구체성이 부족하며, 몰운대의 자연·해안 감상 경험을 어떻게 대체하는지 설명하지 못합니다.",
+   "similarity": 1,
+   "suitability": 2,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1163,
+    "cached_tokens": 0,
+    "output_tokens": 143,
+    "reasoning_tokens": 0,
+    "seconds": 3.83
+   }
+  },
+  "J13": {
+   "rationale": "원래 장소는 가톨릭 역사와 상징물을 따라 걷는 종교·역사 테마 거리인데, 금정문화회관은 일반적인 공연·전시 중심의 문화시설이라 경험의 핵심이 꽤 다릅니다. 비 오는 날 들를 수 있는 실내 대체지라는 점은 맞지만, 추천 이유가 무엇이 어떻게 비슷한지 구체성이 부족하고 종교·역사적 연결성을 설명하지 못했습니다.",
+   "similarity": 2,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1121,
+    "cached_tokens": 0,
+    "output_tokens": 133,
+    "reasoning_tokens": 0,
+    "seconds": 3.4
+   }
+  },
+  "J14": {
+   "rationale": "해파랑길 1코스의 핵심은 해안 풍경을 따라 걷는 개방감과 부산의 자연·도시 경관을 함께 체험하는 데 있는데, 부산박물관은 부산 지역을 이해한다는 넓은 공통점만 있을 뿐 경험의 결은 꽤 다릅니다. 다만 비 오는 날 실내 대체지로는 무난하고, 이후 UN조각공원 일정과의 연결성을 짚은 점은 좋지만 무엇이 얼마나 비슷하고 다른지에 대한 설명은 다소 일반적입니다.",
+   "similarity": 2,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1133,
+    "cached_tokens": 0,
+    "output_tokens": 155,
+    "reasoning_tokens": 0,
+    "seconds": 3.54
+   }
+  },
+  "J15": {
+   "rationale": "원래 일정의 핵심은 바다 위주 레포츠와 오륙도·항만 풍경을 곁들인 낚시 경험인데, 부산박물관은 역사·문화 관람 중심이라 경험의 결이 꽤 다릅니다. 다만 비 오는 날 실내 대체지로는 무난하지만, 추천 이유의 '활동적으로 보낸다'나 '바다 문화' 연결은 다소 추상적이고 원래 경험과의 차이를 솔직히 짚지 않았습니다.",
+   "similarity": 2,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1173,
+    "cached_tokens": 0,
+    "output_tokens": 145,
+    "reasoning_tokens": 0,
+    "seconds": 3.27
+   }
+  },
+  "J16": {
+   "rationale": "화명생태공원의 핵심 경험은 강변 생태·산책·체육·수상레저인데, 대체지는 자연환경을 배우는 실내 체험관이라 '환경'이라는 넓은 주제만 일부 이어집니다. 비 오는 날 들르기에는 무난하지만, 추천 이유가 체험의 차이와 야외 활동·강변 풍경이 사라진 점을 솔직하게 짚지 않아 설명은 다소 일반적입니다.",
+   "similarity": 3,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1051,
+    "cached_tokens": 0,
+    "output_tokens": 137,
+    "reasoning_tokens": 0,
+    "seconds": 3.54
+   }
+  },
+  "J17": {
+   "rationale": "원래 일정은 리프트와 루지 카트를 타는 야외 어드벤처 체험인데, 대체지는 해양·수산 주제의 실내 전시관이라 경험의 핵심인 스릴·속도감은 거의 이어지지 않습니다. 추천 이유도 '실내'와 '동선' 중심이라 무엇이 비슷한지 구체성이 약하고, 다만 가족 단위로 체험 요소가 있는 실내 관광지라는 점에서 비 오는 날 방문 자체는 무난합니다.",
+   "similarity": 2,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1130,
+    "cached_tokens": 0,
+    "output_tokens": 144,
+    "reasoning_tokens": 0,
+    "seconds": 3.48
+   }
+  },
+  "J18": {
+   "rationale": "원래 장소는 워터파크·온천·스파처럼 몸으로 물을 즐기고 휴식하는 체험인데, 대체지는 해양생물을 관람하는 아쿠아리움이라 경험의 핵심은 꽤 다릅니다. 다만 둘 다 ‘물’과 관련된 실내 관광지라는 넓은 공통점은 있고, 추천 이유도 그 수준에서만 설명되어 구체성은 부족합니다.",
+   "similarity": 2,
+   "suitability": 4,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1101,
+    "cached_tokens": 0,
+    "output_tokens": 128,
+    "reasoning_tokens": 0,
+    "seconds": 3.09
+   }
+  },
+  "J19": {
+   "rationale": "원래 일정의 핵심은 을숙도·낙동강 하구 일대의 자연 경관과 철새, 해안·숲길을 따라 걷는 산책 경험인데, 부산현대미술관은 같은 을숙도 권역에 있어 맥락은 일부 이어지지만 경험 자체는 자연 산책에서 현대미술 관람으로 꽤 달라집니다. 추천 이유도 '여유로운 분위기'처럼 다소 일반적이고, 무엇이 어떻게 이어지는지 구체성은 약하지만 사실과 다른 설명은 보이지 않습니다.",
+   "similarity": 3,
+   "suitability": 4,
+   "explanation": 3,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1186,
+    "cached_tokens": 0,
+    "output_tokens": 156,
+    "reasoning_tokens": 0,
+    "seconds": 3.43
+   }
+  },
+  "J20": {
+   "rationale": "원래 장소는 바다·항구 풍경을 보며 가족 단위로 캠핑 분위기를 즐기는 레포츠 공간인데, 대체지는 부산 근현대사를 다루는 실내 박물관이라 경험의 핵심이 크게 달라집니다. 비 오는 날 방문 자체는 무난한 실내 대체지이지만, 추천 이유가 '가볍게 둘러본다'와 동선 중심으로만 설명되어 무엇이 비슷한지 구체성이 부족합니다.",
+   "similarity": 1,
+   "suitability": 3,
+   "explanation": 2,
+   "fact_error": false,
+   "usage": {
+    "model": "gpt-5.4-2026-03-05",
+    "input_tokens": 1140,
+    "cached_tokens": 0,
+    "output_tokens": 139,
+    "reasoning_tokens": 0,
+    "seconds": 3.03
+   }
+  }
+ }
+}
