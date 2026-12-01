@@ -1,0 +1,2499 @@
+{
+ "meta": {
+  "snapshot_collected_at": "2026-11-26T22:19:18+09:00",
+  "labels_created_at": "2026-11-30T17:04:22+09:00",
+  "seed": 20261201,
+  "max_alt_km": 5.0,
+  "route_radius_km": 6.0,
+  "count": 36,
+  "tune": 12,
+  "test": 24,
+  "skipped_infeasible": 2
+ },
+ "scenarios": [
+  {
+   "id": "S01",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE03",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "127771",
+     "title": "수영사적공원",
+     "content_type": "관광지",
+     "lat": 35.1706540238,
+     "lon": 129.1144741778,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "4041429",
+     "title": "하버요가&무브먼트",
+     "content_type": "관광지",
+     "lat": 35.1532751974826,
+     "lon": 129.116563768469,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "127004",
+     "title": "해운대 관광특구",
+     "content_type": "관광지",
+     "lat": 35.1583979841,
+     "lon": 129.1598397359,
+     "indoor": "mixed"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2868609",
+     "title": "리오네",
+     "content_type": "음식점",
+     "lat": 35.1715956202,
+     "lon": 129.1200324985,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "127004",
+     "127771",
+     "2868609",
+     "4041429"
+    ]
+   },
+   "feasible_count": 80,
+   "feasible_indoor_count": 67
+  },
+  {
+   "id": "S02",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE04",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "1997221",
+     "title": "부산 감천문화마을",
+     "content_type": "관광지",
+     "lat": 35.0974606978,
+     "lon": 129.0105969965,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2736392",
+     "title": "청학수변공원",
+     "content_type": "관광지",
+     "lat": 35.0976893912,
+     "lon": 129.0611339481,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2721157",
+     "title": "영주하늘눈전망대",
+     "content_type": "관광지",
+     "lat": 35.1145701701,
+     "lon": 129.0306974288,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2668119",
+     "title": "재기돼지국밥",
+     "content_type": "음식점",
+     "lat": 35.0896260543,
+     "lon": 129.0398750402,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "1997221",
+     "2668119",
+     "2721157",
+     "2736392"
+    ]
+   },
+   "feasible_count": 76,
+   "feasible_indoor_count": 56
+  },
+  {
+   "id": "S03",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "3074661",
+     "title": "송도해양레포츠센터",
+     "content_type": "레포츠",
+     "lat": 35.0738076231,
+     "lon": 129.0164197314,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2614721",
+     "title": "몰운대(부산)",
+     "content_type": "관광지",
+     "lat": 35.0405,
+     "lon": 128.9701,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "126122",
+     "title": "부산 송도해수욕장",
+     "content_type": "관광지",
+     "lat": 35.0738858025,
+     "lon": 129.0164304362,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "3588134",
+     "title": "클램하우스",
+     "content_type": "음식점",
+     "lat": 35.071606804395394,
+     "lon": 129.01720451588457,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "126122",
+     "2614721",
+     "3074661",
+     "3588134"
+    ]
+   },
+   "feasible_count": 6,
+   "feasible_indoor_count": 4
+  },
+  {
+   "id": "S04",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "1940208",
+     "title": "오륙도 스카이워크",
+     "content_type": "관광지",
+     "lat": 35.1006,
+     "lon": 129.1244,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "129155",
+     "title": "오륙도 등대",
+     "content_type": "관광지",
+     "lat": 35.0911636101177,
+     "lon": 129.126886338426,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "3033447",
+     "title": "빵천동",
+     "content_type": "관광지",
+     "lat": 35.1417544,
+     "lon": 129.1096096,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2911229",
+     "title": "디에이블 광안점",
+     "content_type": "음식점",
+     "lat": 35.1532353176,
+     "lon": 129.1246561985,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "129155",
+     "1940208",
+     "2911229",
+     "3033447"
+    ]
+   },
+   "feasible_count": 22,
+   "feasible_indoor_count": 18
+  },
+  {
+   "id": "S05",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "LS01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2381567",
+     "title": "문탠로드",
+     "content_type": "레포츠",
+     "lat": 35.1573,
+     "lon": 129.176,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "126080",
+     "title": "송정해수욕장",
+     "content_type": "관광지",
+     "lat": 35.178728,
+     "lon": 129.199722,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2727468",
+     "title": "스카이라인 루지 부산",
+     "content_type": "레포츠",
+     "lat": 35.1943337789,
+     "lon": 129.220235885,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "4158797",
+     "title": "튼튼식당 송정본점",
+     "content_type": "음식점",
+     "lat": 35.1738989106,
+     "lon": 129.1966811092,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "126080",
+     "2381567",
+     "2727468",
+     "4158797"
+    ]
+   },
+   "feasible_count": 15,
+   "feasible_indoor_count": 12
+  },
+  {
+   "id": "S06",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA04",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2785611",
+     "title": "덕포시장",
+     "content_type": "쇼핑",
+     "lat": 35.1707598701,
+     "lon": 128.9820892975,
+     "indoor": "mixed"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "1338947",
+     "title": "삼락생태공원",
+     "content_type": "관광지",
+     "lat": 35.1691043434,
+     "lon": 128.9731762859,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "130834",
+     "title": "부산점자도서관",
+     "content_type": "문화시설",
+     "lat": 35.1780897055,
+     "lon": 128.9897744889,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2939476",
+     "title": "만드리곤드레밥",
+     "content_type": "음식점",
+     "lat": 35.1772224436,
+     "lon": 128.9523502271,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "130834",
+     "1338947",
+     "2785611",
+     "2939476"
+    ]
+   },
+   "feasible_count": 14,
+   "feasible_indoor_count": 13
+  },
+  {
+   "id": "S07",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "HS01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "1935608",
+     "title": "가톨릭 특성화 거리",
+     "content_type": "관광지",
+     "lat": 35.2434160865,
+     "lon": 129.0970100847,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "130796",
+     "title": "반여도서관",
+     "content_type": "문화시설",
+     "lat": 35.2019951407,
+     "lon": 129.1338159471,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "231945",
+     "title": "부산 복천동 고분군",
+     "content_type": "관광지",
+     "lat": 35.2068326502,
+     "lon": 129.0906531704,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2608181",
+     "title": "일송면옥",
+     "content_type": "음식점",
+     "lat": 35.228705095,
+     "lon": 129.0918052319,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "130796",
+     "1935608",
+     "231945",
+     "2608181"
+    ]
+   },
+   "feasible_count": 48,
+   "feasible_indoor_count": 33
+  },
+  {
+   "id": "S08",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "128886",
+     "title": "홍법사(부산)",
+     "content_type": "관광지",
+     "lat": 35.3040004276,
+     "lon": 129.1109825519,
+     "indoor": "mixed"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2758652",
+     "title": "홍연폭포",
+     "content_type": "관광지",
+     "lat": 35.2975403351,
+     "lon": 129.1652363137,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "3015937",
+     "title": "윗골공원",
+     "content_type": "관광지",
+     "lat": 35.32389935635918,
+     "lon": 129.17761101818007,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "4123423",
+     "title": "탄티",
+     "content_type": "음식점",
+     "lat": 35.3144250314,
+     "lon": 129.1928665348,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "128886",
+     "2758652",
+     "3015937",
+     "4123423"
+    ]
+   },
+   "feasible_count": 6,
+   "feasible_indoor_count": 5
+  },
+  {
+   "id": "S09",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "LS02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2788392",
+     "title": "한국신발관",
+     "content_type": "문화시설",
+     "lat": 35.1573026527,
+     "lon": 129.0257996358,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2729157",
+     "title": "대저캠핑장",
+     "content_type": "레포츠",
+     "lat": 35.2074139345,
+     "lon": 128.9847463686,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2756707",
+     "title": "삼락수상레포츠타운",
+     "content_type": "레포츠",
+     "lat": 35.1725448388,
+     "lon": 128.9680345066,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2855623",
+     "title": "온든해",
+     "content_type": "음식점",
+     "lat": 35.1306943962,
+     "lon": 128.9419080403,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2729157",
+     "2756707",
+     "2788392",
+     "2855623"
+    ]
+   },
+   "feasible_count": 15,
+   "feasible_indoor_count": 13
+  },
+  {
+   "id": "S10",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "AC05",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2726803",
+     "title": "부산항힐링야영장",
+     "content_type": "레포츠",
+     "lat": 35.1121587421,
+     "lon": 129.0508922738,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "1945293",
+     "title": "장기려기념 더 나눔센터",
+     "content_type": "문화시설",
+     "lat": 35.1185793062,
+     "lon": 129.0327117725,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "132189",
+     "title": "부산진시장",
+     "content_type": "쇼핑",
+     "lat": 35.1361403776,
+     "lon": 129.058769216,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2827847",
+     "title": "퍼프베이커리",
+     "content_type": "음식점",
+     "lat": 35.1535856200546,
+     "lon": 129.06272114219,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "132189",
+     "1945293",
+     "2726803",
+     "2827847"
+    ]
+   },
+   "feasible_count": 107,
+   "feasible_indoor_count": 83
+  },
+  {
+   "id": "S11",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA05",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "4039289",
+     "title": "감천문화마을 어린왕자 전시관",
+     "content_type": "문화시설",
+     "lat": 35.0962593359,
+     "lon": 129.0094264407,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "630874",
+     "title": "낙동강하구에코센터",
+     "content_type": "관광지",
+     "lat": 35.1043892335,
+     "lon": 128.9458667286,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2867579",
+     "title": "통일아시아드 공원",
+     "content_type": "관광지",
+     "lat": 35.0594146049,
+     "lon": 128.9800064501,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2872517",
+     "title": "자갈치왕짬뽕",
+     "content_type": "음식점",
+     "lat": 35.1481727048,
+     "lon": 128.9514036892,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2867579",
+     "2872517",
+     "4039289",
+     "630874"
+    ]
+   },
+   "feasible_count": 19,
+   "feasible_indoor_count": 14
+  },
+  {
+   "id": "S12",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "EX07",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2554141",
+     "title": "낙동강문화관",
+     "content_type": "관광지",
+     "lat": 35.1082471415,
+     "lon": 128.9474137004,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3080293",
+     "title": "국회부산도서관",
+     "content_type": "문화시설",
+     "lat": 35.10351293895454,
+     "lon": 128.90439737068735,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "3511000",
+     "title": "주식회사 놀핏",
+     "content_type": "관광지",
+     "lat": 35.0793068504,
+     "lon": 128.9516015875,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2872611",
+     "title": "만호갈미샤브샤브",
+     "content_type": "음식점",
+     "lat": 35.1013318935,
+     "lon": 128.9285746708,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2554141",
+     "2872611",
+     "3080293",
+     "3511000"
+    ]
+   },
+   "feasible_count": 17,
+   "feasible_indoor_count": 11
+  },
+  {
+   "id": "S13",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "HS03",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2556598",
+     "title": "정관박물관",
+     "content_type": "문화시설",
+     "lat": 35.3269,
+     "lon": 129.1826,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3015937",
+     "title": "윗골공원",
+     "content_type": "관광지",
+     "lat": 35.32389935635918,
+     "lon": 129.17761101818007,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2776998",
+     "title": "석탑사",
+     "content_type": "관광지",
+     "lat": 35.3231,
+     "lon": 129.1615,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2852250",
+     "title": "철마한우수목원",
+     "content_type": "음식점",
+     "lat": 35.2943538074,
+     "lon": 129.169311721,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2556598",
+     "2776998",
+     "2852250",
+     "3015937"
+    ]
+   },
+   "feasible_count": 5,
+   "feasible_indoor_count": 4
+  },
+  {
+   "id": "S14",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2381553",
+     "title": "부산영화촬영스튜디오",
+     "content_type": "관광지",
+     "lat": 35.1624776509,
+     "lon": 129.138066651,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "130668",
+     "title": "벡스코(BEXCO)",
+     "content_type": "문화시설",
+     "lat": 35.1690712862,
+     "lon": 129.1363055206,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2994680",
+     "title": "클럽디 오아시스",
+     "content_type": "관광지",
+     "lat": 35.160042,
+     "lon": 129.168483,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2778403",
+     "title": "해성막창집본점",
+     "content_type": "음식점",
+     "lat": 35.1638946239595,
+     "lon": 129.163278151468,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "130668",
+     "2381553",
+     "2778403",
+     "2994680"
+    ]
+   },
+   "feasible_count": 44,
+   "feasible_indoor_count": 38
+  },
+  {
+   "id": "S15",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "HS02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "1942245",
+     "title": "김민부전망대",
+     "content_type": "관광지",
+     "lat": 35.117699498,
+     "lon": 129.0353452091,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3016775",
+     "title": "증산공원",
+     "content_type": "관광지",
+     "lat": 35.137907708742524,
+     "lon": 129.05165797671592,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2763900",
+     "title": "서면시장",
+     "content_type": "쇼핑",
+     "lat": 35.1557082863,
+     "lon": 129.0579343124,
+     "indoor": "mixed"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2838849",
+     "title": "초량1941",
+     "content_type": "음식점",
+     "lat": 35.1197780304,
+     "lon": 129.0298661495,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "1942245",
+     "2763900",
+     "2838849",
+     "3016775"
+    ]
+   },
+   "feasible_count": 98,
+   "feasible_indoor_count": 78
+  },
+  {
+   "id": "S16",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE11",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "3083459",
+     "title": "할매탕",
+     "content_type": "관광지",
+     "lat": 35.16305669005003,
+     "lon": 129.16487410791876,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2782767",
+     "title": "송정역(구)",
+     "content_type": "관광지",
+     "lat": 35.1809390631,
+     "lon": 129.2003352256,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2875837",
+     "title": "달맞이동산",
+     "content_type": "관광지",
+     "lat": 35.1570927075,
+     "lon": 129.1821261186,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2759611",
+     "title": "해풍가마솥",
+     "content_type": "음식점",
+     "lat": 35.215202578,
+     "lon": 129.22364807,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2759611",
+     "2782767",
+     "2875837",
+     "3083459"
+    ]
+   },
+   "feasible_count": 27,
+   "feasible_indoor_count": 20
+  },
+  {
+   "id": "S17",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE05",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "127151",
+     "title": "부산 차이나타운",
+     "content_type": "관광지",
+     "lat": 35.1133909492,
+     "lon": 129.0385345717,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3017467",
+     "title": "중리항 방파제 등대",
+     "content_type": "관광지",
+     "lat": 35.067993,
+     "lon": 129.064176,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "132190",
+     "title": "부산 자갈치시장",
+     "content_type": "쇼핑",
+     "lat": 35.0966111701,
+     "lon": 129.0305757138,
+     "indoor": "mixed"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2832671",
+     "title": "신발원",
+     "content_type": "음식점",
+     "lat": 35.114810964,
+     "lon": 129.0387080446,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "127151",
+     "132190",
+     "2832671",
+     "3017467"
+    ]
+   },
+   "feasible_count": 99,
+   "feasible_indoor_count": 79
+  },
+  {
+   "id": "S18",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "EX05",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2763881",
+     "title": "부곡상가시장",
+     "content_type": "쇼핑",
+     "lat": 35.2254804683,
+     "lon": 129.0914525769,
+     "indoor": "mixed"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "130483",
+     "title": "부산금정도서관",
+     "content_type": "문화시설",
+     "lat": 35.2725861165,
+     "lon": 129.0961730453,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2660770",
+     "title": "부산 치유의 숲",
+     "content_type": "관광지",
+     "lat": 35.26896773,
+     "lon": 129.1297811212,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "850814",
+     "title": "오륙도낙지",
+     "content_type": "음식점",
+     "lat": 35.2417757467,
+     "lon": 129.0901855745,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "130483",
+     "2660770",
+     "2763881",
+     "850814"
+    ]
+   },
+   "feasible_count": 9,
+   "feasible_indoor_count": 6
+  },
+  {
+   "id": "S19",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA03",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2614725",
+     "title": "송도반도 (부산 국가지질공원)",
+     "content_type": "관광지",
+     "lat": 35.0659655069,
+     "lon": 129.019511576,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3345026",
+     "title": "BNK부산은행아트시네마 모퉁이극장",
+     "content_type": "문화시설",
+     "lat": 35.100515,
+     "lon": 129.030797,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2726803",
+     "title": "부산항힐링야영장",
+     "content_type": "레포츠",
+     "lat": 35.1121587421,
+     "lon": 129.0508922738,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "851073",
+     "title": "장성향",
+     "content_type": "음식점",
+     "lat": 35.1135370889,
+     "lon": 129.0376940275,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2614725",
+     "2726803",
+     "3345026",
+     "851073"
+    ]
+   },
+   "feasible_count": 56,
+   "feasible_indoor_count": 43
+  },
+  {
+   "id": "S20",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE10",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "1608657",
+     "title": "연일시장",
+     "content_type": "쇼핑",
+     "lat": 35.1856100591,
+     "lon": 129.0848853874,
+     "indoor": "mixed"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "130737",
+     "title": "부산자유회관(부산통일관)",
+     "content_type": "문화시설",
+     "lat": 35.1828346325,
+     "lon": 129.0455469327,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "3060992",
+     "title": "부산사직종합운동장 사직야구장",
+     "content_type": "레포츠",
+     "lat": 35.195328511670965,
+     "lon": 129.06082936994434,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2904891",
+     "title": "한방장어구이",
+     "content_type": "음식점",
+     "lat": 35.186193,
+     "lon": 129.07078,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "130737",
+     "1608657",
+     "2904891",
+     "3060992"
+    ]
+   },
+   "feasible_count": 58,
+   "feasible_indoor_count": 39
+  },
+  {
+   "id": "S21",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE03",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "126120",
+     "title": "부산 에덴공원",
+     "content_type": "관광지",
+     "lat": 35.1091945456955,
+     "lon": 128.96320109117,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "127149",
+     "title": "민주공원",
+     "content_type": "관광지",
+     "lat": 35.1093401813,
+     "lon": 129.0280811504,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2760699",
+     "title": "비석문화마을",
+     "content_type": "관광지",
+     "lat": 35.0998088253,
+     "lon": 129.0124202609,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2840901",
+     "title": "로다로지",
+     "content_type": "음식점",
+     "lat": 35.1062468642,
+     "lon": 128.9236654821,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "126120",
+     "127149",
+     "2760699",
+     "2840901"
+    ]
+   },
+   "feasible_count": 20,
+   "feasible_indoor_count": 14
+  },
+  {
+   "id": "S22",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE04",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2946508",
+     "title": "부산 영화의 거리",
+     "content_type": "관광지",
+     "lat": 35.1549495207,
+     "lon": 129.1444371716,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "131087",
+     "title": "용호동일대 바다낚시",
+     "content_type": "레포츠",
+     "lat": 35.1334902723,
+     "lon": 129.115293072,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "126814",
+     "title": "25의용단",
+     "content_type": "관광지",
+     "lat": 35.1719094201,
+     "lon": 129.1138630887,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "4149257",
+     "title": "부산 송정맛집 송정코다리 본점",
+     "content_type": "음식점",
+     "lat": 35.1751178937,
+     "lon": 129.1959646497,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "126814",
+     "131087",
+     "2946508",
+     "4149257"
+    ]
+   },
+   "feasible_count": 62,
+   "feasible_indoor_count": 55
+  },
+  {
+   "id": "S23",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "3059807",
+     "title": "월전 활어판매장",
+     "content_type": "쇼핑",
+     "lat": 35.238211,
+     "lon": 129.244164,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2775565",
+     "title": "학리항",
+     "content_type": "관광지",
+     "lat": 35.2597433884,
+     "lon": 129.2480212855,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "4171749",
+     "title": "일광야구체험관",
+     "content_type": "레포츠",
+     "lat": 35.296334371,
+     "lon": 129.2423299248,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2845123",
+     "title": "본가딸부자전복죽집",
+     "content_type": "음식점",
+     "lat": 35.2175068501,
+     "lon": 129.2260176893,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2775565",
+     "2845123",
+     "3059807",
+     "4171749"
+    ]
+   },
+   "feasible_count": 7,
+   "feasible_indoor_count": 5
+  },
+  {
+   "id": "S24",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "1608633",
+     "title": "보수동책방골목",
+     "content_type": "관광지",
+     "lat": 35.1031742254,
+     "lon": 129.0272841727,
+     "indoor": "mixed"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2740063",
+     "title": "영도 하늘전망대",
+     "content_type": "관광지",
+     "lat": 35.0719,
+     "lon": 129.0547,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "129197",
+     "title": "영도대교",
+     "content_type": "관광지",
+     "lat": 35.0956,
+     "lon": 129.0365,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2870703",
+     "title": "초량온당",
+     "content_type": "음식점",
+     "lat": 35.1234207247,
+     "lon": 129.0415470322,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "129197",
+     "1608633",
+     "2740063",
+     "2870703"
+    ]
+   },
+   "feasible_count": 86,
+   "feasible_indoor_count": 68
+  },
+  {
+   "id": "S25",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "LS01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2872199",
+     "title": "남파랑길(부산)",
+     "content_type": "레포츠",
+     "lat": 35.1024,
+     "lon": 129.1231,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "126799",
+     "title": "민락수변공원",
+     "content_type": "관광지",
+     "lat": 35.1545,
+     "lon": 129.133,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2790483",
+     "title": "청학시장",
+     "content_type": "쇼핑",
+     "lat": 35.0966036859,
+     "lon": 129.0603430865,
+     "indoor": "mixed"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2911185",
+     "title": "알천순대곱창전골전문점",
+     "content_type": "음식점",
+     "lat": 35.1385381768,
+     "lon": 129.1047093129,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "126799",
+     "2790483",
+     "2872199",
+     "2911185"
+    ]
+   },
+   "feasible_count": 23,
+   "feasible_indoor_count": 19
+  },
+  {
+   "id": "S26",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA04",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2756703",
+     "title": "화명수상레포츠타운",
+     "content_type": "레포츠",
+     "lat": 35.2223680250652,
+     "lon": 129.000675022863,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3015292",
+     "title": "강서체육공원",
+     "content_type": "관광지",
+     "lat": 35.20781783841302,
+     "lon": 128.97386842118158,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2748838",
+     "title": "대저수문 생태공원",
+     "content_type": "관광지",
+     "lat": 35.23,
+     "lon": 128.9924,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2616370",
+     "title": "금정산성 창녕집",
+     "content_type": "음식점",
+     "lat": 35.244538656,
+     "lon": 129.0552970865,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2616370",
+     "2748838",
+     "2756703",
+     "3015292"
+    ]
+   },
+   "feasible_count": 9,
+   "feasible_indoor_count": 7
+  },
+  {
+   "id": "S27",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "HS01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "126814",
+     "title": "25의용단",
+     "content_type": "관광지",
+     "lat": 35.1719094201,
+     "lon": 129.1138630887,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "4041429",
+     "title": "하버요가&무브먼트",
+     "content_type": "관광지",
+     "lat": 35.1532751974826,
+     "lon": 129.116563768469,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "3507960",
+     "title": "부산콘서트홀",
+     "content_type": "문화시설",
+     "lat": 35.169373523823886,
+     "lon": 129.05426378642062,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2786766",
+     "title": "해목",
+     "content_type": "음식점",
+     "lat": 35.1618601408,
+     "lon": 129.1596828783,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "126814",
+     "2786766",
+     "3507960",
+     "4041429"
+    ]
+   },
+   "feasible_count": 81,
+   "feasible_indoor_count": 66
+  },
+  {
+   "id": "S28",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA01",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2677748",
+     "title": "백양산 웰빙숲",
+     "content_type": "관광지",
+     "lat": 35.184,
+     "lon": 129.0113,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3080317",
+     "title": "부산광역시 부산실내빙상장",
+     "content_type": "레포츠",
+     "lat": 35.213439224,
+     "lon": 129.0057519347,
+     "indoor": "indoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "1395604",
+     "title": "국립부산국악원",
+     "content_type": "문화시설",
+     "lat": 35.1714000303,
+     "lon": 129.0542242183,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2867517",
+     "title": "양정기사식당",
+     "content_type": "음식점",
+     "lat": 35.1749083447,
+     "lon": 129.0752971561,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "1395604",
+     "2677748",
+     "2867517",
+     "3080317"
+    ]
+   },
+   "feasible_count": 28,
+   "feasible_indoor_count": 19
+  },
+  {
+   "id": "S29",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "LS02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "3489545",
+     "title": "해파랑길 관광안내소",
+     "content_type": "문화시설",
+     "lat": 35.10152808078949,
+     "lon": 129.12301710382349,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "131087",
+     "title": "용호동일대 바다낚시",
+     "content_type": "레포츠",
+     "lat": 35.1334902723,
+     "lon": 129.115293072,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "702551",
+     "title": "센텀시티 스파랜드",
+     "content_type": "관광지",
+     "lat": 35.1688174949,
+     "lon": 129.1295241485,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2911229",
+     "title": "디에이블 광안점",
+     "content_type": "음식점",
+     "lat": 35.1532353176,
+     "lon": 129.1246561985,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "131087",
+     "2911229",
+     "3489545",
+     "702551"
+    ]
+   },
+   "feasible_count": 61,
+   "feasible_indoor_count": 50
+  },
+  {
+   "id": "S30",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "AC05",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2747589",
+     "title": "더무빙 카라반",
+     "content_type": "레포츠",
+     "lat": 35.3226997305,
+     "lon": 129.2701216022,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2532877",
+     "title": "신세계사이먼 부산 프리미엄 아울렛",
+     "content_type": "쇼핑",
+     "lat": 35.3238104706,
+     "lon": 129.2349642138,
+     "indoor": "mixed"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "3015416",
+     "title": "대룡마을",
+     "content_type": "관광지",
+     "lat": 35.37084904277479,
+     "lon": 129.26348291402041,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2872353",
+     "title": "엠아이알오",
+     "content_type": "음식점",
+     "lat": 35.2826930373,
+     "lon": 129.2592891706,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2532877",
+     "2747589",
+     "2872353",
+     "3015416"
+    ]
+   },
+   "feasible_count": 7,
+   "feasible_indoor_count": 5
+  },
+  {
+   "id": "S31",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "NA05",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "130795",
+     "title": "부산광역시립 중앙도서관",
+     "content_type": "문화시설",
+     "lat": 35.1099539763,
+     "lon": 129.026917353,
+     "indoor": "indoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "3032396",
+     "title": "개금벚꽃길",
+     "content_type": "관광지",
+     "lat": 35.146244,
+     "lon": 129.016413,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "337435",
+     "title": "약수암(부산)",
+     "content_type": "관광지",
+     "lat": 35.1781870417,
+     "lon": 128.9964988588,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2788399",
+     "title": "냉수탕가든",
+     "content_type": "음식점",
+     "lat": 35.1444110612426,
+     "lon": 129.028516251687,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "130795",
+     "2788399",
+     "3032396",
+     "337435"
+    ]
+   },
+   "feasible_count": 74,
+   "feasible_indoor_count": 60
+  },
+  {
+   "id": "S32",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "EX03",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2727468",
+     "title": "스카이라인 루지 부산",
+     "content_type": "레포츠",
+     "lat": 35.1943337789,
+     "lon": 129.220235885,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "128610",
+     "title": "공수어촌체험마을",
+     "content_type": "관광지",
+     "lat": 35.1844181086,
+     "lon": 129.2111647849,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2607943",
+     "title": "청사포 다릿돌전망대",
+     "content_type": "관광지",
+     "lat": 35.1633119624,
+     "lon": 129.1953779554,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2811346",
+     "title": "박옥희할매집원조복국",
+     "content_type": "음식점",
+     "lat": 35.1588647976737,
+     "lon": 129.170588721597,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "128610",
+     "2607943",
+     "2727468",
+     "2811346"
+    ]
+   },
+   "feasible_count": 23,
+   "feasible_indoor_count": 19
+  },
+  {
+   "id": "S33",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "EX07",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "309338",
+     "title": "법륜사(부산)",
+     "content_type": "관광지",
+     "lat": 35.2035853022,
+     "lon": 129.0879171321,
+     "indoor": "mixed"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2705325",
+     "title": "해운대리버크루즈",
+     "content_type": "관광지",
+     "lat": 35.1678768133,
+     "lon": 129.1272952823,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "4077916",
+     "title": "두두디북스",
+     "content_type": "쇼핑",
+     "lat": 35.1508750262,
+     "lon": 129.1139399616,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2875819",
+     "title": "하가원 해운대점",
+     "content_type": "음식점",
+     "lat": 35.1734017542,
+     "lon": 129.1742690953,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 1,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2705325",
+     "2875819",
+     "309338",
+     "4077916"
+    ]
+   },
+   "feasible_count": 74,
+   "feasible_indoor_count": 62
+  },
+  {
+   "id": "S34",
+   "split": "tune",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "HS03",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2776386",
+     "title": "묘관음사",
+     "content_type": "관광지",
+     "lat": 35.3228250674,
+     "lon": 129.2662446569,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "1939570",
+     "title": "임랑해수욕장",
+     "content_type": "관광지",
+     "lat": 35.315973018,
+     "lon": 129.2620563517,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "2747589",
+     "title": "더무빙 카라반",
+     "content_type": "레포츠",
+     "lat": 35.3226997305,
+     "lon": 129.2701216022,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2872610",
+     "title": "월화횟집",
+     "content_type": "음식점",
+     "lat": 35.2982426937,
+     "lon": 129.2592904085,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "1939570",
+     "2747589",
+     "2776386",
+     "2872610"
+    ]
+   },
+   "feasible_count": 8,
+   "feasible_indoor_count": 5
+  },
+  {
+   "id": "S35",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "VE02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2672393",
+     "title": "해운대 블루라인파크",
+     "content_type": "관광지",
+     "lat": 35.161248012,
+     "lon": 129.191400312,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "2875849",
+     "title": "대천공원",
+     "content_type": "관광지",
+     "lat": 35.1813394678,
+     "lon": 129.1678282721,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "4093693",
+     "title": "KF아세안문화원",
+     "content_type": "문화시설",
+     "lat": 35.1751608447,
+     "lon": 129.1820608548,
+     "indoor": "indoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2760773",
+     "title": "해운대기와집대구탕",
+     "content_type": "음식점",
+     "lat": 35.1611356513,
+     "lon": 129.1699832817,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 0,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "2672393",
+     "2760773",
+     "2875849",
+     "4093693"
+    ]
+   },
+   "feasible_count": 31,
+   "feasible_indoor_count": 26
+  },
+  {
+   "id": "S36",
+   "split": "test",
+   "review": "pending",
+   "review_note": "",
+   "target_group": "HS02",
+   "stops": [
+    {
+     "order": 0,
+     "visit_at": "2026-12-12T10:00:00+09:00",
+     "contentid": "2997123",
+     "title": "오방맛길",
+     "content_type": "관광지",
+     "lat": 35.1859331756485,
+     "lon": 129.083778371985,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 1,
+     "visit_at": "2026-12-12T13:00:00+09:00",
+     "contentid": "1608737",
+     "title": "동래시장",
+     "content_type": "쇼핑",
+     "lat": 35.2038134729,
+     "lon": 129.08593425,
+     "indoor": "mixed"
+    },
+    {
+     "order": 2,
+     "visit_at": "2026-12-12T15:30:00+09:00",
+     "contentid": "1608716",
+     "title": "온정개건비",
+     "content_type": "관광지",
+     "lat": 35.2201324863343,
+     "lon": 129.0812192925,
+     "indoor": "outdoor"
+    },
+    {
+     "order": 3,
+     "visit_at": "2026-12-12T18:30:00+09:00",
+     "contentid": "2870800",
+     "title": "303화덕 동래온천장점",
+     "content_type": "음식점",
+     "lat": 35.2171007169,
+     "lon": 129.0774464847,
+     "indoor": null
+    }
+   ],
+   "rain": {
+    "stop_order": 2,
+    "pop": 80,
+    "pty": "비"
+   },
+   "constraints": {
+    "allowed_indoor": [
+     "indoor",
+     "mixed"
+    ],
+    "max_distance_km": 5.0,
+    "exclude_contentids": [
+     "1608716",
+     "1608737",
+     "2870800",
+     "2997123"
+    ]
+   },
+   "feasible_count": 38,
+   "feasible_indoor_count": 25
+  }
+ ]
+}
