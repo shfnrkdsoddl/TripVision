@@ -1,0 +1,192 @@
+"""평가 실행: 추천 방법을 평가 시나리오에 돌리고 자동 지표를 잰다. (docs/eval-design.md)
+
+실행 (Server/ai 에서):
+    uv run python -m ai.run_eval --method b0 --split tune --limit 2 --repeats 1   # 시험 삼아 조금
+    uv run python -m ai.run_eval --method b0 --split test --repeats 3              # 본 측정
+
+- 시나리오는 eval/scenarios.json의 "use": true만 쓴다.
+- 결과는 eval/runs/<시각>_<method>_<split>.json에 호출별 원본과 함께 저장한다 (git에 올림).
+- 자동 지표: 데이터에 있는가 / 실내·혼합인가 / 5km 이내인가 / 경로 중복이 아닌가 / 우회 거리 / 응답 시간·토큰.
+  비슷함·이유 품질(판단 필요)은 LLM 심판이 따로 채점한다.
+"""
+import argparse
+import json
+import re
+import statistics
+from datetime import datetime
+
+from ai import baseline
+from ai.collect_places import DATA_DIR, KST, PLACES_FILE, _read_json
+from ai.config import settings
+from ai.llm import LlmError, OpenAIResponses
+from ai.make_scenarios import EVAL_DIR, LABELS_FILE, SCENARIOS_FILE, detour_km, km
+
+RUNS_DIR = EVAL_DIR / "runs"
+LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
+
+
+def norm(title: str) -> str:
+    """이름 비교용: 괄호 안·'부산'·공백·기호를 뺀다."""
+    t = re.sub(r"\(.*?\)|\[.*?\]", "", title)
+    t = t.replace("부산광역시", "").replace("부산", "")
+    return re.sub(r"[\s·・\-_,.]", "", t)
+
+
+class NameMatcher:
+    """B0가 답한 장소 이름을 스냅샷 장소에 연결한다. 못 찾으면 '데이터에 없는 장소'다."""
+
+    def __init__(self, places: dict[str, dict]) -> None:
+        self.places = places
+        self.by_norm: dict[str, list[dict]] = {}
+        for p in places.values():
+            self.by_norm.setdefault(norm(p["title"]), []).append(p)
+
+    def match(self, title: str, near: dict) -> tuple[dict | None, str]:
+        n = norm(title)
+        if not n:
+            return None, "none"
+        if n in self.by_norm:
+            return min(self.by_norm[n], key=lambda p: km(p, near)), "exact"
+        # 한쪽 이름이 다른 쪽에 들어 있으면(예: "국립해양박물관" / "국립해양박물관 본관") 가장 가까운 곳
+        partial = [p for k, ps in self.by_norm.items() if len(k) >= 3 and (n in k or k in n) for p in ps]
+        if partial:
+            return min(partial, key=lambda p: km(p, near)), "partial"
+        return None, "none"
+
+
+def judge_rec(place: dict | None, scenario: dict, labels: dict) -> dict:
+    """추천 하나의 자동 지표."""
+    c = scenario["constraints"]
+    rain_order = scenario["rain"]["stop_order"]
+    rain = scenario["stops"][rain_order]
+    if place is None:
+        return {"in_data": False, "indoor": None, "indoor_ok": False, "km": None, "distance_ok": False,
+                "in_route": False, "detour_km": None, "valid": False}
+    label = labels.get(place["contentid"])
+    indoor = label["indoor"] if label else None   # 음식점·숙박 등 후보 타입이 아니면 None
+    d = km(place, rain)
+    r = {
+        "in_data": True,
+        "indoor": indoor,
+        "indoor_ok": indoor in c["allowed_indoor"],
+        "km": round(d, 2),
+        "distance_ok": d <= c["max_distance_km"],
+        "in_route": place["contentid"] in c["exclude_contentids"],
+        "detour_km": round(detour_km(scenario["stops"], rain_order, place), 2),
+    }
+    r["valid"] = r["in_data"] and r["indoor_ok"] and r["distance_ok"] and not r["in_route"]
+    return r
+
+
+def summarize(calls: list[dict]) -> dict:
+    recs = [r for c in calls if "recs" in c for r in c["recs"]]
+    ok_calls = [c for c in calls if "recs" in c]
+    n = len(recs)
+
+    def rate(key, want=True):
+        return round(sum(1 for r in recs if r["auto"][key] == want) / n, 3) if n else None
+
+    valid = [r for r in recs if r["auto"]["valid"]]
+    usages = [c["usage"] for c in ok_calls]
+    return {
+        "calls": len(calls),
+        "errors": len(calls) - len(ok_calls),
+        "recommendations": n,
+        "recs_per_call_ok": round(sum(1 for c in ok_calls if len(c["recs"]) == baseline.N_RECS) / len(ok_calls), 3) if ok_calls else None,
+        "not_in_data_rate": rate("in_data", False),
+        "indoor_violation_rate": round(sum(1 for r in recs if not r["auto"]["indoor_ok"]) / n, 3) if n else None,
+        "distance_violation_rate": round(sum(1 for r in recs if r["auto"]["in_data"] and not r["auto"]["distance_ok"]) / n, 3) if n else None,
+        "in_route_rate": rate("in_route", True),
+        "valid_rate": round(len(valid) / n, 3) if n else None,
+        "detour_km_mean_valid": round(statistics.mean(r["auto"]["detour_km"] for r in valid), 2) if valid else None,
+        "seconds_mean": round(statistics.mean(u["seconds"] for u in usages), 2) if usages else None,
+        "input_tokens_mean": round(statistics.mean(u["input_tokens"] for u in usages)) if usages else None,
+        "output_tokens_mean": round(statistics.mean(u["output_tokens"] for u in usages)) if usages else None,
+        "reasoning_tokens_total": sum(u["reasoning_tokens"] for u in usages),
+        "cached_tokens_total": sum(u["cached_tokens"] for u in usages),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="대체지 추천 평가")
+    parser.add_argument("--method", choices=["b0", "b1"], required=True)
+    parser.add_argument("--split", choices=["tune", "test"], default="tune")
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--limit", type=int, default=None, help="시나리오 수 제한 (시험용)")
+    args = parser.parse_args()
+
+    sdoc = json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))
+    places = {p["contentid"]: p for p in _read_json(PLACES_FILE, {})["places"]}
+    ldoc = _read_json(LABELS_FILE, {})
+    labels = ldoc["labels"]
+    names = _read_json(LCLS_NAMES_FILE, {})
+    if ldoc["meta"]["snapshot_collected_at"] != sdoc["meta"]["snapshot_collected_at"]:
+        raise SystemExit("시나리오와 실내 판단의 스냅샷이 다르다.")
+
+    scenarios = [s for s in sdoc["scenarios"] if s.get("use") and s["split"] == args.split]
+    if args.limit:
+        scenarios = scenarios[: args.limit]
+    matcher = NameMatcher(places)
+    llm = OpenAIResponses(settings.openai_api_key)
+    print(f"{args.method} · {args.split} {len(scenarios)}개 × {args.repeats}회 ({baseline.MODEL})")
+
+    calls = []
+    for s in scenarios:
+        rain = s["stops"][s["rain"]["stop_order"]]
+        if args.method == "b0":
+            user, schema = baseline.user_prompt_b0(s), baseline.SCHEMA_B0
+            cands = None
+        else:
+            cands = baseline.b1_candidates(s, places, set(labels), names)
+            user, schema = baseline.user_prompt_b1(s, cands), baseline.SCHEMA_B1
+        for rep in range(args.repeats):
+            call = {"scenario": s["id"], "repeat": rep}
+            try:
+                out, usage = llm.structured(baseline.MODEL, baseline.SYSTEM_PROMPT, user, "alternatives", schema)
+            except (LlmError, OSError) as e:
+                call["error"] = str(e)
+                calls.append(call)
+                print(f"  ! {s['id']}#{rep}: {e}")
+                continue
+            recs = []
+            for r in out["recommendations"][: baseline.N_RECS]:
+                if args.method == "b0":
+                    place, how = matcher.match(r["title"], rain)
+                else:
+                    place = places.get(r.get("id", ""))
+                    how = "id" if place else "none"
+                recs.append({
+                    "answer": r,
+                    "match": how,
+                    "contentid": place["contentid"] if place else None,
+                    "matched_title": place["title"] if place else None,
+                    "auto": judge_rec(place, s, labels),
+                })
+            call.update({"usage": usage.to_dict(), "returned": len(out["recommendations"]), "recs": recs})
+            calls.append(call)
+            ok = sum(1 for r in recs if r["auto"]["valid"])
+            print(f"  {s['id']}#{rep}: 유효 {ok}/{len(recs)} · " + " / ".join(
+                f"{r['answer']['title']}{'' if r['auto']['valid'] else ' ✗'}" for r in recs))
+
+    summary = summarize(calls)
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(KST).strftime("%Y%m%d-%H%M")
+    out_file = RUNS_DIR / f"{stamp}_{args.method}_{args.split}.json"
+    out_file.write_text(json.dumps({
+        "meta": {
+            "method": args.method, "split": args.split, "repeats": args.repeats, "limit": args.limit,
+            "model": baseline.MODEL, "prompt_version": baseline.PROMPT_VERSION, "n_recs": baseline.N_RECS,
+            "b1_max_candidates": baseline.B1_MAX_CANDIDATES if args.method == "b1" else None,
+            "scenario_version": sdoc["meta"]["version"], "snapshot": sdoc["meta"]["snapshot_collected_at"],
+            "labels_created_at": ldoc["meta"]["created_at"], "run_at": datetime.now(KST).isoformat(timespec="seconds"),
+        },
+        "summary": summary,
+        "calls": calls,
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\n저장: {out_file}")
+    for k, v in summary.items():
+        print(f"  {k}: {v}")
+
+
+if __name__ == "__main__":
+    main()
