@@ -14,6 +14,7 @@ import json
 import re
 import statistics
 from datetime import datetime
+from pathlib import Path
 
 from ai import baseline
 from ai.collect_places import DATA_DIR, KST, PLACES_FILE, _read_json
@@ -23,6 +24,8 @@ from ai.make_scenarios import EVAL_DIR, LABELS_FILE, SCENARIOS_FILE, detour_km, 
 
 RUNS_DIR = EVAL_DIR / "runs"
 LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
+# B0 이름 판정 (사람이 검수). 정확히 일치하지 않는 이름은 여기 판정으로만 연결한다.
+NAME_REVIEW_FILE = EVAL_DIR / "b0_name_review.json"
 
 
 def norm(title: str) -> str:
@@ -33,25 +36,33 @@ def norm(title: str) -> str:
 
 
 class NameMatcher:
-    """B0가 답한 장소 이름을 스냅샷 장소에 연결한다. 못 찾으면 '데이터에 없는 장소'다."""
+    """B0가 답한 장소 이름을 스냅샷 장소에 연결한다.
 
-    def __init__(self, places: dict[str, dict]) -> None:
+    1. 사람 판정(b0_name_review.json)이 있으면 그것을 따른다.
+    2. 없으면 정규화한 이름이 **정확히** 같을 때만 연결한다.
+    3. 그래도 없으면 'unreviewed'로 두고 따로 센다. (검수 후 재채점)
+
+    처음에는 한쪽 이름이 다른 쪽에 들어 있으면 연결했지만, '부산'을 뺀 "박물관"·"도서관"끼리 붙어
+    기장박물관 → 부산박물관처럼 엉뚱한 곳에 연결됐다. 그래서 부분 일치는 쓰지 않는다.
+    """
+
+    def __init__(self, places: dict[str, dict], review: dict[str, dict]) -> None:
         self.places = places
+        self.review = review
         self.by_norm: dict[str, list[dict]] = {}
         for p in places.values():
             self.by_norm.setdefault(norm(p["title"]), []).append(p)
 
     def match(self, title: str, near: dict) -> tuple[dict | None, str]:
+        r = self.review.get(title)
+        if r:
+            if r["verdict"] == "match":
+                return self.places.get(r["contentid"]), "reviewed"
+            return None, r["verdict"]            # real_not_in_data / fabricated / unsure
         n = norm(title)
-        if not n:
-            return None, "none"
-        if n in self.by_norm:
+        if n and n in self.by_norm:
             return min(self.by_norm[n], key=lambda p: km(p, near)), "exact"
-        # 한쪽 이름이 다른 쪽에 들어 있으면(예: "국립해양박물관" / "국립해양박물관 본관") 가장 가까운 곳
-        partial = [p for k, ps in self.by_norm.items() if len(k) >= 3 and (n in k or k in n) for p in ps]
-        if partial:
-            return min(partial, key=lambda p: km(p, near)), "partial"
-        return None, "none"
+        return None, "unreviewed"
 
 
 def judge_rec(place: dict | None, scenario: dict, labels: dict) -> dict:
@@ -88,13 +99,21 @@ def summarize(calls: list[dict]) -> dict:
 
     valid = [r for r in recs if r["auto"]["valid"]]
     usages = [c["usage"] for c in ok_calls]
+
+    def match_rate(kind):
+        return round(sum(1 for r in recs if r["match"] == kind) / n, 3) if n else None
+
     return {
         "calls": len(calls),
         "errors": len(calls) - len(ok_calls),
         "recommendations": n,
         "recs_per_call_ok": round(sum(1 for c in ok_calls if len(c["recs"]) == baseline.N_RECS) / len(ok_calls), 3) if ok_calls else None,
         "not_in_data_rate": rate("in_data", False),
-        "indoor_violation_rate": round(sum(1 for r in recs if not r["auto"]["indoor_ok"]) / n, 3) if n else None,
+        "fabricated_rate": match_rate("fabricated"),             # 실제로 없는 장소 (사람 판정)
+        "real_not_in_data_rate": match_rate("real_not_in_data"),  # 실제로 있지만 데이터에 없음
+        "unreviewed": sum(1 for r in recs if r["match"] in ("unreviewed", "unsure")),
+        # 위반율은 모두 '전체 추천' 대비. 데이터에 없는 추천은 실내·거리를 잴 수 없어 위반으로 세지 않는다 (not_in_data_rate로 따로 셈)
+        "indoor_violation_rate": round(sum(1 for r in recs if r["auto"]["in_data"] and not r["auto"]["indoor_ok"]) / n, 3) if n else None,
         "distance_violation_rate": round(sum(1 for r in recs if r["auto"]["in_data"] and not r["auto"]["distance_ok"]) / n, 3) if n else None,
         "in_route_rate": rate("in_route", True),
         "valid_rate": round(len(valid) / n, 3) if n else None,
@@ -109,10 +128,11 @@ def summarize(calls: list[dict]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="대체지 추천 평가")
-    parser.add_argument("--method", choices=["b0", "b1"], required=True)
+    parser.add_argument("--method", choices=["b0", "b1"], help="새로 측정할 때 필요 (--rescore면 생략)")
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--limit", type=int, default=None, help="시나리오 수 제한 (시험용)")
+    parser.add_argument("--rescore", default=None, help="저장된 실행 결과를 LLM 호출 없이 다시 채점 (B0 이름 판정 반영)")
     args = parser.parse_args()
 
     sdoc = json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))
@@ -122,11 +142,17 @@ def main() -> None:
     names = _read_json(LCLS_NAMES_FILE, {})
     if ldoc["meta"]["snapshot_collected_at"] != sdoc["meta"]["snapshot_collected_at"]:
         raise SystemExit("시나리오와 실내 판단의 스냅샷이 다르다.")
+    matcher = NameMatcher(places, _read_json(NAME_REVIEW_FILE, {}).get("names", {}))
+
+    if args.rescore:
+        rescore(args.rescore, sdoc, places, labels, matcher)
+        return
+    if not args.method:
+        parser.error("--method가 필요하다")
 
     scenarios = [s for s in sdoc["scenarios"] if s.get("use") and s["split"] == args.split]
     if args.limit:
         scenarios = scenarios[: args.limit]
-    matcher = NameMatcher(places)
     llm = OpenAIResponses(settings.openai_api_key)
     print(f"{args.method} · {args.split} {len(scenarios)}개 × {args.repeats}회 ({baseline.MODEL})")
 
@@ -186,6 +212,33 @@ def main() -> None:
     print(f"\n저장: {out_file}")
     for k, v in summary.items():
         print(f"  {k}: {v}")
+
+
+def rescore(path: str, sdoc: dict, places: dict, labels: dict, matcher: NameMatcher) -> None:
+    """LLM 답은 그대로 두고 매칭·지표만 다시 계산한다. 원본은 두고 _rescored 파일로 저장한다."""
+    src = Path(path)
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    by_id = {s["id"]: s for s in sdoc["scenarios"]}
+    for c in doc["calls"]:
+        s = by_id[c["scenario"]]
+        rain = s["stops"][s["rain"]["stop_order"]]
+        for r in c.get("recs", []):
+            if doc["meta"]["method"] == "b0":
+                place, how = matcher.match(r["answer"]["title"], rain)
+            else:
+                place = places.get(r["answer"].get("id", ""))
+                how = "id" if place else "none"
+            r.update({"match": how, "contentid": place["contentid"] if place else None,
+                      "matched_title": place["title"] if place else None, "auto": judge_rec(place, s, labels)})
+    doc["summary_before_rescore"] = doc.get("summary_before_rescore", doc["summary"])
+    doc["summary"] = summarize(doc["calls"])
+    doc["meta"]["rescored_at"] = datetime.now(KST).isoformat(timespec="seconds")
+    doc["meta"]["name_review"] = str(NAME_REVIEW_FILE.name)
+    out = src.with_name(src.stem.replace("_rescored", "") + "_rescored.json")
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"저장: {out}")
+    for k in doc["summary"]:
+        print(f"  {k}: {doc['summary_before_rescore'].get(k)} → {doc['summary'][k]}")
 
 
 if __name__ == "__main__":

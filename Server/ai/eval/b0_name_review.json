@@ -1,0 +1,150 @@
+{
+ "meta": {
+  "about": "B0(LLM 지식만)가 답한 장소 이름 중 정확히 일치하지 않은 것의 판정. 이름으로 자동 매칭하면 엉뚱한 곳에 붙거나(예: 기장박물관 → 부산박물관) 실제로 있는 곳을 못 찾는다(예: BEXCO). 사람이 판정해 재채점한다.",
+  "verdicts": {
+   "match": "스냅샷의 이 장소(contentid)와 같은 곳",
+   "real_not_in_data": "실제로 있는 곳이지만 스냅샷(TourAPI)에 없다. 실내·거리를 잴 수 없어 유효 추천으로 세지 않되, 지어낸 장소와는 따로 센다.",
+   "fabricated": "실제로 없는 장소 (지어내거나 서로 다른 장소를 섞은 이름)",
+   "unsure": "판단 보류 (직접 확인 필요)"
+  },
+  "proposed_by": "Claude (2026-12-01)",
+  "reviewed_by": "직접 검수 2026-12-01 (unsure 6개 판정, 나머지 판정안 승인)"
+ },
+ "names": {
+  "BEXCO": {
+   "verdict": "match",
+   "contentid": "130668",
+   "note": "벡스코(BEXCO)"
+  },
+  "SEA LIFE 부산아쿠아리움": {
+   "verdict": "match",
+   "contentid": "229912",
+   "note": "씨라이프부산아쿠아리움"
+  },
+  "부산 아쿠아리움": {
+   "verdict": "match",
+   "contentid": "229912",
+   "note": "씨라이프부산아쿠아리움"
+  },
+  "부산아쿠아리움": {
+   "verdict": "match",
+   "contentid": "229912",
+   "note": "씨라이프부산아쿠아리움"
+  },
+  "벡스코 전시컨벤션센터": {
+   "verdict": "match",
+   "contentid": "130668",
+   "note": "벡스코(BEXCO)"
+  },
+  "벡스코 제1전시장": {
+   "verdict": "match",
+   "contentid": "130668",
+   "note": "벡스코(BEXCO)의 일부"
+  },
+  "부산과학관": {
+   "verdict": "match",
+   "contentid": "2385666",
+   "note": "국립부산과학관 (자동은 삼진어묵 체험·역사과학관에 잘못 붙음)"
+  },
+  "부산근대역사관": {
+   "verdict": "match",
+   "contentid": "3083767",
+   "note": "옛 이름. 부산근현대역사관 본관"
+  },
+  "부산근현대역사관": {
+   "verdict": "match",
+   "contentid": "3083767",
+   "note": "본관 (자동은 본관·별관 중 가까운 곳에 붙음, 같은 시설)"
+  },
+  "부산시립박물관": {
+   "verdict": "match",
+   "contentid": "129783",
+   "note": "부산박물관의 옛 이름 (자동 매칭이 맞았음)"
+  },
+  "남포지하쇼핑센터": {
+   "verdict": "match",
+   "contentid": "132187",
+   "note": "남포동 지하도상가로 봄"
+  },
+  "스파랜드 센텀시티": {
+   "verdict": "match",
+   "contentid": "702551",
+   "note": "센텀시티 스파랜드"
+  },
+  "송도케이블카 부산에어크루즈": {
+   "verdict": "match",
+   "contentid": "2504464",
+   "note": "부산 송도해상케이블카 (부산에어크루즈는 브랜드 이름)"
+  },
+  "동래읍성역사관": {
+   "verdict": "real_not_in_data",
+   "note": "동래구 복천동에 있는 전시관. 스냅샷에 없음"
+  },
+  "부산시민공원 시민사랑채": {
+   "verdict": "real_not_in_data",
+   "note": "부산시민공원 안의 실내 전시 시설. 공원(야외)에 붙이면 실내 위반으로 잘못 셈"
+  },
+  "화명도서관": {
+   "verdict": "real_not_in_data",
+   "note": "북구 화명도서관. 여행지로는 약함"
+  },
+  "부산진구청소년문화의집": {
+   "verdict": "real_not_in_data",
+   "note": "청소년 시설. 여행지로는 약함"
+  },
+  "부산항만공사 부산항홍보관": {
+   "verdict": "real_not_in_data",
+   "note": "부산항 홍보관 (확신 중간)"
+  },
+  "경성대학교 석당박물관": {
+   "verdict": "fabricated",
+   "note": "석당박물관은 동아대학교. 두 대학을 섞은 이름"
+  },
+  "부산아쿠아리움 뮤지엄": {
+   "verdict": "fabricated",
+   "note": "아쿠아리움과 뮤지엄을 섞은 이름"
+  },
+  "부산어린이대공원 시민공원역 역사문화관": {
+   "verdict": "fabricated",
+   "note": "여러 장소 이름을 섞음"
+  },
+  "부산어린이대공원 실내시설": {
+   "verdict": "fabricated",
+   "note": "구체적인 장소가 아님"
+  },
+  "부산진구청 문화관": {
+   "verdict": "fabricated",
+   "note": "그런 이름의 시설 없음 (추정)"
+  },
+  "영도다리 복원기념관": {
+   "verdict": "fabricated",
+   "note": "영도대교는 있지만 이런 이름의 기념관은 없음 (추정)"
+  },
+  "기장박물관": {
+   "verdict": "match",
+   "contentid": "2556598",
+   "note": "정관박물관을 가리킴 (직접 확인)"
+  },
+  "강서도서관": {
+   "verdict": "real_not_in_data",
+   "note": "실존 (직접 확인). 여행지로는 약함"
+  },
+  "부산다대포도서관": {
+   "verdict": "real_not_in_data",
+   "note": "실제 이름은 다대도서관 (직접 확인). 스냅샷에 없음"
+  },
+  "부산커피박물관": {
+   "verdict": "real_not_in_data",
+   "note": "실존 (직접 확인). 스냅샷에 없음"
+  },
+  "부산학생교육문화회관": {
+   "verdict": "real_not_in_data",
+   "note": "학생예술문화회관과 다른 실존 장소 (직접 확인)"
+  },
+  "아홉산숲 방문자센터": {
+   "verdict": "match",
+   "contentid": "2385686",
+   "note": "아홉산숲 자체가 관광지(야외)이고 방문자센터는 대체지가 아님 (직접 확인) → 아홉산숲으로 채점"
+  }
+ }
+}
