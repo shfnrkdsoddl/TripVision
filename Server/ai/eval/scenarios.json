@@ -20,6 +20,11 @@
    "tune": 10,
    "test": 14,
    "skipped_infeasible": 5
+  },
+  "final": {
+   "tune": 10,
+   "test": 20,
+   "rule": "keep 중 split별로 번호가 앞선 것부터 목표 수만큼 사용, 나머지 keep은 예비"
   }
  },
  "scenarios": [
@@ -91,7 +96,8 @@
    },
    "feasible_count": 80,
    "feasible_indoor_count": 66,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S02",
@@ -161,7 +167,8 @@
    },
    "feasible_count": 74,
    "feasible_indoor_count": 54,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S03",
@@ -231,7 +238,8 @@
    },
    "feasible_count": 5,
    "feasible_indoor_count": 4,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S04",
@@ -301,7 +309,8 @@
    },
    "feasible_count": 22,
    "feasible_indoor_count": 18,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S05",
@@ -371,7 +380,8 @@
    },
    "feasible_count": 14,
    "feasible_indoor_count": 12,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S06",
@@ -441,7 +451,8 @@
    },
    "feasible_count": 14,
    "feasible_indoor_count": 13,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S07",
@@ -511,7 +522,8 @@
    },
    "feasible_count": 47,
    "feasible_indoor_count": 32,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S08",
@@ -581,7 +593,8 @@
    },
    "feasible_count": 6,
    "feasible_indoor_count": 4,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S09",
@@ -651,7 +664,8 @@
    },
    "feasible_count": 13,
    "feasible_indoor_count": 11,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S10",
@@ -721,7 +735,8 @@
    },
    "feasible_count": 107,
    "feasible_indoor_count": 83,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S11",
@@ -791,7 +806,8 @@
    },
    "feasible_count": 17,
    "feasible_indoor_count": 13,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S12",
@@ -861,7 +877,8 @@
    },
    "feasible_count": 16,
    "feasible_indoor_count": 11,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S13",
@@ -931,7 +948,8 @@
    },
    "feasible_count": 5,
    "feasible_indoor_count": 4,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S14",
@@ -1001,7 +1019,8 @@
    },
    "feasible_count": 44,
    "feasible_indoor_count": 38,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S15",
@@ -1071,7 +1090,8 @@
    },
    "feasible_count": 97,
    "feasible_indoor_count": 77,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S16",
@@ -1141,7 +1161,8 @@
    },
    "feasible_count": 27,
    "feasible_indoor_count": 20,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S17",
@@ -1211,7 +1232,8 @@
    },
    "feasible_count": 98,
    "feasible_indoor_count": 77,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S18",
@@ -1281,7 +1303,8 @@
    },
    "feasible_count": 9,
    "feasible_indoor_count": 6,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S19",
@@ -1351,7 +1374,8 @@
    },
    "feasible_count": 56,
    "feasible_indoor_count": 43,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S20",
@@ -1421,7 +1445,8 @@
    },
    "feasible_count": 60,
    "feasible_indoor_count": 40,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S21",
@@ -1491,7 +1516,8 @@
    },
    "feasible_count": 19,
    "feasible_indoor_count": 14,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S22",
@@ -1561,7 +1587,8 @@
    },
    "feasible_count": 60,
    "feasible_indoor_count": 53,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S23",
@@ -1631,7 +1658,8 @@
    },
    "feasible_count": 8,
    "feasible_indoor_count": 6,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S24",
@@ -1701,7 +1729,8 @@
    },
    "feasible_count": 87,
    "feasible_indoor_count": 68,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S25",
@@ -1771,7 +1800,8 @@
    },
    "feasible_count": 23,
    "feasible_indoor_count": 19,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S26",
@@ -1841,7 +1871,8 @@
    },
    "feasible_count": 9,
    "feasible_indoor_count": 7,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S27",
@@ -1911,7 +1942,8 @@
    },
    "feasible_count": 81,
    "feasible_indoor_count": 66,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S28",
@@ -1981,7 +2013,8 @@
    },
    "feasible_count": 28,
    "feasible_indoor_count": 20,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S29",
@@ -2051,7 +2084,8 @@
    },
    "feasible_count": 63,
    "feasible_indoor_count": 52,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S30",
@@ -2121,7 +2155,8 @@
    },
    "feasible_count": 6,
    "feasible_indoor_count": 3,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S31",
@@ -2191,7 +2226,8 @@
    },
    "feasible_count": 75,
    "feasible_indoor_count": 62,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S32",
@@ -2261,7 +2297,8 @@
    },
    "feasible_count": 23,
    "feasible_indoor_count": 19,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S33",
@@ -2331,7 +2368,8 @@
    },
    "feasible_count": 74,
    "feasible_indoor_count": 63,
-   "version": 2
+   "version": 2,
+   "use": true
   },
   {
    "id": "S34",
@@ -2401,7 +2439,8 @@
    },
    "feasible_count": 7,
    "feasible_indoor_count": 4,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S35",
@@ -2471,7 +2510,8 @@
    },
    "feasible_count": 31,
    "feasible_indoor_count": 26,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S36",
@@ -2541,14 +2581,15 @@
    },
    "feasible_count": 37,
    "feasible_indoor_count": 23,
-   "version": 2
+   "version": 2,
+   "use": false
   },
   {
    "id": "S37",
    "version": 3,
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "2,3의 성격이 흡사해보임",
    "target_group": "VE03",
    "stops": [
     {
@@ -2611,13 +2652,14 @@
     ]
    },
    "feasible_count": 17,
-   "feasible_indoor_count": 12
+   "feasible_indoor_count": 12,
+   "use": false
   },
   {
    "id": "S38",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "VE04",
    "stops": [
@@ -2681,14 +2723,15 @@
     ]
    },
    "feasible_count": 20,
-   "feasible_indoor_count": 15
+   "feasible_indoor_count": 15,
+   "use": true
   },
   {
    "id": "S39",
    "version": 3,
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "2,3은 사실상 같은 장소로 취급해야함.",
    "target_group": "NA02",
    "stops": [
     {
@@ -2751,13 +2794,14 @@
     ]
    },
    "feasible_count": 75,
-   "feasible_indoor_count": 60
+   "feasible_indoor_count": 60,
+   "use": false
   },
   {
    "id": "S40",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "LS01",
    "stops": [
@@ -2821,13 +2865,14 @@
     ]
    },
    "feasible_count": 22,
-   "feasible_indoor_count": 18
+   "feasible_indoor_count": 18,
+   "use": true
   },
   {
    "id": "S41",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA04",
    "stops": [
@@ -2891,13 +2936,14 @@
     ]
    },
    "feasible_count": 8,
-   "feasible_indoor_count": 6
+   "feasible_indoor_count": 6,
+   "use": true
   },
   {
    "id": "S42",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS01",
    "stops": [
@@ -2961,13 +3007,14 @@
     ]
    },
    "feasible_count": 89,
-   "feasible_indoor_count": 69
+   "feasible_indoor_count": 69,
+   "use": true
   },
   {
    "id": "S43",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA01",
    "stops": [
@@ -3031,13 +3078,14 @@
     ]
    },
    "feasible_count": 79,
-   "feasible_indoor_count": 61
+   "feasible_indoor_count": 61,
+   "use": true
   },
   {
    "id": "S44",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "LS02",
    "stops": [
@@ -3101,13 +3149,14 @@
     ]
    },
    "feasible_count": 78,
-   "feasible_indoor_count": 65
+   "feasible_indoor_count": 65,
+   "use": true
   },
   {
    "id": "S45",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA05",
    "stops": [
@@ -3171,13 +3220,14 @@
     ]
    },
    "feasible_count": 12,
-   "feasible_indoor_count": 9
+   "feasible_indoor_count": 9,
+   "use": true
   },
   {
    "id": "S46",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "EX07",
    "stops": [
@@ -3241,13 +3291,14 @@
     ]
    },
    "feasible_count": 96,
-   "feasible_indoor_count": 75
+   "feasible_indoor_count": 75,
+   "use": true
   },
   {
    "id": "S47",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS03",
    "stops": [
@@ -3311,14 +3362,15 @@
     ]
    },
    "feasible_count": 13,
-   "feasible_indoor_count": 11
+   "feasible_indoor_count": 11,
+   "use": true
   },
   {
    "id": "S48",
    "version": 3,
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "1,3이 자연 관련으로 흡사함",
    "target_group": "VE02",
    "stops": [
     {
@@ -3381,13 +3433,14 @@
     ]
    },
    "feasible_count": 21,
-   "feasible_indoor_count": 15
+   "feasible_indoor_count": 15,
+   "use": false
   },
   {
    "id": "S49",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS02",
    "stops": [
@@ -3451,13 +3504,14 @@
     ]
    },
    "feasible_count": 55,
-   "feasible_indoor_count": 40
+   "feasible_indoor_count": 40,
+   "use": true
   },
   {
    "id": "S50",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "VE03",
    "stops": [
@@ -3521,13 +3575,14 @@
     ]
    },
    "feasible_count": 55,
-   "feasible_indoor_count": 39
+   "feasible_indoor_count": 39,
+   "use": true
   },
   {
    "id": "S51",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "VE04",
    "stops": [
@@ -3591,14 +3646,15 @@
     ]
    },
    "feasible_count": 29,
-   "feasible_indoor_count": 20
+   "feasible_indoor_count": 20,
+   "use": true
   },
   {
    "id": "S52",
    "version": 3,
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "keep",
+   "review_note": "1번은 쇼핑보다는 식당에 가까움. 시간대를 고려해 적합으로 판정.",
    "target_group": "NA02",
    "stops": [
     {
@@ -3661,13 +3717,14 @@
     ]
    },
    "feasible_count": 4,
-   "feasible_indoor_count": 3
+   "feasible_indoor_count": 3,
+   "use": false
   },
   {
    "id": "S53",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "LS01",
    "stops": [
@@ -3731,13 +3788,14 @@
     ]
    },
    "feasible_count": 41,
-   "feasible_indoor_count": 35
+   "feasible_indoor_count": 35,
+   "use": false
   },
   {
    "id": "S54",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA04",
    "stops": [
@@ -3801,13 +3859,14 @@
     ]
    },
    "feasible_count": 3,
-   "feasible_indoor_count": 3
+   "feasible_indoor_count": 3,
+   "use": false
   },
   {
    "id": "S55",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS01",
    "stops": [
@@ -3871,14 +3930,15 @@
     ]
    },
    "feasible_count": 46,
-   "feasible_indoor_count": 33
+   "feasible_indoor_count": 33,
+   "use": false
   },
   {
    "id": "S56",
    "version": 3,
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "keep",
+   "review_note": "2번은 공연 일정 확인등이 필요함",
    "target_group": "NA01",
    "stops": [
     {
@@ -3941,13 +4001,14 @@
     ]
    },
    "feasible_count": 19,
-   "feasible_indoor_count": 13
+   "feasible_indoor_count": 13,
+   "use": false
   },
   {
    "id": "S57",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "LS02",
    "stops": [
@@ -4011,13 +4072,14 @@
     ]
    },
    "feasible_count": 6,
-   "feasible_indoor_count": 3
+   "feasible_indoor_count": 3,
+   "use": false
   },
   {
    "id": "S58",
    "version": 3,
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA05",
    "stops": [
@@ -4081,13 +4143,14 @@
     ]
    },
    "feasible_count": 39,
-   "feasible_indoor_count": 33
+   "feasible_indoor_count": 33,
+   "use": false
   },
   {
    "id": "S59",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "EX03",
    "stops": [
@@ -4151,13 +4214,14 @@
     ]
    },
    "feasible_count": 77,
-   "feasible_indoor_count": 60
+   "feasible_indoor_count": 60,
+   "use": false
   },
   {
    "id": "S60",
    "version": 3,
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "EX07",
    "stops": [
@@ -4221,7 +4285,8 @@
     ]
    },
    "feasible_count": 86,
-   "feasible_indoor_count": 67
+   "feasible_indoor_count": 67,
+   "use": false
   }
  ]
 }
