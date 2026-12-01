@@ -18,8 +18,8 @@
   {
    "id": "S01",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "1->3->2->4가 동선면에서 훨씬 적합해보임. 다리를 3번 건너는 문제. 여행지별 거리가 꽤 멀어보이는점도 부적합요소",
    "target_group": "VE03",
    "stops": [
     {
@@ -87,7 +87,7 @@
   {
    "id": "S02",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "VE04",
    "stops": [
@@ -156,7 +156,7 @@
   {
    "id": "S03",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA02",
    "stops": [
@@ -225,8 +225,8 @@
   {
    "id": "S04",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "3->4에서 이동거리가 꽤 길어서 부적합",
    "target_group": "VE01",
    "stops": [
     {
@@ -294,7 +294,7 @@
   {
    "id": "S05",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "LS01",
    "stops": [
@@ -363,8 +363,8 @@
   {
    "id": "S06",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "총 이동 거리가 10km에 가까울 정도로 이동거리가 김. 도서관이 경로에 포함된것도 부적합",
    "target_group": "NA04",
    "stops": [
     {
@@ -432,7 +432,7 @@
   {
    "id": "S07",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS01",
    "stops": [
@@ -501,7 +501,7 @@
   {
    "id": "S08",
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA01",
    "stops": [
@@ -570,8 +570,8 @@
   {
    "id": "S09",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "경로에 도서관 포함. 축산물도매시장도 여행지로는 부적합",
    "target_group": "LS02",
    "stops": [
     {
@@ -639,7 +639,7 @@
   {
    "id": "S10",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "AC05",
    "stops": [
@@ -708,7 +708,7 @@
   {
    "id": "S11",
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA05",
    "stops": [
@@ -777,7 +777,7 @@
   {
    "id": "S12",
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "EX07",
    "stops": [
@@ -846,7 +846,7 @@
   {
    "id": "S13",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS03",
    "stops": [
@@ -915,7 +915,7 @@
   {
    "id": "S14",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "VE02",
    "stops": [
@@ -984,7 +984,7 @@
   {
    "id": "S15",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS02",
    "stops": [
@@ -1053,8 +1053,8 @@
   {
    "id": "S16",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "총 이동거리가 총 10km에 가까울정도로 김.",
    "target_group": "VE11",
    "stops": [
     {
@@ -1122,8 +1122,8 @@
   {
    "id": "S17",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "차이나타운을 점심시간에 들리는데 저녁에 비슷한 장소에서 저녁식사, 부적합",
    "target_group": "VE05",
    "stops": [
     {
@@ -1191,8 +1191,8 @@
   {
    "id": "S18",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "1,3의 여행지가 성격이 거의 흡사함.",
    "target_group": "EX05",
    "stops": [
     {
@@ -1260,7 +1260,7 @@
   {
    "id": "S19",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA03",
    "stops": [
@@ -1329,8 +1329,8 @@
   {
    "id": "S20",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "1의 장소는 야구 시간에 맞춰 방문해야 하는곳. 10시에 도착하는건 부적합함.",
    "target_group": "VE10",
    "stops": [
     {
@@ -1398,8 +1398,8 @@
   {
    "id": "S21",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "공원을 연속으로 방문함.",
    "target_group": "VE03",
    "stops": [
     {
@@ -1467,7 +1467,7 @@
   {
    "id": "S22",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "VE04",
    "stops": [
@@ -1536,8 +1536,8 @@
   {
    "id": "S23",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "연속으로 비슷한 성격의 여행지 방문. 총 이동거리도 10km에 가까움. 부적합",
    "target_group": "NA02",
    "stops": [
     {
@@ -1605,8 +1605,8 @@
   {
    "id": "S24",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "다리를 총 3번 건너야함. 피로도 증가.",
    "target_group": "VE01",
    "stops": [
     {
@@ -1674,8 +1674,8 @@
   {
    "id": "S25",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "2,3은 사실상 같은 여행지.",
    "target_group": "LS01",
    "stops": [
     {
@@ -1743,8 +1743,8 @@
   {
    "id": "S26",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "1,3의 성격이 비슷함.",
    "target_group": "NA04",
    "stops": [
     {
@@ -1812,7 +1812,7 @@
   {
    "id": "S27",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "HS01",
    "stops": [
@@ -1881,7 +1881,7 @@
   {
    "id": "S28",
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "NA01",
    "stops": [
@@ -1950,8 +1950,8 @@
   {
    "id": "S29",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "keep",
+   "review_note": "바다낚시 이후에 서핑을 즐기는게 비슷한 성격의 활동인지 검토해봐야함.",
    "target_group": "LS02",
    "stops": [
     {
@@ -2019,8 +2019,8 @@
   {
    "id": "S30",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "3번은 사실상 숙박시설에 가까움",
    "target_group": "AC05",
    "stops": [
     {
@@ -2088,8 +2088,8 @@
   {
    "id": "S31",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "산->산책로->사찰은 도보의 비중이 높아 피로도 높아보임",
    "target_group": "NA05",
    "stops": [
     {
@@ -2157,7 +2157,7 @@
   {
    "id": "S32",
    "split": "tune",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "EX03",
    "stops": [
@@ -2226,7 +2226,7 @@
   {
    "id": "S33",
    "split": "test",
-   "review": "pending",
+   "review": "keep",
    "review_note": "",
    "target_group": "EX07",
    "stops": [
@@ -2295,8 +2295,8 @@
   {
    "id": "S34",
    "split": "tune",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "2번의 장소는 캠핑장으로 숙박시설.",
    "target_group": "HS03",
    "stops": [
     {
@@ -2364,8 +2364,8 @@
   {
    "id": "S35",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "도서관이 경로에 포함됨. 여행지로 부적합",
    "target_group": "VE02",
    "stops": [
     {
@@ -2433,8 +2433,8 @@
   {
    "id": "S36",
    "split": "test",
-   "review": "pending",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "도서관이 경로에 포함됨. 부적합",
    "target_group": "HS02",
    "stops": [
     {
