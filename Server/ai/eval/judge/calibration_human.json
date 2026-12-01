@@ -1,0 +1,8 @@
+{
+ "meta": {
+  "scored_by": "직접 채점 (블라인드: 심판 실행 전, 출처 B0/B1 숨김)",
+  "scored_at": "2026-12-01",
+  "rubric": "calibration_items.json의 meta.rubric"
+ },
+ "scores": {"J01":{"similarity":3,"reason":2,"note":"벡스코에서 현재 진행중인 행사, 전시관에 영향을 크게 받음. 대체지로 추천하기에는 애매한 부분이 있음."},"J02":{"similarity":5,"reason":5},"J03":{"similarity":5,"reason":5},"J04":{"similarity":3,"reason":4,"note":"대체장소까지의 거리가 4km 가까이 되는점이 약간 감점요소"},"J05":{"similarity":5,"reason":5},"J06":{"similarity":5,"reason":5},"J07":{"similarity":5,"reason":5},"J08":{"similarity":1,"reason":2,"note":"대체장소까지의 거리가 꽤나 멀고, 부산영화체험박물관은 영화촬영에 대한 역사를 보는곳이기 때문에 기존의 장소와 흡사하다고 보기도 어려움."},"J09":{"similarity":2,"reason":4,"note":"수상레포츠를 즐기는 여행객이라면 스파랜드를 선호하지는 않을것같음. 그러나 활동의 유사도를 제외하면 대체할 장소로는 적합한 부분은 가점요소"},"J10":{"similarity":3,"reason":5,"note":"의용군 역사에 관련된 장소와 미술, 예술에 대한 박물관은 유사한 장소라고 보기 어려움."}}
+}
