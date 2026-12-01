@@ -12,6 +12,7 @@
 - 고정 난수(SEED)로 만들어 같은 스냅샷이면 언제 실행해도 같은 시나리오가 나온다.
 - 생성 후 사람이 검수한다(review: pending → keep/drop). 검수 결과는 이 파일에 직접 고친다.
 """
+import itertools
 import json
 import math
 import random
@@ -26,11 +27,18 @@ EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"  # Server/ai/eval (git�
 SCENARIOS_FILE = EVAL_DIR / "scenarios.json"
 REVIEW_FILE = EVAL_DIR / "scenarios_review.md"
 
+SCENARIO_VERSION = 2      # 생성 규칙을 바꾸면 올린다 (검수 지도의 저장 키도 바뀐다)
+#   v1 (12-01): 경유지를 비 오는 장소 6km 이내에서만 뽑음 → 한 곳만 동떨어지거나 왕복하는 경로가 나옴 (S03)
+#   v2 (12-01): 한 구간 4km 이내 + 왕복 금지(가장 짧은 순서 대비 1.3배 이하) 추가
 SEED = 20261201
 N_SCENARIOS = 36          # 검수에서 빠질 것을 감안해 30개보다 넉넉히
 TUNE_RATIO = 1 / 3        # 튜닝 : 평가 = 1 : 2  (목표 10 : 20)
 MAX_ALT_KM = 5.0          # 대체지는 비 오는 장소에서 이 거리 안
-ROUTE_RADIUS_KM = 6.0     # 경로의 다른 장소는 비 오는 장소에서 이 거리 안
+ROUTE_RADIUS_KM = 4.0     # 경로의 다른 장소는 비 오는 장소에서 이 거리 안
+MAX_LEG_KM = 4.0          # 연속한 두 장소(한 구간) 사이 거리 상한
+MIN_LEG_KM = 0.3          # 사실상 같은 곳(예: 해수욕장과 바로 옆 거리)을 연달아 넣지 않는다
+MAX_ZIGZAG = 1.3          # 전체 이동 거리 ≤ 같은 장소를 가장 짧은 순서로 돌 때 × 이 값 (왕복 금지)
+TRIES_PER_TARGET = 60     # 조건을 만족하는 경로를 찾을 때까지 다시 뽑는 횟수
 MIN_FEASIBLE = 3          # 조건을 만족하는 후보가 이보다 적으면 그 시나리오는 만들지 않는다
 TRIP_DATE = datetime(2026, 12, 12, tzinfo=timezone(timedelta(hours=9)))  # 날짜는 평가에 영향 없음
 VISIT_TIMES = [(10, 0), (13, 0), (15, 30), (18, 30)]   # 마지막은 저녁 식사
@@ -44,6 +52,31 @@ def km(a: dict, b: dict) -> float:
     la1, lo1, la2, lo2 = map(math.radians, (a["lat"], a["lon"], b["lat"], b["lon"]))
     h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
     return 2 * r * math.asin(math.sqrt(h))
+
+
+def path_km(stops: list[dict]) -> float:
+    return sum(km(a, b) for a, b in zip(stops, stops[1:]))
+
+
+def route_ok(ordered: list[dict]) -> bool:
+    """한 구간 거리와 왕복 여부로 현실적인 동선인지 본다. (저녁 식사는 마지막에 고정)"""
+    legs = [km(a, b) for a, b in zip(ordered, ordered[1:])]
+    if max(legs) > MAX_LEG_KM or min(legs) < MIN_LEG_KM:
+        return False
+    sights, dinner = ordered[:-1], ordered[-1]
+    best = min(path_km(list(p) + [dinner]) for p in itertools.permutations(sights))
+    return path_km(ordered) <= best * MAX_ZIGZAG
+
+
+def detour_km(stops: list[dict], rain_order: int, alt: dict) -> float:
+    """비 오는 장소를 alt로 바꿀 때 늘어나는 이동 거리(km, 직선). 줄어들면 음수.
+
+    원래: 앞 → 비 오는 장소 → 다음 / 바꾼 뒤: 앞 → alt → 다음
+    첫 장소면 '다음'만, 마지막이면 '앞'만 쓴다. 평가에서 동선 점수로 쓴다.
+    """
+    rain = stops[rain_order]
+    neighbors = [stops[i] for i in (rain_order - 1, rain_order + 1) if 0 <= i < len(stops)]
+    return sum(km(n, alt) - km(n, rain) for n in neighbors)
 
 
 def stop_view(p: dict, label: dict | None) -> dict:
@@ -101,10 +134,19 @@ def main() -> None:
                 skipped += 1
                 continue
 
-            others = rng.sample(near_sights, 2)
-            dinner = rng.choice(near_food)
-            rain_index = rng.randrange(3)                 # 비 오는 장소는 1~3번째 중 하나 (저녁 제외)
-            ordered = others[:rain_index] + [target] + others[rain_index:] + [dinner]
+            # 동선 조건(한 구간 4km, 왕복 금지)을 만족하는 경로를 찾을 때까지 다시 뽑는다
+            ordered = None
+            for _ in range(TRIES_PER_TARGET):
+                others = rng.sample(near_sights, 2)
+                dinner = rng.choice(near_food)
+                rain_index = rng.randrange(3)             # 비 오는 장소는 1~3번째 중 하나 (저녁 제외)
+                cand = others[:rain_index] + [target] + others[rain_index:] + [dinner]
+                if route_ok(cand):
+                    ordered = cand
+                    break
+            if ordered is None:
+                skipped += 1
+                continue
             route_ids = {p["contentid"] for p in ordered}
 
             feasible = [p for p in alts if p["contentid"] not in route_ids and km(p, target) <= MAX_ALT_KM]
@@ -150,9 +192,13 @@ def main() -> None:
         "meta": {
             "snapshot_collected_at": places_doc["meta"]["collected_at"],
             "labels_created_at": labels_doc["meta"]["created_at"],
+            "version": SCENARIO_VERSION,
             "seed": SEED,
             "max_alt_km": MAX_ALT_KM,
             "route_radius_km": ROUTE_RADIUS_KM,
+            "max_leg_km": MAX_LEG_KM,
+            "min_leg_km": MIN_LEG_KM,
+            "max_zigzag": MAX_ZIGZAG,
             "count": len(scenarios),
             "tune": n_tune,
             "test": len(scenarios) - n_tune,

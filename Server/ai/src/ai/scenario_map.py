@@ -9,7 +9,7 @@
 import json
 
 from ai.collect_places import DATA_DIR, PLACES_FILE, _read_json
-from ai.make_scenarios import LABELS_FILE, SCENARIOS_FILE, km
+from ai.make_scenarios import LABELS_FILE, SCENARIOS_FILE, detour_km, km
 
 MAP_FILE = DATA_DIR / "scenarios_map.html"
 
@@ -31,7 +31,8 @@ def main() -> None:
             d = km(p, rain)
             if d <= c["max_distance_km"]:
                 cands.append({"t": p["title"], "lat": p["lat"], "lon": p["lon"], "in": v["indoor"],
-                              "weak": bool(v.get("weak")), "d": round(d, 1)})
+                              "weak": bool(v.get("weak")), "d": round(d, 1),
+                              "det": round(detour_km(s["stops"], s["rain"]["stop_order"], p), 1)})
         legs = [round(km(a, b), 1) for a, b in zip(s["stops"], s["stops"][1:])]
         out.append({
             "id": s["id"], "split": s["split"], "review": s["review"], "note": s["review_note"],
@@ -41,7 +42,10 @@ def main() -> None:
             "cands": sorted(cands, key=lambda x: x["d"]),
         })
 
-    MAP_FILE.write_text(HTML.replace("__DATA__", json.dumps(out, ensure_ascii=False)), encoding="utf-8")
+    html = HTML.replace("__DATA__", json.dumps(out, ensure_ascii=False))
+    # 생성 규칙 버전마다 저장 키를 달리해, 예전 시나리오의 keep/drop이 새 시나리오에 섞이지 않게 한다
+    html = html.replace("__KEY__", f"tv-scenario-review-v{doc['meta'].get('version', 1)}")
+    MAP_FILE.write_text(html, encoding="utf-8")
     print(f"저장: {MAP_FILE}")
 
 
@@ -75,7 +79,7 @@ HTML = r"""<!doctype html>
 <div id="map"></div>
 <script>
 const DATA = __DATA__;
-const KEY = 'tv-scenario-review';
+const KEY = '__KEY__';
 let dec = {}; try { dec = JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(dec)) } catch (e) {} };
 const map = L.map('map').setView([35.15, 129.06], 11);
@@ -94,7 +98,7 @@ function show(i) {
   const r = s.stops[s.rain];
   L.circle([r.lat, r.lon], {radius: s.maxKm * 1000, color: '#d22', weight: 1, fillOpacity: 0.04}).addTo(layer);
   s.cands.forEach(c => L.circleMarker([c.lat, c.lon], {radius: 5, color: c.in==='indoor'?'#1565c0':'#ef8f00', weight: 1, fillOpacity: c.weak?0.2:0.8})
-    .bindTooltip(`${c.t} (${c.in}${c.weak?', weak':''}) ${c.d}km`).addTo(layer));
+    .bindTooltip(`${c.t} (${c.in}${c.weak?', weak':''}) ${c.d}km · 우회 ${c.det>=0?'+':''}${c.det}km`).addTo(layer));
   L.polyline(s.stops.map(p => [p.lat, p.lon]), {color: '#333', weight: 3, dashArray: '6 6'}).addTo(layer);
   s.stops.forEach((p, k) => L.marker([p.lat, p.lon], {icon: L.divIcon({className: '', html: `<div class="num ${k===s.rain?'r':''}">${k+1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12]})})
     .bindTooltip(`${k+1}. ${p.time} ${p.t}`).addTo(layer));
@@ -103,7 +107,7 @@ function show(i) {
   document.getElementById('detail').innerHTML = `<h3>${s.id} · ${s.split}</h3>` +
     s.stops.map((p, k) => `<div class="stop ${k===s.rain?'rain':''}">${k+1}. ${p.time} ${p.t} · ${p.type} (${p.in||'-'})${k===s.rain?' ☔':''}</div>` +
       (k < s.legs.length ? `<div class="muted">　↓ ${s.legs[k]}km</div>` : '')).join('') +
-    `<div class="muted">대체 후보 ${s.cands.length}곳 (파랑 실내 / 주황 혼합, 흐림 = weak) · 가장 가까운: ${s.cands.slice(0,3).map(c=>c.t+' '+c.d+'km').join(', ')}</div>` +
+    `<div class="muted">대체 후보 ${s.cands.length}곳 (파랑 실내 / 주황 혼합, 흐림 = weak) · 우회가 가장 적은: ${[...s.cands].sort((a,b)=>a.det-b.det).slice(0,3).map(c=>c.t+' '+(c.det>=0?'+':'')+c.det+'km').join(', ')}</div>` +
     `<button class="${status(s)==='keep'?'on':''}" onclick="mark('keep')">keep</button>` +
     `<button class="${status(s)==='drop'?'on':''}" onclick="mark('drop')">drop</button>` +
     `<button onclick="show(Math.min(cur+1, DATA.length-1))">다음 →</button>` +
