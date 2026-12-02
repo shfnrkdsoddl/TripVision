@@ -15,6 +15,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.shp.tripvision.ui.routedetail.RouteDetailScreen
+import com.shp.tripvision.ui.routeedit.RouteEditScreen
 import com.shp.tripvision.ui.routelist.RouteListScreen
 import com.shp.tripvision.ui.search.SearchScreen
 import com.shp.tripvision.ui.settings.SettingsScreen
@@ -54,7 +55,17 @@ fun TripVisionApp() {
                         onRouteClick = { routeId ->
                             navController.navigate(RouteDetailRoute(routeId))
                         },
-                        onAddClick = {})
+                        onAddClick = { navController.navigate(RouteEditRoute) })
+                }
+                composable<RouteEditRoute> {
+                    RouteEditScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onSaved = { routeId ->
+                            navController.navigate(RouteDetailRoute(routeId)) {
+                                popUpTo<RouteEditRoute> { inclusive = true }
+                            }
+                        }
+                    )
                 }
                 composable<RouteDetailRoute> {
                     RouteDetailScreen(onBackClick = { navController.popBackStack() })

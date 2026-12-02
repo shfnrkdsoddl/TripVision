@@ -11,3 +11,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class RouteDetailRoute(val routeId: Long)
 
 @Serializable object RoutesTab
+
+@Serializable object RouteEditRoute

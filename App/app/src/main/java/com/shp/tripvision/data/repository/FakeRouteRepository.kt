@@ -21,14 +21,17 @@ class FakeRouteRepository @Inject constructor() : RouteRepository {
 
     override fun getRoutes(): Flow<List<Route>> = routes.asStateFlow()
 
-    override suspend fun saveRoute(route: Route) {
+    override suspend fun saveRoute(route: Route): Long {
+        var savedId = route.id
         routes.update { current ->
-            if (current.any { it.id == route.id }) {
-                current.map { if (it.id == route.id) route else it }
+            if (route.id == 0L) {
+                savedId = (current.maxOfOrNull { it.id } ?: 0L) + 1
+                current + route.copy(id = savedId)
             } else {
-                current + route
+                current.map { if (it.id == route.id) route else it }
             }
         }
+        return savedId
     }
 
     override fun getRoute(id: Long): Flow<Route?> =

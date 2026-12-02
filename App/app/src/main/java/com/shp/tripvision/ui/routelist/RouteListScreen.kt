@@ -14,12 +14,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shp.tripvision.data.model.Route
+import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.toDay
 import com.shp.tripvision.ui.util.toMonthDay
@@ -43,7 +42,6 @@ fun RouteListScreen(
     RouteListContent(uiState = uiState, onRouteClick = onRouteClick, onAddClick = onAddClick)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RouteListContent(
     uiState: RouteListUiState,
@@ -51,7 +49,7 @@ private fun RouteListContent(
     onAddClick: () -> Unit
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("내 경로") }) },
+        topBar = { TripVisionTopBar(title = "내 경로") },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) { Text("+") }
         }

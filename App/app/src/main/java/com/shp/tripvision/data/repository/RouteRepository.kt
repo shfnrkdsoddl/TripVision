@@ -5,7 +5,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface RouteRepository {
     fun getRoutes(): Flow<List<Route>>
-    suspend fun saveRoute(route: Route)
+
+    //id가 0이면 새 경로로 저장하고, 저장된 id를 돌려준다
+    suspend fun saveRoute(route: Route): Long
 
     fun getRoute(id: Long): Flow<Route?>
 }
