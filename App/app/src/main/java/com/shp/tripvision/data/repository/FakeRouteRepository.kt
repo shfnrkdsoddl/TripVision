@@ -7,6 +7,8 @@ import com.shp.tripvision.data.model.RouteStop
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -28,6 +30,11 @@ class FakeRouteRepository @Inject constructor() : RouteRepository {
             }
         }
     }
+
+    override fun getRoute(id: Long): Flow<Route?> =
+        routes
+            .map { list -> list.find { it.id == id } }
+            .distinctUntilChanged()
 }
 
 

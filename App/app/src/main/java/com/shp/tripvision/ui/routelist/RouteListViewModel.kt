@@ -25,6 +25,4 @@ class RouteListViewModel @Inject constructor(repository: RouteRepository) : View
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = RouteListUiState(),
         )
-
-
 }

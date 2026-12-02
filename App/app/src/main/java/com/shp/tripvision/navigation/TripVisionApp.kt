@@ -12,7 +12,9 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.shp.tripvision.ui.routedetail.RouteDetailScreen
 import com.shp.tripvision.ui.routelist.RouteListScreen
 import com.shp.tripvision.ui.search.SearchScreen
 import com.shp.tripvision.ui.settings.SettingsScreen
@@ -45,9 +47,18 @@ fun TripVisionApp() {
             }
         }
     ) {
-        NavHost(navController = navController, startDestination = RouteListRoute) {
-            composable<RouteListRoute> {
-                RouteListScreen(onRouteClick = {}, onAddClick = {})
+        NavHost(navController = navController, startDestination = RoutesTab) {
+            navigation<RoutesTab>(startDestination = RouteListRoute) {
+                composable<RouteListRoute> {
+                    RouteListScreen(
+                        onRouteClick = { routeId ->
+                            navController.navigate(RouteDetailRoute(routeId))
+                        },
+                        onAddClick = {})
+                }
+                composable<RouteDetailRoute> {
+                    RouteDetailScreen(onBackClick = { navController.popBackStack() })
+                }
             }
             composable<SearchRoute> { SearchScreen() }
             composable<SettingsRoute> { SettingsScreen() }

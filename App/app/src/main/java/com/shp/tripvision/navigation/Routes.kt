@@ -7,3 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable object SearchRoute
 
 @Serializable object SettingsRoute
+
+@Serializable data class RouteDetailRoute(val routeId: Long)
+
+@Serializable object RoutesTab
