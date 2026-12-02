@@ -15,6 +15,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,19 +37,31 @@ import com.shp.tripvision.ui.util.toTime
 @Composable
 fun RouteDetailScreen(
     onBackClick: () -> Unit,
-    viewModel: RouteDetailViewModel = hiltViewModel()
+    viewModel: RouteDetailViewModel = hiltViewModel(),
+    onEditClick: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    RouteDetailContent(uiState = uiState, onBackClick = onBackClick)
+    RouteDetailContent(uiState = uiState, onBackClick = onBackClick, onEditClick = onEditClick)
 }
 
 @Composable
 private fun RouteDetailContent(
     uiState: RouteDetailUiState,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onEditClick: (Long) -> Unit
 ) {
     Scaffold(
-        topBar = { TripVisionTopBar(title = uiState.route?.title.orEmpty(), onBackClick = onBackClick) }
+        topBar = {
+            TripVisionTopBar(
+                title = uiState.route?.title.orEmpty(),
+                onBackClick = onBackClick,
+                actions = {
+                    uiState.route?.let { route ->
+                        TextButton(onClick = { onEditClick(route.id) }) { Text("편집") }
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
         when {
             uiState.isLoading -> CenterBox(innerPadding) { CircularProgressIndicator() }
@@ -116,6 +129,6 @@ private fun StopItem(stop: RouteStop) {
 @Composable
 private fun RouteDetailNotFoundPreview() {
     MyApplicationTheme {
-        RouteDetailContent(RouteDetailUiState(isLoading = false), onBackClick = {})
+        RouteDetailContent(RouteDetailUiState(isLoading = false), onBackClick = {}, onEditClick = {})
     }
 }

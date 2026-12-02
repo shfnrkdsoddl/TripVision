@@ -23,7 +23,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 개발 PC의 AI 서버. adb reverse tcp:8000 tcp:8000 으로 휴대폰의 요청을 PC로 넘긴다.
+            buildConfigField("String", "AI_SERVER_URL", "\"http://127.0.0.1:8000/\"")
+        }
         release {
+            // 배포 주소가 정해지면 바꾼다 (6주차)
+            buildConfigField("String", "AI_SERVER_URL", "\"https://tripvision.invalid/\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -36,6 +42,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -55,6 +62,9 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

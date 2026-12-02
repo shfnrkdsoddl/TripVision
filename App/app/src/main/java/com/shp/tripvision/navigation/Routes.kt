@@ -12,4 +12,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable object RoutesTab
 
+//편집과 장소 선택이 초안을 공유하는 그래프. routeId가 0이면 새 경로
+@Serializable data class RouteEditGraph(val routeId: Long = 0)
 @Serializable object RouteEditRoute
+
+@Serializable object PlacePickerRoute

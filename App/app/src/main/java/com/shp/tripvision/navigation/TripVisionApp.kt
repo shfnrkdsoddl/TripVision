@@ -5,7 +5,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -14,8 +16,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.shp.tripvision.ui.routedetail.RouteDetailScreen
 import com.shp.tripvision.ui.routeedit.RouteEditScreen
+import com.shp.tripvision.ui.routeedit.RouteEditViewModel
 import com.shp.tripvision.ui.routelist.RouteListScreen
 import com.shp.tripvision.ui.search.SearchScreen
 import com.shp.tripvision.ui.settings.SettingsScreen
@@ -50,25 +54,55 @@ fun TripVisionApp() {
     ) {
         NavHost(navController = navController, startDestination = RoutesTab) {
             navigation<RoutesTab>(startDestination = RouteListRoute) {
+                navigation<RouteEditGraph>(startDestination = RouteEditRoute) {
+                    composable<RouteEditRoute> { entry ->
+                        val graphEntry =
+                            remember(entry) { navController.getBackStackEntry<RouteEditGraph>() }
+                        RouteEditScreen(
+                            onBackClick = { navController.popBackStack() },
+                            onAddPlaceClick = {
+                                navController.navigate(PlacePickerRoute) { launchSingleTop = true }
+                            },
+                            onSaved = { routeId ->
+                                if (graphEntry.toRoute<RouteEditGraph>().routeId == 0L) {
+                                    navController.navigate(RouteDetailRoute(routeId)) {
+                                        popUpTo<RouteEditGraph> { inclusive = true }
+                                    }
+                                } else {
+                                    navController.popBackStack<RouteEditGraph>(inclusive = true)
+                                }
+                            },
+                            viewModel = hiltViewModel(graphEntry)
+                        )
+                    }
+                    composable<PlacePickerRoute> { entry ->
+                        val graphEntry =
+                            remember(entry) { navController.getBackStackEntry<RouteEditGraph>() }
+                        val editViewModel: RouteEditViewModel = hiltViewModel(graphEntry)
+                        SearchScreen(
+                            onBackClick = { navController.popBackStack() },
+                            onAddClick = { place ->
+                                // 빠르게 두 번 눌러도 한 번만 추가한다
+                                if (navController.popBackStack<PlacePickerRoute>(inclusive = true)) {
+                                    editViewModel.addPlace(place)
+                                }
+                            }
+                        )
+                    }
+                }
                 composable<RouteListRoute> {
                     RouteListScreen(
                         onRouteClick = { routeId ->
                             navController.navigate(RouteDetailRoute(routeId))
                         },
-                        onAddClick = { navController.navigate(RouteEditRoute) })
+                        onAddClick = { navController.navigate(RouteEditGraph()) })
                 }
-                composable<RouteEditRoute> {
-                    RouteEditScreen(
-                        onBackClick = { navController.popBackStack() },
-                        onSaved = { routeId ->
-                            navController.navigate(RouteDetailRoute(routeId)) {
-                                popUpTo<RouteEditRoute> { inclusive = true }
-                            }
-                        }
-                    )
-                }
+
                 composable<RouteDetailRoute> {
-                    RouteDetailScreen(onBackClick = { navController.popBackStack() })
+                    RouteDetailScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onEditClick = { routeId -> navController.navigate(RouteEditGraph(routeId)) }
+                    )
                 }
             }
             composable<SearchRoute> { SearchScreen() }

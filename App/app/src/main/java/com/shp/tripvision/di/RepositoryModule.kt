@@ -1,6 +1,8 @@
 package com.shp.tripvision.di
 
 import com.shp.tripvision.data.repository.FakeRouteRepository
+import com.shp.tripvision.data.repository.PlaceRepository
+import com.shp.tripvision.data.repository.RemotePlaceRepository
 import com.shp.tripvision.data.repository.RouteRepository
 import dagger.Binds
 import dagger.Module
@@ -14,4 +16,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindRouteRepository(impl: FakeRouteRepository): RouteRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPlaceRepository(impl: RemotePlaceRepository): PlaceRepository
 }

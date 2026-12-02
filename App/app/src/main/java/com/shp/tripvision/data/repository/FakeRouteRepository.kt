@@ -24,11 +24,13 @@ class FakeRouteRepository @Inject constructor() : RouteRepository {
     override suspend fun saveRoute(route: Route): Long {
         var savedId = route.id
         routes.update { current ->
+            var nextStopId = (current.flatMap { it.stops }.maxOfOrNull { it.id } ?: 0L) + 1
+            val stops = route.stops.map { if (it.id > 0) it else it.copy(id = nextStopId++) }
             if (route.id == 0L) {
                 savedId = (current.maxOfOrNull { it.id } ?: 0L) + 1
-                current + route.copy(id = savedId)
+                current + route.copy(id = savedId, stops = stops)
             } else {
-                current.map { if (it.id == route.id) route else it }
+                current.map { if (it.id == route.id) route.copy(stops = stops) else it }
             }
         }
         return savedId
