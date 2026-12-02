@@ -2,6 +2,7 @@
 
 실행 (Server/ai 에서):
     uv run python -m ai.judge --calibrate     # 대조 20건 채점 → 사람 점수와 일치도 (tune / test 따로)
+    uv run python -m ai.judge --run b0 b1     # 기준선 유효 추천 전체 채점 (이어서 실행 가능, --token-budget으로 하루 한도 관리)
 
 채점 항목 (루브릭 v2, ai.judge_calibration.RUBRIC)
 - 1~5점: 경험 유사도 / 대체지 적합성 / 설명 품질
@@ -19,14 +20,17 @@ import argparse
 import json
 import statistics
 
+from ai.collect_places import PLACES_FILE, _read_json
 from ai.config import settings
-from ai.judge_calibration import ITEMS_FILE, JUDGE_DIR, RUBRIC, RUBRIC_VERSION
+from ai.judge_calibration import ITEMS_FILE, JUDGE_DIR, RUBRIC, RUBRIC_VERSION, RUNS as RUN_FILES, make_item
 from ai.llm import LlmError, OpenAIResponses
+from ai.make_scenarios import SCENARIOS_FILE
 
 MODEL = "gpt-5.4"
 PROMPT_VERSION = 2
 HUMAN_FILE = JUDGE_DIR / "calibration_v2_human.json"
 CAL_RESULT_FILE = JUDGE_DIR / f"calibration_v2_judge_p{PROMPT_VERSION}.json"
+RUN_RESULT_FILE = JUDGE_DIR / f"baseline_judge_p{PROMPT_VERSION}.json"
 SCORE_KEYS = list(RUBRIC["scores"])
 FLAG_KEYS = list(RUBRIC["flags"])
 
@@ -138,14 +142,90 @@ def calibrate() -> None:
             print(f"  {k}: {v}")
 
 
+def summarize(results: dict) -> dict:
+    """방법별 평균. 대조 결과에 따라 경험 유사도·적합성만 주 지표로 쓴다 (적합성은 상대 비교만)."""
+    out = {}
+    for method in RUN_FILES:
+        rows = [r for r in results.values() if r["method"] == method]
+        if not rows:
+            continue
+        out[method] = {"n": len(rows),
+                       **{k: round(statistics.mean(r[k] for r in rows), 2) for k in SCORE_KEYS},
+                       **{f"{k}_rate": round(sum(1 for r in rows if r[k]) / len(rows), 3) for k in FLAG_KEYS},
+                       "tokens": sum(r["usage"]["input_tokens"] + r["usage"]["output_tokens"] for r in rows)}
+    return out
+
+
+def run(methods: list[str], token_budget: int, limit: int | None) -> None:
+    """기준선 결과의 유효 추천을 모두 채점한다. 이미 채점한 건은 건너뛰어 여러 날에 나눠 돌릴 수 있다.
+
+    - 대상은 유효 추천(auto.valid)만: 데이터에 없거나 실내·거리 조건을 어긴 추천은 자동 지표가 이미 잡았고,
+      지어낸 장소는 설명글이 없어 사실 오류를 볼 수도 없다.
+    - token_budget: 이번 실행에서 쓸 토큰 상한. 하루 무료 한도(gpt-5.4 25만)를 넘지 않게 끊는다.
+    """
+    places = {p["contentid"]: p for p in _read_json(PLACES_FILE, {})["places"]}
+    scenarios = {s["id"]: s for s in json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))["scenarios"]}
+    saved = json.loads(RUN_RESULT_FILE.read_text(encoding="utf-8")) if RUN_RESULT_FILE.exists() else {}
+    results = saved.get("results", {})
+
+    todo = []
+    for method in methods:
+        doc = json.loads(RUN_FILES[method].read_text(encoding="utf-8"))
+        for c in doc["calls"]:
+            for i, r in enumerate(c.get("recs", [])):
+                key = f"{method}:{c['scenario']}:r{c['repeat']}:{i}"
+                if r["auto"]["valid"] and key not in results:
+                    todo.append((key, make_item(method, c, r, scenarios[c["scenario"]], places)))
+    if limit is not None:
+        todo = todo[:limit]
+    print(f"채점할 추천 {len(todo)}건 (이미 채점 {len(results)}건, 이번 토큰 상한 {token_budget:,})")
+
+    llm = OpenAIResponses(settings.openai_api_key)
+    sys_prompt = system_prompt()
+    used = 0
+
+    def save() -> None:
+        RUN_RESULT_FILE.write_text(json.dumps({
+            "meta": {"model": MODEL, "rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION,
+                     "runs": {k: v.name for k, v in RUN_FILES.items()}, "system_prompt": sys_prompt},
+            "summary": summarize(results), "results": results,
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    for n, (key, it) in enumerate(todo, 1):
+        if used >= token_budget:
+            print(f"토큰 상한 도달 ({used:,}) → 멈춤. 다시 실행하면 이어서 채점한다.")
+            break
+        try:
+            out, usage = llm.structured(MODEL, sys_prompt, user_prompt(it), "judge", SCHEMA)
+        except LlmError as e:
+            print(f"  ! {key}: {e}")
+            continue
+        used += usage.input_tokens + usage.output_tokens
+        results[key] = {"method": it["method"], "scenario": it["scenario"], "repeat": it["repeat"],
+                        "alternative": it["alternative"]["title"], **out, "usage": usage.to_dict()}
+        print(f"  [{n}/{len(todo)}] {key} {it['alternative']['title']} · "
+              + " · ".join(f"{k} {out[k]}" for k in SCORE_KEYS + FLAG_KEYS) + f"  (누적 {used:,})")
+        if n % 10 == 0:
+            save()
+    save()
+    print(f"\n저장: {RUN_RESULT_FILE}  (이번 실행 토큰 {used:,})")
+    for method, s in summarize(results).items():
+        print(f"  {method}: {s}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="LLM 심판")
     parser.add_argument("--calibrate", action="store_true", help="대조 20건 채점 후 사람 점수와 비교")
+    parser.add_argument("--run", nargs="+", choices=list(RUN_FILES), help="기준선 결과의 유효 추천 전체 채점 (예: --run b0 b1)")
+    parser.add_argument("--token-budget", type=int, default=200_000, help="이번 실행 토큰 상한 (기본 20만)")
+    parser.add_argument("--limit", type=int, help="이번 실행에서 채점할 최대 건수 (시험용)")
     args = parser.parse_args()
     if args.calibrate:
         calibrate()
+    elif args.run:
+        run(args.run, args.token_budget, args.limit)
     else:
-        parser.error("지금은 --calibrate만 지원한다 (일치도 확인 후 전체 채점 추가)")
+        parser.error("--calibrate 또는 --run 중 하나를 준다")
 
 
 if __name__ == "__main__":
