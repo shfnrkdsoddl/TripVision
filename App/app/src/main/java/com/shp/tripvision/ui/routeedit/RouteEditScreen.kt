@@ -1,6 +1,7 @@
 package com.shp.tripvision.ui.routeedit
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,18 +9,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -28,16 +35,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shp.tripvision.R
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.toMonthDay
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
+import com.shp.tripvision.ui.util.toUtcMillis
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -62,12 +75,13 @@ fun RouteEditScreen(
         onTitleChange = viewModel::onTitleChange,
         onStartDateChange = viewModel::onStartDateChange,
         onVisitAtChange = viewModel::onVisitAtChange,
+        onRemoveStop = viewModel::removeStop,
+        onMoveStop = viewModel::moveStop,
         onAddPlaceClick = onAddPlaceClick,
         onSaveClick = viewModel::save
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RouteEditContent(
     uiState: RouteEditUiState,
@@ -75,10 +89,19 @@ private fun RouteEditContent(
     onTitleChange: (String) -> Unit,
     onStartDateChange: (LocalDate) -> Unit,
     onVisitAtChange: (Long, LocalDateTime) -> Unit,
+    onRemoveStop: (Long) -> Unit,
+    onMoveStop: (Long, Long) -> Unit,
     onAddPlaceClick: () -> Unit,
     onSaveClick: () -> Unit
 ) {
     var showStartDateDialog by rememberSaveable { mutableStateOf(false) }
+
+    val listState = rememberLazyListState()
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        val fromId = from.key as? Long ?: return@rememberReorderableLazyListState
+        val toId = to.key as? Long ?: return@rememberReorderableLazyListState
+        onMoveStop(fromId, toId)
+    }
 
     Scaffold(
         topBar = {
@@ -92,13 +115,14 @@ private fun RouteEditContent(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
+            item(key = "title") {
                 OutlinedTextField(
                     value = uiState.title,
                     onValueChange = onTitleChange,
@@ -107,7 +131,7 @@ private fun RouteEditContent(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            item {
+            item(key = "startDate") {
                 OutlinedButton(
                     onClick = { showStartDateDialog = true },
                     modifier = Modifier.fillMaxWidth()
@@ -116,13 +140,23 @@ private fun RouteEditContent(
                 }
             }
             items(uiState.stops, key = { it.id }) { stop ->
-                StopEditItem(
-                    stop = stop,
-                    onVisitAtChange = { onVisitAtChange(stop.id, it) }
-                )
-                HorizontalDivider()
+                ReorderableItem(reorderState, key = stop.id) { isDragging ->
+                    Surface(shadowElevation = if (isDragging) 4.dp else 0.dp) {
+                        Column {
+                            StopEditItem(
+                                stop = stop,
+                                startDate = uiState.startDate,
+                                onVisitAtChange = { onVisitAtChange(stop.id, it) },
+                                onRemoveClick = { onRemoveStop(stop.id) },
+                                dragHandleModifier = Modifier.draggableHandle()
+                            )
+                            HorizontalDivider()
+                        }
+                    }
+                }
+
             }
-            item {
+            item(key = "addPlace") {
                 OutlinedButton(onClick = onAddPlaceClick, modifier = Modifier.fillMaxWidth()) {
                     Text("+ 장소 추가")
                 }
@@ -142,27 +176,46 @@ private fun RouteEditContent(
 }
 
 @Composable
-private fun StopEditItem(stop: RouteStop, onVisitAtChange: (LocalDateTime) -> Unit) {
+private fun StopEditItem(
+    stop: RouteStop,
+    startDate: LocalDate,
+    onVisitAtChange: (LocalDateTime) -> Unit,
+    onRemoveClick: () -> Unit,
+    dragHandleModifier: Modifier
+) {
     var showDateDialog by rememberSaveable { mutableStateOf(false) }
     var showTimeDialog by rememberSaveable { mutableStateOf(false) }
 
     ListItem(
         headlineContent = { Text(stop.place.title) },
-        supportingContent = { Text(stop.place.contentType.label) },
-        trailingContent = {
-            Row {
+        supportingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { showDateDialog = true }) {
                     Text(stop.visitAt.toLocalDate().toShortDate())
                 }
                 TextButton(onClick = { showTimeDialog = true }) {
                     Text(stop.visitAt.toTime())
                 }
+                Text(stop.place.contentType.label)
+            }
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onRemoveClick) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = "삭제")
+                }
+                Icon(
+                    painterResource(R.drawable.ic_drag_handle),
+                    contentDescription = "끌어서 순서 변경",
+                    modifier = dragHandleModifier.minimumInteractiveComponentSize()
+                )
             }
         }
     )
     if (showDateDialog) {
         DateDialog(
             date = stop.visitAt.toLocalDate(),
+            minDate = startDate,
             onConfirm = { date ->
                 showDateDialog = false
                 onVisitAtChange(date.atTime(stop.visitAt.toLocalTime()))
@@ -182,15 +235,23 @@ private fun StopEditItem(stop: RouteStop, onVisitAtChange: (LocalDateTime) -> Un
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+//minDate를 주면 그보다 앞선 날짜는 고를 수 없다
 @Composable
 private fun DateDialog(
     date: LocalDate,
     onConfirm: (LocalDate) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    minDate: LocalDate? = null
 ) {
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        initialSelectedDateMillis = date.toUtcMillis(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                minDate == null || utcTimeMillis >= minDate.toUtcMillis()
+
+            override fun isSelectableYear(year: Int): Boolean =
+                minDate == null || year >= minDate.year
+        }
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -250,6 +311,8 @@ private fun RouteEditPreview() {
             onTitleChange = {},
             onStartDateChange = {},
             onVisitAtChange = { _, _ -> },
+            onRemoveStop = {},
+            onMoveStop = { _, _ -> },
             onAddPlaceClick = {},
             onSaveClick = {}
         )

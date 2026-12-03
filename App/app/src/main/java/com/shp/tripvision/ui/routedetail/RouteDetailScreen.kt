@@ -33,6 +33,8 @@ import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 @Composable
 fun RouteDetailScreen(
@@ -85,6 +87,9 @@ private fun CenterBox(innerPadding: PaddingValues, content: @Composable () -> Un
     }
 }
 
+//시작일이 1일차다. 장소가 없는 날은 칩이 없어서 번호가 건너뛸 수 있다
+private fun dayNumber(startDate: LocalDate, date: LocalDate): Long =
+    ChronoUnit.DAYS.between(startDate, date) + 1
 @Composable
 private fun RouteDays(route: Route, modifier: Modifier) {
     val days = route.stops
@@ -104,7 +109,7 @@ private fun RouteDays(route: Route, modifier: Modifier) {
                 FilterChip(
                     selected = index == dayIndex,
                     onClick = { selectedDay = index },
-                    label = { Text("${index + 1}일차 ${date.toShortDate()}") }
+                    label = { Text("${dayNumber(route.startDate, date)}일차 ${date.toShortDate()}") }
                 )
             }
         }

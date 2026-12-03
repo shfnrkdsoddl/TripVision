@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 data class RouteEditUiState(
@@ -61,7 +62,14 @@ class RouteEditViewModel @Inject constructor(
 
     fun onTitleChange(title: String) = _uiState.update { it.copy(title = title) }
 
-    fun onStartDateChange(date: LocalDate) = _uiState.update { it.copy(startDate = date) }
+    //시작일을 바꾸면 모든 장소의 날짜를 바뀐 일수만큼 함께 옮긴다. 일차와 시각은 그대로다.
+    fun onStartDateChange(date: LocalDate) = _uiState.update { state ->
+        val days = ChronoUnit.DAYS.between(state.startDate, date)
+        state.copy(
+            startDate = date,
+            stops = state.stops.map { it.copy(visitAt = it.visitAt.plusDays(days)) }
+        )
+    }
 
     fun addPlace(place: Place) {
         val stopId = nextTempStopId--
@@ -82,6 +90,24 @@ class RouteEditViewModel @Inject constructor(
                 .map { if (it.id == stopId) it.copy(visitAt = visitAt) else it }
                 .sortedBy { it.visitAt }
         )
+    }
+
+    fun removeStop(stopId: Long) = _uiState.update { state ->
+        state.copy(stops = state.stops.filterNot { it.id == stopId })
+    }
+
+    //같은 날짜 안에서 장소 순서를 바꾼다. 방문 시각 칸은 제자리에 두고 장소만 옮긴다.
+    //다른 날짜로 넘어가려는 이동은 무시한다(날짜는 날짜 버튼으로 바꾼다).
+    fun moveStop(fromId: Long, toId: Long) = _uiState.update { state ->
+        val from = state.stops.indexOfFirst { it.id == fromId }
+        val to = state.stops.indexOfFirst { it.id == toId }
+        if (from < 0 || to < 0) return@update state
+        if (state.stops[from].visitAt.toLocalDate() != state.stops[to].visitAt.toLocalDate()) {
+            return@update state
+        }
+        val slots = state.stops.map { it.visitAt }
+        val moved = state.stops.toMutableList().apply { add(to, removeAt(from)) }
+        state.copy(stops = moved.mapIndexed { index, stop -> stop.copy(visitAt = slots[index]) })
     }
 
     fun save() {
