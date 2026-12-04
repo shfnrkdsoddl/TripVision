@@ -1,8 +1,8 @@
 package com.shp.tripvision.di
 
-import com.shp.tripvision.data.repository.FakeRouteRepository
 import com.shp.tripvision.data.repository.PlaceRepository
 import com.shp.tripvision.data.repository.RemotePlaceRepository
+import com.shp.tripvision.data.repository.RoomRouteRepository
 import com.shp.tripvision.data.repository.RouteRepository
 import dagger.Binds
 import dagger.Module
@@ -15,7 +15,7 @@ import javax.inject.Singleton
 abstract class RepositoryModule {
     @Binds
     @Singleton
-    abstract fun bindRouteRepository(impl: FakeRouteRepository): RouteRepository
+    abstract fun bindRouteRepository(impl: RoomRouteRepository): RouteRepository
 
     @Binds
     @Singleton

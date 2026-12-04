@@ -1,4 +1,33 @@
 package com.shp.tripvision.di
 
-class DatabaseModule {
+import android.content.Context
+import androidx.room.Room
+import com.shp.tripvision.data.local.RouteDao
+import com.shp.tripvision.data.local.SampleRoutesCallback
+import com.shp.tripvision.data.local.TripVisionDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Provider
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    //DB는 앱 전체에서 하나만 연다.
+    @Provides
+    @Singleton
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+        routeDao: Provider<RouteDao>
+    ): TripVisionDatabase =
+        Room.databaseBuilder(context, TripVisionDatabase::class.java, "tripvision.db")
+            .addCallback(SampleRoutesCallback(routeDao))
+            .build()
+
+    @Provides
+    fun provideRouteDao(db: TripVisionDatabase): RouteDao = db.routeDao()
 }
