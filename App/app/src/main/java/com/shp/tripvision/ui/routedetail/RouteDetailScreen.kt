@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -23,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -90,6 +93,7 @@ private fun CenterBox(innerPadding: PaddingValues, content: @Composable () -> Un
 //시작일이 1일차다. 장소가 없는 날은 칩이 없어서 번호가 건너뛸 수 있다
 private fun dayNumber(startDate: LocalDate, date: LocalDate): Long =
     ChronoUnit.DAYS.between(startDate, date) + 1
+
 @Composable
 private fun RouteDays(route: Route, modifier: Modifier) {
     val days = route.stops
@@ -113,9 +117,27 @@ private fun RouteDays(route: Route, modifier: Modifier) {
                 )
             }
         }
+        val stops = days.getOrNull(dayIndex)?.second.orEmpty()
+        val context = LocalContext.current
+        RouteMap(
+            stops = stops,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .padding(16.dp)
+        )
         LazyColumn {
-            items(days.getOrNull(dayIndex)?.second.orEmpty(), key = { it.id }) { stop ->
-                StopItem(stop)
+            itemsIndexed(stops, key = { _, stop -> stop.id }) { index, stop ->
+                if (index > 0) {
+                    val prev = stops[index - 1]
+                    TextButton(
+                        onClick = { openNaverTransitRoute(context, prev.place, stop.place) },
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    ) {
+                        Text("↓ 길찾기 (네이버 지도)")
+                    }
+                }
+                StopItem(index + 1, stop)
                 HorizontalDivider()
             }
         }
@@ -123,9 +145,9 @@ private fun RouteDays(route: Route, modifier: Modifier) {
 }
 
 @Composable
-private fun StopItem(stop: RouteStop) {
+private fun StopItem(number: Int, stop: RouteStop) {
     ListItem(
-        headlineContent = { Text("${stop.visitAt.toTime()} ${stop.place.title}") },
+        headlineContent = { Text("$number. ${stop.visitAt.toTime()} ${stop.place.title}") },
         supportingContent = { Text((stop.place.contentType.label)) }
     )
 }
@@ -134,6 +156,9 @@ private fun StopItem(stop: RouteStop) {
 @Composable
 private fun RouteDetailNotFoundPreview() {
     MyApplicationTheme {
-        RouteDetailContent(RouteDetailUiState(isLoading = false), onBackClick = {}, onEditClick = {})
+        RouteDetailContent(
+            RouteDetailUiState(isLoading = false),
+            onBackClick = {},
+            onEditClick = {})
     }
 }
