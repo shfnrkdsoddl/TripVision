@@ -21,6 +21,8 @@ YYYY-MM-DD (요일)
 - **기준선 B2(B1 + 설명글)를 만들고 평가 세트 20개 × 3회로 측정, 유효 추천 115건을 심판으로 채점했다.** `baseline.user_prompt_b2`, `run_eval --method b2`, `judge --run b2`. 자세한 내용은 `docs/eval-design.md` "기준선 B2".
 - **LangGraph 1단계를 만들고 평가 세트 20개 × 3회로 측정했다.** `ai.recommend_graph`(prepare → select → verify → 재시도), 가짜 LLM으로 그래프 테스트 6개(`tests/test_recommend_graph.py`), `run_eval --method lg`. 심판 채점은 120건 중 70건까지(하루 무료 한도). 자세한 내용은 `docs/eval-design.md` "LangGraph 1단계".
 - `langgraph` 1.2.25를 의존성에 추가했다. B2와 그래프가 같은 목록 형식을 쓰도록 `baseline.listing_with_overview`로 뺐다(리팩터링 전후 B2 프롬프트가 같음을 확인).
+- **앱 경로 상세 화면에 지도를 붙였다 (Claude의 안내 코드를 보고 직접 작성).** `RouteMap`(번호 핀 + 점선, 일차를 바꾸면 그날 장소가 모두 보이게 카메라 이동), 장소 사이 "↓ 길찾기"(네이버 지도 앱 대중교통 길찾기, 앱이 없으면 Play 스토어), 목록 번호와 핀 번호 일치. 휴대폰에서 체크리스트 6개(지도 표시, 일차 전환, 번호 일치, 장소 1곳 경로, 길찾기, 기존 화면)를 확인했다.
+- Google Cloud 프로젝트와 Maps SDK for Android 키를 발급했다(패키지명·디버그 SHA-1 제한, Maps SDK for Android만 허용). Gradle·Manifest 설정은 Claude가 했다.
 
 ### 결정 (무엇을, 왜)
 - **B2를 둔다.** LangGraph에만 설명글을 주면 유사도가 올라도 "정보 덕분"인지 "구조 덕분"인지 나눌 수 없다. 검토한 대안: B2 없이 바로 LangGraph(가장 빠르지만 효과를 나눌 수 없음), LangGraph를 만든 뒤 설명글을 뺀 버전을 따로 돌리기(같은 분리지만 수치가 늦고 그래프 변형을 관리해야 함).
@@ -31,6 +33,12 @@ YYYY-MM-DD (요일)
 - **LLM 호출은 LangChain 모델 래퍼 대신 기존 `ai.llm`.** 제공자 교체 구조와 토큰 기록을 그대로 쓰려고. LangGraph는 상태와 흐름(조건부 엣지로 되돌아가기)만 맡는다.
 - **재시도 때 문제를 프롬프트 끝에 붙인다.** 앞부분이 그대로라 프롬프트 캐시가 유지된다(테스트로 확인).
 - **그래프 후보 순서는 (거리, id)로 고정.** 아래 "문제와 해결"의 B1·B2 순서 문제를 처음부터 피하려고.
+- **`maps-compose`는 8.3.1.** 최신 9.0.1은 Kotlin 2.4로 빌드되어 이 프로젝트(Kotlin 2.2)에서 컴파일되지 않는다. 검토한 대안: Kotlin 2.4로 올리고 9.x(KSP·Hilt·Compose 플러그인을 함께 맞춰야 해 오늘 지도까지 가기 어려움). 8.3.1이 Kotlin 표준 라이브러리 2.3.21, Compose 1.10.5를 함께 올려 기존 화면도 다시 확인했다. Kotlin 업그레이드는 `docs/backlog.md`.
+- **지도 키는 `local.properties` → `manifestPlaceholders` → Manifest `meta-data`.** 키를 코드·git에 넣지 않는 규칙대로. 지도 키는 APK에 들어갈 수밖에 없어 Google Cloud에서 패키지명·SHA-1과 API 종류로 사용을 제한했다. 키가 없으면 빌드는 되고 지도만 빈 화면이다.
+- **Google 지도 코드는 `RouteMap.kt` 한 파일에만.** 밖에서는 `RouteStop`만 넘기고 `LatLng`는 이 파일 안에서 만든다. 지도 SDK를 바꿀 때 이 파일만 바꾸면 된다(12-03 backlog의 교체 대비).
+- **번호 핀은 `MarkerComposable`(Compose로 그린 원을 비트맵 핀으로), 점선은 `Polyline`의 `Dash`·`Gap` 패턴.** 핀은 `key(stop.id)`로 감싸 "몇 번째"가 아니라 "어느 장소"에 상태를 붙인다.
+- **카메라는 지도가 로드된 뒤(`onMapLoaded`) 그날 장소 전체를 담도록(`LatLngBounds`).** `newLatLngBounds`는 지도 크기가 정해지기 전에 부르면 예외가 난다. 장소가 1곳이면 그 장소를 확대한다.
+- **길찾기는 네이버 지도 앱(`nmap://route/public`)만.** 공식 문서가 있다. 카카오맵 길찾기 링크는 개발자 포럼 답변 외 공식 명세를 찾지 못했다. 설치 여부를 미리 묻지 않고 열어 본 뒤 `ActivityNotFoundException`이면 스토어로 보낸다(Android 11의 `<queries>` 선언이 필요 없다).
 - **심판 채점을 하루 무료 한도 안에서 끊었다.** B2 채점(14.7만)에 이어 LangGraph 120건(약 15만)을 다 돌리면 `gpt-5.4` 하루 25만 토큰을 넘는다. `--token-budget 90000`으로 70건만 채점하고 나머지는 다음 날 이어서 한다.
 
 ### 수치 (측정 조건 포함)
@@ -60,11 +68,13 @@ YYYY-MM-DD (요일)
 - **토큰 추정이 크게 빗나감** → 설명글 글자 수로 호출 1회 1.5만~2만 토큰을 예상했지만, 튜닝 2개로 재 보니 5,439토큰, 평가 세트 평균 10,992토큰이었다. 한국어 토큰이 글자 수보다 적게 잡혔다. 본 측정 전에 소량으로 재는 순서가 맞았다.
 - **B1·B2의 후보 순서가 실행마다 조금 다름 (발견만, 미해결)** → 리팩터링 전후 프롬프트를 비교하다 같은 코드로도 결과가 달라지는 것을 봤다. `PYTHONHASHSEED`를 고정하면 같고, 풀면 3번 중 1번 달랐다. `b1_candidates`가 `set`을 돌며 거리로만 정렬해, 좌표가 같은 장소끼리의 순서와 60곳 경계가 해시 순서에 따라 바뀐다. 이미 낸 B1·B2 수치를 바꾸지 않으려고 기준선 코드는 그대로 두고 `docs/backlog.md`에 적었다. LangGraph는 (거리, id)로 정렬한다.
 - **재시도가 한 번도 일어나지 않음** → 오류가 아니라 결과다. 후보를 먼저 거르면 검증이 실패할 일이 거의 없다. 유효성 개선은 거르기의 효과이고, 검증·재시도는 안전장치로 기록한다.
+- **`maps-compose` 9.0.1을 넣으면 컴파일 실패** → "Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.2.0." Kotlin 컴파일러는 자기보다 한 단계 높은 메타데이터(2.2 → 2.3)까지만 읽는다. 버전별 POM의 `kotlin-stdlib` 의존성을 확인해 Kotlin 2.3으로 빌드된 마지막 버전(8.3.1)을 골랐고, 앱 사본에서 빌드로 확인했다.
+- **검수: 주석은 있는데 `key(stop.id)`가 빠짐** → 지금 화면에서는 위치·그림이 매번 갱신돼 결과가 맞았지만, 목록이 바뀔 때 열려 있던 핀 이름 창이 다른 장소에 붙을 수 있다. 주석이 하지 않는 일을 설명하는 상태라 `key`로 감쌌다.
 
 ### 다음에 할 일
 - (서버) LangGraph 심판 채점 나머지 50건: `uv run python -m ai.judge --run lg --token-budget 200000` → 경험 유사도 확정, B2와 시나리오별 비교·부트스트랩 구간
 - (서버) 결과에 따라 2단계: 유사도가 B2와 비슷하면 "후보 추리기"(4주차 임베딩·규칙)가 다음 과제, 우회 거리 증가(+0.34km)의 원인 확인
-- (앱, 3주차) 상세 화면에 지도: Google Cloud 프로젝트와 키 발급부터(Maps SDK for Android만, 패키지명·SHA-1 제한)
+- (앱, 4주차) 비 예보 경고 표시, 추천 결과 바텀시트, "대체지로 바꾸기" (와이어프레임 5b·6a·6b). 서버 추천 API가 필요하므로 앱·서버 API 형식부터 정한다
 - 미룬 작업은 `docs/backlog.md`
 
 
