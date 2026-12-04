@@ -123,14 +123,19 @@ def short_overview(p: dict) -> str:
     return ov[:B2_OVERVIEW_CHARS] + ("…" if len(ov) > B2_OVERVIEW_CHARS else "") if ov else "(설명 없음)"
 
 
-def user_prompt_b2(scenario: dict, cands: list[dict], places: dict[str, dict]) -> str:
-    """B1 프롬프트에 설명글만 더한다. 나머지(목록, 순서, 문장)는 B1과 같게 둔다."""
-    rain = scenario["stops"][scenario["rain"]["stop_order"]]
-    listing = "\n".join(
+def listing_with_overview(cands: list[dict], places: dict[str, dict]) -> str:
+    """후보 목록 + 설명글. B2와 LangGraph 선택 노드가 같은 형식을 쓴다."""
+    return "\n".join(
         f"- id={c['id']} | {c['title']} | {c['type']} · {c['category']} | {c['km']}km\n"
         f"  설명: {short_overview(places[c['id']])}"
         for c in cands
     )
+
+
+def user_prompt_b2(scenario: dict, cands: list[dict], places: dict[str, dict]) -> str:
+    """B1 프롬프트에 설명글만 더한다. 나머지(목록, 순서, 문장)는 B1과 같게 둔다."""
+    rain = scenario["stops"][scenario["rain"]["stop_order"]]
+    listing = listing_with_overview(cands, places)
     return (
         f"오늘 부산 일정:\n{route_text(scenario)}\n\n"
         f"비 예보된 장소 {rain['title']} 설명: {short_overview(places[rain['contentid']])}\n\n"

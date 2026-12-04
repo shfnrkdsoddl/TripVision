@@ -1,0 +1,129 @@
+"""LangGraph 1단계: 후보 준비 → 선택 → 검증 → (실패하면) 재시도. (docs/eval-design.md "LangGraph 1단계")
+
+    prepare ──▶ select ──▶ verify ──통과──▶ END
+                  ▲           │
+                  └──실패(최대 2번 더)──┘
+
+- prepare (코드): 우리 실내 판단으로 후보를 거른다. 실내·혼합 + 5km 이내 + 경로에 없음 + 약한 장소 아님.
+  B1·B2는 가까운 60곳(실내·야외 섞임)을 줘서 실내 후보의 약 44%를 보지 못했다. 여기서는 걸러진 후보 **전부**를 준다.
+- select (LLM): B2와 같은 시스템 프롬프트·모델·목록 형식(설명글 포함)으로 2곳을 고른다.
+  재시도 때는 앞 답의 문제를 프롬프트 **끝에** 붙인다. 앞부분이 같아 프롬프트 캐시가 그대로 적용된다.
+- verify (코드): 후보 목록에 있는 id인가, 두 곳이 서로 다른가, 2곳을 채웠는가.
+  후보 목록이 이미 실내·거리·경로 조건을 만족하므로 "목록에 있다"는 확인이 그 조건들을 함께 보장한다.
+- 재시도 후에도 실패하면 통과한 추천만 돌려준다(2곳보다 적을 수 있음). 틀린 장소는 사용자에게 보이지 않는다.
+
+LLM 호출은 ai.llm의 StructuredLlm으로 한다. LangChain 모델 래퍼를 쓰지 않아 제공자 교체 구조와 토큰 기록 방식이 그대로다.
+LangGraph는 상태를 들고 노드 사이를 오가며, 조건에 따라 되돌아가는 흐름만 맡는다.
+"""
+import operator
+from typing import Annotated, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from ai import baseline
+from ai.llm import StructuredLlm
+from ai.make_scenarios import km
+
+MODEL = baseline.MODEL
+N_RECS = baseline.N_RECS
+MAX_ATTEMPTS = 3          # 첫 시도 + 재시도 2번
+GRAPH_VERSION = 1
+
+
+class RecState(TypedDict, total=False):
+    """노드끼리 주고받는 상태. 노드는 바꿀 키만 dict로 돌려주고, LangGraph가 합친다."""
+    scenario: dict                                 # 입력: 경로와 비 오는 장소, 조건
+    candidates: list[dict]                         # prepare가 채움
+    picks: list[dict]                              # 가장 최근 select의 답 [{id, title, reason}]
+    accepted: list[dict]                           # verify를 통과한 추천 (최종 결과)
+    errors: list[str]                              # 가장 최근 verify의 문제 (없으면 통과)
+    attempts: int                                  # select를 부른 횟수
+    calls: Annotated[list[dict], operator.add]     # LLM 호출 기록. 리듀서(operator.add)로 노드마다 덧붙인다
+
+
+def lg_candidates(scenario: dict, places: dict[str, dict], labels: dict[str, dict], names: dict[str, str]) -> list[dict]:
+    """우리 실내 판단으로 거른 후보 전부. 정렬은 (거리, id)로 고정해 실행마다 순서가 같다."""
+    c = scenario["constraints"]
+    rain = scenario["stops"][scenario["rain"]["stop_order"]]
+    route = set(c["exclude_contentids"])
+    near = []
+    for cid, label in labels.items():
+        p = places.get(cid)
+        if not p or cid in route or label.get("weak") or label["indoor"] not in c["allowed_indoor"]:
+            continue
+        d = km(p, rain)
+        if d <= c["max_distance_km"]:
+            near.append((round(d, 3), cid, p))
+    near.sort(key=lambda x: (x[0], x[1]))
+    return [
+        {"id": cid, "title": p["title"], "type": p["content_type"],
+         "category": names.get(p.get("lcls3") or "", ""), "km": round(d, 1)}
+        for d, cid, p in near
+    ]
+
+
+def user_prompt(scenario: dict, cands: list[dict], places: dict[str, dict], feedback: list[str]) -> str:
+    rain = scenario["stops"][scenario["rain"]["stop_order"]]
+    text = (
+        f"오늘 부산 일정:\n{baseline.route_text(scenario)}\n\n"
+        f"비 예보된 장소 {rain['title']} 설명: {baseline.short_overview(places[rain['contentid']])}\n\n"
+        f"아래는 {rain['title']}에서 {scenario['constraints']['max_distance_km']:g}km 안의 실내 장소 후보다"
+        f"(실내 여부와 거리는 확인됨).\n{baseline.listing_with_overview(cands, places)}\n\n"
+        f"이 목록에서 {rain['visit_at'][11:16]} {rain['title']} 대신 갈 장소 {N_RECS}곳을 골라 id와 함께 답해 줘."
+    )
+    if feedback:
+        text += "\n\n앞의 답에 문제가 있었다. 고쳐서 다시 답해 줘:\n" + "\n".join(f"- {f}" for f in feedback)
+    return text
+
+
+def check(picks: list[dict], cand_ids: set[str]) -> tuple[list[dict], list[str]]:
+    """검증: (통과한 추천, 문제 목록). 순수 함수라 LLM 없이 테스트한다."""
+    accepted, errors, seen = [], [], set()
+    for p in picks:
+        pid = p.get("id", "")
+        if pid not in cand_ids:
+            errors.append(f"id={pid} ({p.get('title', '')})는 후보 목록에 없다. 목록의 id만 쓴다.")
+        elif pid in seen:
+            errors.append(f"id={pid} ({p.get('title', '')})를 두 번 골랐다. 서로 다른 장소를 고른다.")
+        else:
+            seen.add(pid)
+            accepted.append(p)
+    accepted = accepted[:N_RECS]
+    if len(accepted) < N_RECS and not errors:
+        errors.append(f"{N_RECS}곳을 골라야 하는데 {len(accepted)}곳만 답했다.")
+    return accepted, errors
+
+
+def build_graph(llm: StructuredLlm, places: dict[str, dict], labels: dict[str, dict], names: dict[str, str]):
+    """데이터와 LLM은 바깥에서 넣는다(테스트에서는 가짜 LLM). 상태에는 시나리오별 값만 둔다."""
+
+    def prepare(state: RecState) -> dict:
+        return {"candidates": lg_candidates(state["scenario"], places, labels, names), "attempts": 0, "errors": []}
+
+    def select(state: RecState) -> dict:
+        prompt = user_prompt(state["scenario"], state["candidates"], places, state.get("errors") or [])
+        out, usage = llm.structured(MODEL, baseline.SYSTEM_PROMPT, prompt, "alternatives", baseline.SCHEMA_B1)
+        return {"picks": out["recommendations"], "attempts": state["attempts"] + 1,
+                "calls": [{"node": "select", "attempt": state["attempts"] + 1, "picks": out["recommendations"],
+                           "usage": usage.to_dict()}]}
+
+    def verify(state: RecState) -> dict:
+        accepted, errors = check(state["picks"], {c["id"] for c in state["candidates"]})
+        return {"accepted": accepted, "errors": errors}
+
+    def after_verify(state: RecState) -> str:
+        """조건부 엣지: 문제가 없거나 시도 횟수를 다 쓰면 끝, 아니면 select로 되돌아간다."""
+        if not state["errors"] or state["attempts"] >= MAX_ATTEMPTS:
+            return END
+        return "select"
+
+    g = StateGraph(RecState)
+    g.add_node("prepare", prepare)
+    g.add_node("select", select)
+    g.add_node("verify", verify)
+    g.add_edge(START, "prepare")
+    # 후보가 하나도 없으면 LLM을 부르지 않고 끝낸다 (빈 목록에서 고르라고 하면 지어낼 수밖에 없다)
+    g.add_conditional_edges("prepare", lambda s: "select" if s["candidates"] else END, ["select", END])
+    g.add_edge("select", "verify")
+    g.add_conditional_edges("verify", after_verify, ["select", END])
+    return g.compile()

@@ -14,10 +14,11 @@ import argparse
 import json
 import re
 import statistics
+import time
 from datetime import datetime
 from pathlib import Path
 
-from ai import baseline
+from ai import baseline, recommend_graph
 from ai.collect_places import DATA_DIR, KST, PLACES_FILE, _read_json
 from ai.config import settings
 from ai.llm import LlmError, OpenAIResponses
@@ -124,12 +125,43 @@ def summarize(calls: list[dict]) -> dict:
         "output_tokens_mean": round(statistics.mean(u["output_tokens"] for u in usages)) if usages else None,
         "reasoning_tokens_total": sum(u["reasoning_tokens"] for u in usages),
         "cached_tokens_total": sum(u["cached_tokens"] for u in usages),
+        **graph_summary(ok_calls),
     }
+
+
+def graph_summary(ok_calls: list[dict]) -> dict:
+    """LangGraph(lg)만: 재시도와 후보 수. 기준선(B0~B2)에는 없는 값이라 빈 dict."""
+    g = [c["graph"] for c in ok_calls if "graph" in c]
+    if not g:
+        return {}
+    return {
+        "attempts_mean": round(statistics.mean(x["attempts"] for x in g), 2),
+        "retry_rate": round(sum(1 for x in g if x["attempts"] > 1) / len(g), 3),       # 재시도가 한 번이라도 있었던 비율
+        "gave_up_rate": round(sum(1 for x in g if x["final_errors"]) / len(g), 3),     # 재시도 후에도 문제가 남은 비율
+        "candidates_mean": round(statistics.mean(x["candidates"] for x in g), 1),
+    }
+
+
+def run_graph(graph, scenario: dict) -> tuple[dict, dict, dict]:
+    """그래프를 한 번 돌려 (기준선과 같은 모양의 답, 합친 사용량, 그래프 기록)을 돌려준다.
+
+    - 답은 검증을 통과한 추천(accepted)만이다. 재시도 후에도 실패하면 2곳보다 적을 수 있다 (recs_per_call_ok로 센다).
+    - 사용량은 LLM 호출을 모두 더하고, 응답 시간은 그래프 전체의 실제 걸린 시간이다.
+    """
+    start = time.perf_counter()
+    state = graph.invoke({"scenario": scenario})
+    seconds = round(time.perf_counter() - start, 2)
+    us = [c["usage"] for c in state.get("calls", [])]
+    usage = {"model": recommend_graph.MODEL, "seconds": seconds, "llm_calls": len(us),
+             **{k: sum(u[k] for u in us) for k in ("input_tokens", "cached_tokens", "output_tokens", "reasoning_tokens")}}
+    record = {"attempts": state.get("attempts", 0), "candidates": len(state["candidates"]),
+              "final_errors": state.get("errors", []), "calls": state.get("calls", [])}
+    return {"recommendations": state.get("accepted", [])}, usage, record
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="대체지 추천 평가")
-    parser.add_argument("--method", choices=["b0", "b1", "b2"], help="새로 측정할 때 필요 (--rescore면 생략)")
+    parser.add_argument("--method", choices=["b0", "b1", "b2", "lg"], help="새로 측정할 때 필요 (--rescore면 생략)")
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--limit", type=int, default=None, help="시나리오 수 제한 (시험용)")
@@ -157,10 +189,13 @@ def main() -> None:
     llm = OpenAIResponses(settings.openai_api_key)
     print(f"{args.method} · {args.split} {len(scenarios)}개 × {args.repeats}회 ({baseline.MODEL})")
 
+    graph = recommend_graph.build_graph(llm, places, labels, names) if args.method == "lg" else None
     calls = []
     for s in scenarios:
         rain = s["stops"][s["rain"]["stop_order"]]
-        if args.method == "b0":
+        if args.method == "lg":
+            user = schema = None
+        elif args.method == "b0":
             user, schema = baseline.user_prompt_b0(s), baseline.SCHEMA_B0
             cands = None
         else:
@@ -173,7 +208,11 @@ def main() -> None:
         for rep in range(args.repeats):
             call = {"scenario": s["id"], "repeat": rep}
             try:
-                out, usage = llm.structured(baseline.MODEL, baseline.SYSTEM_PROMPT, user, "alternatives", schema)
+                if graph is not None:
+                    out, usage, call["graph"] = run_graph(graph, s)
+                else:
+                    out, u = llm.structured(baseline.MODEL, baseline.SYSTEM_PROMPT, user, "alternatives", schema)
+                    usage = u.to_dict()
             except (LlmError, OSError) as e:
                 call["error"] = str(e)
                 calls.append(call)
@@ -193,10 +232,11 @@ def main() -> None:
                     "matched_title": place["title"] if place else None,
                     "auto": judge_rec(place, s, labels),
                 })
-            call.update({"usage": usage.to_dict(), "returned": len(out["recommendations"]), "recs": recs})
+            call.update({"usage": usage, "returned": len(out["recommendations"]), "recs": recs})
             calls.append(call)
             ok = sum(1 for r in recs if r["auto"]["valid"])
-            print(f"  {s['id']}#{rep}: 유효 {ok}/{len(recs)} · " + " / ".join(
+            tries = f" (시도 {call['graph']['attempts']})" if "graph" in call else ""
+            print(f"  {s['id']}#{rep}: 유효 {ok}/{len(recs)}{tries} · " + " / ".join(
                 f"{r['answer']['title']}{'' if r['auto']['valid'] else ' ✗'}" for r in recs))
 
     summary = summarize(calls)
@@ -208,7 +248,9 @@ def main() -> None:
             "method": args.method, "split": args.split, "repeats": args.repeats, "limit": args.limit,
             "model": baseline.MODEL, "prompt_version": baseline.PROMPT_VERSION, "n_recs": baseline.N_RECS,
             "b1_max_candidates": baseline.B1_MAX_CANDIDATES if args.method in ("b1", "b2") else None,
-            "b2_overview_chars": baseline.B2_OVERVIEW_CHARS if args.method == "b2" else None,
+            "b2_overview_chars": baseline.B2_OVERVIEW_CHARS if args.method in ("b2", "lg") else None,
+            "graph_version": recommend_graph.GRAPH_VERSION if args.method == "lg" else None,
+            "max_attempts": recommend_graph.MAX_ATTEMPTS if args.method == "lg" else None,
             "scenario_version": sdoc["meta"]["version"], "snapshot": sdoc["meta"]["snapshot_collected_at"],
             "labels_created_at": ldoc["meta"]["created_at"], "run_at": datetime.now(KST).isoformat(timespec="seconds"),
         },
