@@ -86,3 +86,67 @@ TourAPI가 `KorService2`로 바뀌면서 지역 기준이 **법정동 코드**(`
 - `uv.lock`은 **패키지 버전**을 고정해 주지만, 실행 환경(OS 보안 정책, Python 배포본)까지 같게 만들지는 않는다. "다른 장치에서도 같은 환경"에는 장치 쪽 조건도 포함된다.
 - 같은 오류가 일부 파일에서만 나면, 파일마다 무엇이 다른지(서명, 출처)를 비교하면 원인을 좁히기 쉽다.
 - 장치마다 다른 우회 방법은 프로젝트 기본값(README)을 바꾸지 말고, 조건을 붙여 따로 기록한다.
+
+---
+
+## TS-03. 끌어서 순서 바꾸기가 전혀 반응하지 않음 (`LazyColumn` 상태 연결 누락)
+
+- **날짜:** 2026-12-03
+- **영역:** App, 경로 편집 화면, `sh.calvin.reorderable` 3.1.0
+
+### 증상
+경로 편집 화면에서 장소 줄의 손잡이(≡)를 끌어도 칸이 전혀 움직이지 않았다. 앱이 멈추거나 오류가 나지는 않았고, 빌드 경고도 없었다. 삭제(×)와 날짜·시각 변경은 정상이었다.
+
+### 원인
+`rememberLazyListState()`로 만든 `listState`를 라이브러리(`rememberReorderableLazyListState(listState)`)에는 넘겼지만, 화면의 `LazyColumn`에는 넘기지 않았다. `LazyColumn`은 `state`를 받지 않으면 자기 상태를 따로 만든다. 그래서 라이브러리가 보는 `listState`는 화면에 붙지 않은 빈 상태였다. 끌기를 시작하면 라이브러리는 `listState.layoutInfo`에서 끌고 있는 줄을 찾는데, 화면 배치 정보가 없어 찾지 못하고 `onMove`도 부르지 않았다.
+
+### 확인 방법
+- 안내 코드(앱 사본에서 빌드)와 실제 파일을 비교했다. `LazyColumn(...)` 인자에 `state = listState`가 없었다.
+- 라이브러리 소스(`ReorderableLazyCollection.kt`)에서 끌 대상을 `state.layoutInfo.visibleItemsInfo`로 찾는 것을 확인했다.
+
+### 해결
+`LazyColumn(state = listState, ...)`로 같은 상태를 넘겼다. 휴대폰에서 같은 날 안 순서 바꾸기가 동작했다.
+
+### 배운 점
+- 상태를 바깥에서 만들어 라이브러리에 넘길 때는, 그 상태가 **실제 화면 컴포넌트에도 연결됐는지** 확인한다. 둘 다 문법상 맞아서 컴파일로는 잡히지 않는다.
+- 같은 종류의 실수가 이전에도 있었다(`modifier` 대신 새 `Modifier`를 써서 탑바에 가려짐, `joinToString { }`). "받은 값을 실제로 썼는가"를 검수 항목으로 둔다.
+
+---
+
+## TS-04. `maps-compose` 최신 버전을 넣자 앱 전체가 컴파일되지 않음 (Kotlin 메타데이터 버전)
+
+- **날짜:** 2026-12-04
+- **영역:** App, Gradle 의존성, Google 지도
+
+### 증상
+`com.google.maps.android:maps-compose:9.0.1`을 추가하자, 지도와 관계없는 파일(`MainActivity.kt`, `PlaceType.kt` 등)까지 수십 개의 컴파일 오류가 났다. `listOf`, `find` 같은 표준 함수까지 "Unresolved reference"였다.
+
+```
+Module was compiled with an incompatible version of Kotlin.
+The binary version of its metadata is 2.4.0, expected version is 2.2.0.
+Class 'kotlin.Unit' was compiled with an incompatible version of Kotlin.
+The actual metadata version is 2.4.0, but the compiler version 2.2.0 can read versions up to 2.3.0.
+```
+
+### 원인
+`maps-compose` 9.x는 Kotlin 2.4로 빌드되었고, 의존성으로 `kotlin-stdlib` 2.4.20을 끌어온다. 이 프로젝트의 Kotlin 컴파일러는 2.2.10이고, Kotlin 컴파일러는 **자기보다 한 단계 높은 메타데이터(2.2 → 2.3)까지만** 읽는다. 표준 라이브러리까지 2.4로 올라가서, 지도 코드뿐 아니라 모든 Kotlin 파일이 표준 클래스를 읽지 못했다.
+
+### 확인 방법
+- 오류의 "can read versions up to 2.3.0"으로 읽을 수 있는 한계를 확인했다.
+- Maven Central에서 버전별 POM의 `kotlin-stdlib` 의존성을 비교했다.
+
+| maps-compose | kotlin-stdlib | Compose BOM |
+|---|---|---|
+| 8.3.1 | 2.3.21 | 2026.03.00 |
+| 8.4.0 ~ 9.0.0 | 2.4.10 | 2026.06.01 ~ 2026.09.00 |
+| 9.0.1 | 2.4.20 | 2026.09.00 |
+
+- 실제 프로젝트를 건드리기 전에 **앱 사본**에서 9.0.1(실패)과 8.3.1(성공)을 빌드해 비교했다.
+
+### 해결
+Kotlin 2.3으로 빌드된 마지막 버전 **8.3.1**을 썼다. 버전 카탈로그에 9.x를 쓰지 않는 이유를 주석으로 남겼다. 8.3.1은 `kotlin-stdlib`를 2.3.21, Compose를 1.10.5로 함께 올리므로, 지도 외의 기존 화면(경로 목록·편집·검색)도 휴대폰에서 다시 확인했다. Kotlin 2.4 업그레이드는 `docs/backlog.md`로 미뤘다(KSP·Hilt·Compose 플러그인을 함께 맞춰야 한다).
+
+### 배운 점
+- 라이브러리의 "최신 버전"은 **내 프로젝트의 Kotlin 버전과 맞는지**를 먼저 본다. POM의 `kotlin-stdlib` 버전이 빠른 기준이다.
+- 의존성 하나가 표준 라이브러리 버전을 올리면 오류는 **관계없는 파일**에서 먼저 보인다. 오류가 난 파일이 아니라 새로 추가한 의존성을 의심한다.
+- 의존성을 바꿀 때는 사본에서 먼저 빌드하면, 실패한 시도가 실제 프로젝트에 남지 않는다.
