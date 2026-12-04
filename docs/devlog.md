@@ -23,6 +23,9 @@ YYYY-MM-DD (요일)
 - `langgraph` 1.2.25를 의존성에 추가했다. B2와 그래프가 같은 목록 형식을 쓰도록 `baseline.listing_with_overview`로 뺐다(리팩터링 전후 B2 프롬프트가 같음을 확인).
 - **앱 경로 상세 화면에 지도를 붙였다 (Claude의 안내 코드를 보고 직접 작성).** `RouteMap`(번호 핀 + 점선, 일차를 바꾸면 그날 장소가 모두 보이게 카메라 이동), 장소 사이 "↓ 길찾기"(네이버 지도 앱 대중교통 길찾기, 앱이 없으면 Play 스토어), 목록 번호와 핀 번호 일치. 휴대폰에서 체크리스트 6개(지도 표시, 일차 전환, 번호 일치, 장소 1곳 경로, 길찾기, 기존 화면)를 확인했다.
 - Google Cloud 프로젝트와 Maps SDK for Android 키를 발급했다(패키지명·디버그 SHA-1 제한, Maps SDK for Android만 허용). Gradle·Manifest 설정은 Claude가 했다.
+- **경로 저장소를 Room으로 바꿨다 (Claude의 안내 코드를 보고 직접 작성, 두 번에 나눔).** 1차: `RouteEntity`·`RouteStopEntity`(장소 정보 `@Embedded`)·`RouteWithStops`(`@Relation`), `Converters`, `RouteDao`(`replaceRoute` 트랜잭션), `TripVisionDatabase`, Hilt `DatabaseModule`. 2차: `RouteMappers`, `RoomRouteRepository`, 예시 경로를 `SampleRoutes`로 옮기고 처음 DB를 만들 때 넣는 `SampleRoutesCallback`, `RepositoryModule`에서 Fake → Room 교체. 화면·ViewModel 코드는 바꾸지 않았다. 휴대폰에서 앱을 종료했다 켜도 새 경로와 편집 내용이 남는 것을 확인했고, DB 파일을 PC로 복사해 열어 저장 형식을 확인했다.
+- **IDE 설정 파일 정리:** `App/.idea/misc.xml`(JDK 이름), `deploymentTargetSelector.xml`(마지막 실행 기기)을 git 추적에서 뺐다. PC마다 Android Studio가 다르게 다시 써서 계속 변경으로 잡혔다.
+- 트러블슈팅 TS-03(`LazyColumn` 상태 연결 누락), TS-04(`maps-compose` Kotlin 메타데이터)를 기록했다.
 
 ### 결정 (무엇을, 왜)
 - **B2를 둔다.** LangGraph에만 설명글을 주면 유사도가 올라도 "정보 덕분"인지 "구조 덕분"인지 나눌 수 없다. 검토한 대안: B2 없이 바로 LangGraph(가장 빠르지만 효과를 나눌 수 없음), LangGraph를 만든 뒤 설명글을 뺀 버전을 따로 돌리기(같은 분리지만 수치가 늦고 그래프 변형을 관리해야 함).
@@ -38,6 +41,13 @@ YYYY-MM-DD (요일)
 - **Google 지도 코드는 `RouteMap.kt` 한 파일에만.** 밖에서는 `RouteStop`만 넘기고 `LatLng`는 이 파일 안에서 만든다. 지도 SDK를 바꿀 때 이 파일만 바꾸면 된다(12-03 backlog의 교체 대비).
 - **번호 핀은 `MarkerComposable`(Compose로 그린 원을 비트맵 핀으로), 점선은 `Polyline`의 `Dash`·`Gap` 패턴.** 핀은 `key(stop.id)`로 감싸 "몇 번째"가 아니라 "어느 장소"에 상태를 붙인다.
 - **카메라는 지도가 로드된 뒤(`onMapLoaded`) 그날 장소 전체를 담도록(`LatLngBounds`).** `newLatLngBounds`는 지도 크기가 정해지기 전에 부르면 예외가 난다. 장소가 1곳이면 그 장소를 확대한다.
+- **Room: 장소 정보는 경로 장소 줄에 함께 저장(`@Embedded`).** 검토한 대안: `places` 테이블 분리(정규화지만 저장 코드가 늘고 중복을 줄이는 이득이 거의 없음), 장소 id만 저장하고 서버에서 조회(서버 없이 경로를 볼 수 없음). 장소 정보는 거의 바뀌지 않는 스냅샷이라 경로에 넣은 시점의 정보를 그대로 둔다.
+- **Room Entity를 화면 모델과 분리하고 변환 함수를 둔다.** 기존 `Route`·`RouteStop`·`Place`에 어노테이션을 붙이면 모델 모양을 DB에 맞춰야 하고(`stops` 목록은 열이 될 수 없음), `Place` 필드 이름을 바꿀 때 DB 마이그레이션이 필요해진다. 지도 SDK와 같은 "교체할 때 한 곳만" 원칙.
+- **저장은 한 트랜잭션에서 통째로 교체:** 경로를 넣거나 고치고 → 장소를 모두 지우고 → 지금 목록을 다시 넣는다. 기존 장소 id는 유지, 임시(음수) id는 0으로 바꿔 Room이 번호를 매긴다. 바뀐 줄만 골라 갱신하는 방식은 비교 코드가 복잡하고 장소가 몇 개뿐이라 이득이 없다.
+- **없는 id로 저장하면 예외.** `@Upsert`는 고친 경우 id를 `-1`로 돌려주고, 없는 id를 조용히 새 경로로 만든다. 실수를 숨기지 않으려고 `@Insert`/`@Update`를 나눴다.
+- **날짜는 고정 길이 ISO 문자열(`yyyy-MM-dd'T'HH:mm:ss`).** DB를 열어 읽을 수 있고, 글자 순 정렬이 곧 시간 순이다. `LocalDateTime.toString()`은 초가 0이면 `13:00`처럼 길이가 달라져 쓰지 않았다.
+- **예시 경로는 DB를 처음 만들 때 한 번만 넣는다(`RoomDatabase.Callback.onCreate`).** 와이어프레임의 비 예보 시연 시나리오(감천문화마을 13:00)가 이 경로다. `onCreate` 안에서 DAO를 바로 부르면 열리는 중인 DB를 다시 열려고 해 멈출 수 있어 코루틴으로 넘기고, DAO는 `Provider`로 받아 DB ↔ DAO 순환 의존을 피했다.
+- **스키마 JSON(`app/schemas/`)을 git에 남긴다.** 테이블을 바꿀 때 마이그레이션의 기준이다.
 - **길찾기는 네이버 지도 앱(`nmap://route/public`)만.** 공식 문서가 있다. 카카오맵 길찾기 링크는 개발자 포럼 답변 외 공식 명세를 찾지 못했다. 설치 여부를 미리 묻지 않고 열어 본 뒤 `ActivityNotFoundException`이면 스토어로 보낸다(Android 11의 `<queries>` 선언이 필요 없다).
 - **심판 채점을 하루 무료 한도 안에서 끊었다.** B2 채점(14.7만)에 이어 LangGraph 120건(약 15만)을 다 돌리면 `gpt-5.4` 하루 25만 토큰을 넘는다. `--token-budget 90000`으로 70건만 채점하고 나머지는 다음 날 이어서 한다.
 
@@ -69,11 +79,13 @@ YYYY-MM-DD (요일)
 - **B1·B2의 후보 순서가 실행마다 조금 다름 (발견만, 미해결)** → 리팩터링 전후 프롬프트를 비교하다 같은 코드로도 결과가 달라지는 것을 봤다. `PYTHONHASHSEED`를 고정하면 같고, 풀면 3번 중 1번 달랐다. `b1_candidates`가 `set`을 돌며 거리로만 정렬해, 좌표가 같은 장소끼리의 순서와 60곳 경계가 해시 순서에 따라 바뀐다. 이미 낸 B1·B2 수치를 바꾸지 않으려고 기준선 코드는 그대로 두고 `docs/backlog.md`에 적었다. LangGraph는 (거리, id)로 정렬한다.
 - **재시도가 한 번도 일어나지 않음** → 오류가 아니라 결과다. 후보를 먼저 거르면 검증이 실패할 일이 거의 없다. 유효성 개선은 거르기의 효과이고, 검증·재시도는 안전장치로 기록한다.
 - **`maps-compose` 9.0.1을 넣으면 컴파일 실패** → "Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.2.0." Kotlin 컴파일러는 자기보다 한 단계 높은 메타데이터(2.2 → 2.3)까지만 읽는다. 버전별 POM의 `kotlin-stdlib` 의존성을 확인해 Kotlin 2.3으로 빌드된 마지막 버전(8.3.1)을 골랐고, 앱 사본에서 빌드로 확인했다.
+- **App Inspection에 "Deploy a debuggable app…"만 나옴** → 앱·DB는 정상이었다(`adb shell run-as`로 `databases/tripvision.db` 확인). 검사할 프로세스를 고르지 않은 상태였고, 서버 연결용 `adb reverse`가 adb를 다시 시작해 Studio 연결이 끊겼을 수 있다. 창 왼쪽 위 드롭다운에서 `com.shp.tripvision`을 고르면 된다.
 - **검수: 주석은 있는데 `key(stop.id)`가 빠짐** → 지금 화면에서는 위치·그림이 매번 갱신돼 결과가 맞았지만, 목록이 바뀔 때 열려 있던 핀 이름 창이 다른 장소에 붙을 수 있다. 주석이 하지 않는 일을 설명하는 상태라 `key`로 감쌌다.
 
 ### 다음에 할 일
 - (서버) LangGraph 심판 채점 나머지 50건: `uv run python -m ai.judge --run lg --token-budget 200000` → 경험 유사도 확정, B2와 시나리오별 비교·부트스트랩 구간
 - (서버) 결과에 따라 2단계: 유사도가 B2와 비슷하면 "후보 추리기"(4주차 임베딩·규칙)가 다음 과제, 우회 거리 증가(+0.34km)의 원인 확인
+- (앱) Room 남은 일은 `docs/backlog.md`: `replaceRoute` 테스트, 저장 실패 화면 처리, 편집 초안 유지
 - (앱, 4주차) 비 예보 경고 표시, 추천 결과 바텀시트, "대체지로 바꾸기" (와이어프레임 5b·6a·6b). 서버 추천 API가 필요하므로 앱·서버 API 형식부터 정한다
 - 미룬 작업은 `docs/backlog.md`
 
