@@ -2,7 +2,7 @@
 
 실행 (Server/ai 에서):
     uv run python -m ai.judge --calibrate     # 대조 20건 채점 → 사람 점수와 일치도 (tune / test 따로)
-    uv run python -m ai.judge --run b0 b1     # 기준선 유효 추천 전체 채점 (이어서 실행 가능, --token-budget으로 하루 한도 관리)
+    uv run python -m ai.judge --run b0 b1 b2  # 기준선 유효 추천 전체 채점 (이어서 실행 가능, --token-budget으로 하루 한도 관리)
 
 채점 항목 (루브릭 v2, ai.judge_calibration.RUBRIC)
 - 1~5점: 경험 유사도 / 대체지 적합성 / 설명 품질
@@ -22,15 +22,18 @@ import statistics
 
 from ai.collect_places import PLACES_FILE, _read_json
 from ai.config import settings
-from ai.judge_calibration import ITEMS_FILE, JUDGE_DIR, RUBRIC, RUBRIC_VERSION, RUNS as RUN_FILES, make_item
+from ai.judge_calibration import ITEMS_FILE, JUDGE_DIR, RUBRIC, RUBRIC_VERSION, RUNS as CAL_RUNS, make_item
 from ai.llm import LlmError, OpenAIResponses
-from ai.make_scenarios import SCENARIOS_FILE
+from ai.make_scenarios import EVAL_DIR, SCENARIOS_FILE
 
 MODEL = "gpt-5.4"
 PROMPT_VERSION = 2
 HUMAN_FILE = JUDGE_DIR / "calibration_v2_human.json"
 CAL_RESULT_FILE = JUDGE_DIR / f"calibration_v2_judge_p{PROMPT_VERSION}.json"
 RUN_RESULT_FILE = JUDGE_DIR / f"baseline_judge_p{PROMPT_VERSION}.json"
+# --run으로 채점할 측정 결과. 대조 항목을 만든 b0·b1(CAL_RUNS)에 B2를 더한다.
+# CAL_RUNS 자체는 대조 항목 생성에 쓰므로 바꾸지 않는다 (바꾸면 대조 항목이 달라진다).
+RUN_FILES = {**CAL_RUNS, "b2": EVAL_DIR / "runs" / "20261204-1956_b2_test.json"}
 SCORE_KEYS = list(RUBRIC["scores"])
 FLAG_KEYS = list(RUBRIC["flags"])
 

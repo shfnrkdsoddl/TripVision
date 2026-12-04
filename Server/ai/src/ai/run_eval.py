@@ -3,6 +3,7 @@
 실행 (Server/ai 에서):
     uv run python -m ai.run_eval --method b0 --split tune --limit 2 --repeats 1   # 시험 삼아 조금
     uv run python -m ai.run_eval --method b0 --split test --repeats 3              # 본 측정
+    (--method b0 / b1 / b2: docs/eval-design.md "기준선")
 
 - 시나리오는 eval/scenarios.json의 "use": true만 쓴다.
 - 결과는 eval/runs/<시각>_<method>_<split>.json에 호출별 원본과 함께 저장한다 (git에 올림).
@@ -128,7 +129,7 @@ def summarize(calls: list[dict]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="대체지 추천 평가")
-    parser.add_argument("--method", choices=["b0", "b1"], help="새로 측정할 때 필요 (--rescore면 생략)")
+    parser.add_argument("--method", choices=["b0", "b1", "b2"], help="새로 측정할 때 필요 (--rescore면 생략)")
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--limit", type=int, default=None, help="시나리오 수 제한 (시험용)")
@@ -164,7 +165,11 @@ def main() -> None:
             cands = None
         else:
             cands = baseline.b1_candidates(s, places, set(labels), names)
-            user, schema = baseline.user_prompt_b1(s, cands), baseline.SCHEMA_B1
+            if args.method == "b1":
+                user = baseline.user_prompt_b1(s, cands)
+            else:
+                user = baseline.user_prompt_b2(s, cands, places)
+            schema = baseline.SCHEMA_B1
         for rep in range(args.repeats):
             call = {"scenario": s["id"], "repeat": rep}
             try:
@@ -202,7 +207,8 @@ def main() -> None:
         "meta": {
             "method": args.method, "split": args.split, "repeats": args.repeats, "limit": args.limit,
             "model": baseline.MODEL, "prompt_version": baseline.PROMPT_VERSION, "n_recs": baseline.N_RECS,
-            "b1_max_candidates": baseline.B1_MAX_CANDIDATES if args.method == "b1" else None,
+            "b1_max_candidates": baseline.B1_MAX_CANDIDATES if args.method in ("b1", "b2") else None,
+            "b2_overview_chars": baseline.B2_OVERVIEW_CHARS if args.method == "b2" else None,
             "scenario_version": sdoc["meta"]["version"], "snapshot": sdoc["meta"]["snapshot_collected_at"],
             "labels_created_at": ldoc["meta"]["created_at"], "run_at": datetime.now(KST).isoformat(timespec="seconds"),
         },
