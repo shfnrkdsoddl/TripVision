@@ -4,33 +4,127 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.shp.tripvision.data.model.Alternative
+import com.shp.tripvision.data.model.Recommendation
 import com.shp.tripvision.data.model.Route
+import com.shp.tripvision.data.model.RouteStop
+import com.shp.tripvision.data.model.StopWeather
+import com.shp.tripvision.data.repository.RecommendRepository
 import com.shp.tripvision.data.repository.RouteRepository
+import com.shp.tripvision.data.repository.WeatherRepository
 import com.shp.tripvision.navigation.RouteDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+enum class WeatherStatus { LOADING, LOADED, FAILED }
+
+data class WeatherState(
+    val status: WeatherStatus = WeatherStatus.LOADING,
+    val byStop: Map<Long, StopWeather> = emptyMap()
+)
+
+sealed interface RecommendState {
+    data object Hidden: RecommendState
+    data class Loading(val target: RouteStop) : RecommendState
+    data class Loaded(val target: RouteStop, val result: Recommendation) : RecommendState
+    data class Failed(val target: RouteStop): RecommendState
+}
 
 data class RouteDetailUiState(
     val isLoading: Boolean = true,
     val route: Route? = null,
+    val weather: WeatherState = WeatherState(),
+    val recommend: RecommendState = RecommendState.Hidden
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class RouteDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    repository: RouteRepository
+    private val repository: RouteRepository,
+    private val weatherRepository: WeatherRepository,
+    private val recommendRepository: RecommendRepository
 ) : ViewModel() {
     private val routeId = savedStateHandle.toRoute<RouteDetailRoute>().routeId
+    private val route: Flow<Route?> = repository.getRoute(routeId)
 
-    val uiState: StateFlow<RouteDetailUiState> = repository.getRoute(routeId)
-        .map { route -> RouteDetailUiState(isLoading = false, route = route) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = RouteDetailUiState()
-        )
+    // 장소나 방문 시각이 바뀔 때만 다시 묻는다. 제목만 바꾼 저장에는 날씨를 다시 확인하지 않는다.
+    // flatMapLatest: 확인 중에 경로가 또 바뀌면 이전 요청을 취소하고 새로 묻는다.
+    private val weather: Flow<WeatherState> = route
+        .map { it?.stops.orEmpty() }
+        .distinctUntilChanged { old, new -> old.weatherKey() == new.weatherKey() }
+        .flatMapLatest { stops ->
+            flow {
+                emit(WeatherState(WeatherStatus.LOADING))
+                emit(
+                    try {
+                        WeatherState(WeatherStatus.LOADED, weatherRepository.checkRain(stops))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        WeatherState(WeatherStatus.FAILED)
+                    }
+                )
+            }
+        }
+
+    private val recommendState = MutableStateFlow<RecommendState>(RecommendState.Hidden)
+    private var recommendJob: Job? = null
+    val uiState: StateFlow<RouteDetailUiState> = combine(route, weather, recommendState) { route, weather, recommend ->
+        RouteDetailUiState(isLoading = false, route = route, weather = weather, recommend = recommend)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = RouteDetailUiState()
+    )
+
+    fun requestRecommendation(target: RouteStop) {
+        val stops = uiState.value.route?.stops ?: return
+        recommendJob?.cancel()
+        recommendState.value = RecommendState.Loading(target)
+        recommendJob = viewModelScope.launch {
+            recommendState.value = try {
+                RecommendState.Loaded(target, recommendRepository.recommend(stops, target))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                RecommendState.Failed(target)
+            }
+        }
+    }
+
+    fun dismissRecommendation(){
+        recommendJob?.cancel()
+        recommendState.value = RecommendState.Hidden
+    }
+
+    //장소 줄(id, 방문 시각)은 그대로 두고 장소만 바꿔 저장한다. 저장하면 Flow로 목록, 지도, 날씨가 갱신된다.
+    fun applyAlternative(target: RouteStop, alternative: Alternative) {
+        val route = uiState.value.route ?: return
+        recommendState.value = RecommendState.Hidden
+        viewModelScope.launch {
+            repository.saveRoute(
+                route.copy(stops = route.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
+            )
+        }
+    }
+
 }
+
+
+private fun List<RouteStop>.weatherKey() =
+    map { Triple(it.id, it.place.contentId, it.visitAt) }
