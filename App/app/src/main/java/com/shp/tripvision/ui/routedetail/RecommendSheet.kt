@@ -83,7 +83,7 @@ private fun ColumnScope.ResultContent(
     onDismiss: () -> Unit
 ) {
     val target = state.target
-    Text("${target.place.title} 대신 추천 된 장소", style = MaterialTheme.typography.titleLarge)
+    Text("${target.place.title} 대신 추천된 장소", style = MaterialTheme.typography.titleLarge)
     Text(
         "${target.visitAt.toTime()} 기준 주변 실내 후보 ${state.result.candidates}곳 중에서 추천하는 장소입니다.",
         style = MaterialTheme.typography.bodySmall,
