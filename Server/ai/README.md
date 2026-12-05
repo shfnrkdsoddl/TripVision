@@ -33,6 +33,17 @@ uv run python -m ai.collect_places
 
 - 서버를 시작할 때 `data/places_busan.json`과 `data/indoor_labels.json`을 한 번 읽는다. 장소 데이터가 없으면 서버가 시작되지 않는다. 데이터를 바꾸면 서버를 다시 시작한다.
 
+## 추천·날씨 API (앱용)
+
+| API | 설명 |
+|---|---|
+| `POST /recommend` | 경로(`stops`: `stop_id`, `content_id`, `visit_at`)와 바꿀 장소(`rain_stop_id`)를 받아 실내 대체지를 추천한다. LangGraph(후보 거르기 → 선택 → 검증 → 재시도), 평가와 같은 그래프·프롬프트·조건 |
+| `POST /weather/rain` | 경로 장소별 방문 시각의 비 예보(강수형태, 강수확률, 기준 이상 여부). 단기예보 범위(약 3일) 밖이면 `forecast_available: false` |
+
+- 앱은 장소 id와 방문 시각만 보낸다. 이름·좌표·설명글·실내 여부는 서버 스냅샷에서 찾는다. 없는 장소면 422.
+- `POST /recommend`는 `.env`의 **`OPENAI_API_KEY_APP`**(데이터 공유를 켜지 않은 별도 프로젝트 키)만 쓴다. 없으면 503. 사용자 경로가 들어가는 요청이라 개발·평가용 키(`OPENAI_API_KEY`)와 섞지 않는다.
+- `POST /weather/rain`은 `KMA_API_KEY`가 없으면 503. 같은 격자(약 5km)의 장소는 기상청을 한 번만 부른다.
+
 ## 테스트
 
 ```powershell
