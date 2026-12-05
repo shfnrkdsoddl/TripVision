@@ -1,17 +1,41 @@
+import json
+import logging
 from contextlib import asynccontextmanager
+from datetime import datetime
 from enum import IntEnum
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
+from ai.collect_places import DATA_DIR, KST
+from ai.config import settings
+from ai.kma import KmaClient, KmaError
+from ai.llm import LlmError, OpenAIResponses
 from ai.place_store import PlaceStore
+from ai.recommend_service import Recommender, RequestError, StopInput
+from ai.weather_service import WeatherChecker
+
+logger = logging.getLogger(__name__)
+LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # 요청마다 읽지 않고 시작할 때 한 번만 읽는다. 데이터가 없으면 여기서 바로 실패한다.
     app.state.places = PlaceStore.load()
+    # 키가 없으면 해당 API만 503으로 거절하고, 장소 검색은 그대로 동작한다.
+    app.state.recommender = None
+    if settings.openai_api_key_app:
+        names = json.loads(LCLS_NAMES_FILE.read_text(encoding="utf-8")) if LCLS_NAMES_FILE.exists() else {}
+        app.state.recommender = Recommender(OpenAIResponses(settings.openai_api_key_app), app.state.places, names)
+    else:
+        logger.warning("OPENAI_API_KEY_APP가 없다. POST /recommend는 503을 돌려준다.")
+    app.state.weather = None
+    if settings.kma_api_key:
+        app.state.weather = WeatherChecker(KmaClient(settings.kma_api_key), app.state.places, settings.rain_pop_threshold)
+    else:
+        logger.warning("KMA_API_KEY가 없다. POST /weather/rain은 503을 돌려준다.")
     yield
 
 
@@ -23,6 +47,20 @@ def get_places(request: Request) -> PlaceStore:
 
 
 Places = Annotated[PlaceStore, Depends(get_places)]
+
+
+def get_recommender(request: Request) -> Recommender:
+    rec = request.app.state.recommender
+    if rec is None:
+        raise HTTPException(status_code=503, detail="추천 기능이 설정되지 않았다 (OPENAI_API_KEY_APP)")
+    return rec
+
+
+def get_weather(request: Request) -> WeatherChecker:
+    w = request.app.state.weather
+    if w is None:
+        raise HTTPException(status_code=503, detail="날씨 기능이 설정되지 않았다 (KMA_API_KEY)")
+    return w
 
 
 class ContentType(IntEnum):
@@ -95,3 +133,110 @@ def get_place(content_id: str, places: Places) -> PlaceDetail:
         overview=place.get("overview") or None,
         indoor=places.indoor(content_id),
     )
+
+
+# ---- 경로 요청 공통 ----
+
+class StopIn(BaseModel):
+    stop_id: int = Field(description="앱의 장소 줄 id. 응답에서 어느 장소인지 가리킨다")
+    content_id: str
+    visit_at: datetime = Field(description="방문 시각 (한국 시각, 예: 2026-12-06T13:00)")
+
+    @field_validator("visit_at")
+    @classmethod
+    def to_kst_naive(cls, v: datetime) -> datetime:
+        """시간대가 붙어 오면 한국 시각으로 바꾸고 시간대를 뗀다. 예보·평가가 모두 한국 시각이다."""
+        return v.astimezone(KST).replace(tzinfo=None) if v.tzinfo else v
+
+    def to_input(self) -> StopInput:
+        return StopInput(self.stop_id, self.content_id, self.visit_at)
+
+
+# ---- POST /recommend ----
+
+class RecommendRequest(BaseModel):
+    stops: list[StopIn] = Field(min_length=1, max_length=30)
+    rain_stop_id: int = Field(description="바꿀 장소(비 예보 등)의 stop_id")
+
+
+class Alternative(BaseModel):
+    content_id: str
+    title: str
+    content_type_id: ContentType
+    content_type: str
+    lat: float
+    lon: float
+    indoor: Literal["indoor", "mixed", "outdoor"] | None
+    km: float = Field(description="바꿀 장소에서의 직선거리")
+    detour_km: float = Field(description="앞뒤 장소를 거칠 때 늘어나는 이동 거리 (직선, 줄면 음수)")
+    reason: str
+
+
+class RecommendMeta(BaseModel):
+    candidates: int = Field(description="거른 뒤 남은 후보 수 (실내·혼합, 5km 이내, 경로에 없음)")
+    attempts: int = Field(description="LLM 선택 시도 횟수 (검증 실패 시 재시도, 최대 3)")
+    llm_calls: int
+    model: str
+    graph_version: int
+    input_tokens: int
+    output_tokens: int
+
+
+class RecommendResponse(BaseModel):
+    alternatives: list[Alternative] = Field(description="검증을 통과한 대체지. 후보가 없으면 빈 목록")
+    meta: RecommendMeta
+
+
+@app.post(
+    "/recommend",
+    responses={422: {"description": "없는 장소, 경로에 없는 rain_stop_id"},
+               502: {"description": "LLM 호출 실패"}, 503: {"description": "앱용 OpenAI 키 없음"}},
+)
+def recommend(req: RecommendRequest, recommender: Annotated[Recommender, Depends(get_recommender)]) -> RecommendResponse:
+    """경로 중 한 장소를 대신할 실내 대체지를 추천한다 (LangGraph: 후보 거르기 → 선택 → 검증 → 재시도).
+
+    평가와 같은 그래프·프롬프트·조건을 쓴다 (docs/eval-design.md "LangGraph 1단계").
+    """
+    try:
+        return RecommendResponse(**recommender.recommend([s.to_input() for s in req.stops], req.rain_stop_id))
+    except RequestError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    except LlmError as e:
+        logger.warning("추천 LLM 실패: %s", e)
+        raise HTTPException(status_code=502, detail="추천 모델 호출에 실패했다") from None
+
+
+# ---- POST /weather/rain ----
+
+class WeatherRequest(BaseModel):
+    stops: list[StopIn] = Field(min_length=1, max_length=30)
+
+
+class StopRain(BaseModel):
+    stop_id: int
+    forecast_available: bool = Field(description="방문 시각이 단기예보 범위(약 3일) 안인가")
+    rain: bool = Field(description="강수형태가 비·눈이거나 강수확률이 기준 이상")
+    pty: str | None = Field(description="강수형태: 없음 / 비 / 비/눈 / 눈 / 소나기")
+    pop: int | None = Field(description="강수확률(%)")
+
+
+class WeatherResponse(BaseModel):
+    base_time: datetime | None = Field(description="기상청 예보 발표 시각")
+    pop_threshold: int
+    stops: list[StopRain]
+
+
+@app.post(
+    "/weather/rain",
+    responses={422: {"description": "없는 장소"}, 502: {"description": "기상청 호출 실패"},
+               503: {"description": "기상청 키 없음"}},
+)
+def weather_rain(req: WeatherRequest, weather: Annotated[WeatherChecker, Depends(get_weather)]) -> WeatherResponse:
+    """경로 장소별로 방문 시각의 비 예보를 확인한다. 앱이 주기적으로(WorkManager) 부른다."""
+    try:
+        return WeatherResponse(**weather.check([s.to_input() for s in req.stops]))
+    except RequestError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    except KmaError as e:
+        logger.warning("기상청 실패: %s", e)
+        raise HTTPException(status_code=502, detail="기상청 예보 조회에 실패했다") from None

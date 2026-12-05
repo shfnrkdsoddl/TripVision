@@ -58,6 +58,16 @@ class PlaceStore:
         hits.sort(key=lambda hit: self._sort_key(q, *hit))
         return len(hits), [p for _, p in hits[offset:offset + limit]]
 
+    @property
+    def by_id(self) -> dict[str, dict]:
+        """좌표가 있는 장소 전부 (contentid → 장소). 추천 그래프가 후보를 고를 때 쓴다."""
+        return self._by_id
+
+    @property
+    def labels(self) -> dict[str, dict]:
+        """실내 판단 결과 (contentid → {indoor, weak, ...})."""
+        return self._labels
+
     def get(self, content_id: str) -> dict | None:
         return self._by_id.get(content_id)
 

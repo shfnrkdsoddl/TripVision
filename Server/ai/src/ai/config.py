@@ -14,7 +14,11 @@ class Settings(BaseSettings):
     rain_pop_threshold: int = 70
 
     # LLM (OpenAI). 키는 .env에만 둔다.
+    # 개발·평가용: 데이터 공유를 켠 프로젝트의 키 (공개 관광 정보와 직접 만든 평가 경로만 보낸다, 무료 한도)
     openai_api_key: str = ""
+    # 앱 요청용: 데이터 공유를 켜지 않은 별도 프로젝트의 키. 사용자 경로가 들어가므로 위 키와 섞지 않는다.
+    # 비어 있으면 추천 API(POST /recommend)가 503으로 거절한다.
+    openai_api_key_app: str = ""
 
 
 settings = Settings()
