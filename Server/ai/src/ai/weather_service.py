@@ -38,6 +38,8 @@ class WeatherChecker:
             check = fc.rain_at(s.visit_at, self.pop_threshold)
             results.append({
                 "stop_id": s.stop_id,
+                # 실내 장소는 비가 와도 문제가 아니다. 앱이 경고(배너)를 야외·혼합 장소에만 띄우도록 함께 준다
+                "indoor": self.store.indoor(s.content_id),
                 "forecast_available": check is not None,   # 단기예보는 약 3일 뒤까지만 있다
                 "rain": bool(check and check.is_rain),
                 "pty": PTY_NAMES.get(check.pty) if check and check.pty is not None else None,

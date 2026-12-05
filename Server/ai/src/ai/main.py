@@ -166,6 +166,8 @@ class Alternative(BaseModel):
     content_type: str
     lat: float
     lon: float
+    addr: str | None
+    image: str | None
     indoor: Literal["indoor", "mixed", "outdoor"] | None
     km: float = Field(description="바꿀 장소에서의 직선거리")
     detour_km: float = Field(description="앞뒤 장소를 거칠 때 늘어나는 이동 거리 (직선, 줄면 음수)")
@@ -214,6 +216,8 @@ class WeatherRequest(BaseModel):
 
 class StopRain(BaseModel):
     stop_id: int
+    indoor: Literal["indoor", "mixed", "outdoor"] | None = Field(
+        description="실내 판단. 식당·숙박처럼 판단하지 않은 장소는 null")
     forecast_available: bool = Field(description="방문 시각이 단기예보 범위(약 3일) 안인가")
     rain: bool = Field(description="강수형태가 비·눈이거나 강수확률이 기준 이상")
     pty: str | None = Field(description="강수형태: 없음 / 비 / 비/눈 / 눈 / 소나기")

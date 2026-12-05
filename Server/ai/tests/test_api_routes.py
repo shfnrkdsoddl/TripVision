@@ -92,6 +92,7 @@ def test_추천은_거른_후보에서_고르고_거리와_우회_거리를_붙�
     assert [a["content_id"] for a in body["alternatives"]] == ["museum", "gallery"]
     museum = body["alternatives"][0]
     assert museum["indoor"] == "indoor" and museum["reason"] == "비슷한 볼거리"
+    assert "addr" in museum and "image" in museum                  # 앱이 장소를 바꿀 때 필요
     assert museum["km"] == pytest.approx(1.11, abs=0.02)
     assert museum["detour_km"] == pytest.approx(0.0, abs=0.02)   # 해수욕장 → 박물관 → 시장: 같은 직선 위
     assert body["meta"]["candidates"] == 2                         # 야외·먼 곳·경로 장소 제외
@@ -150,6 +151,7 @@ def test_장소별_비_예보를_돌려준다(client):
     by_id = {s["stop_id"]: s for s in res.json()["stops"]}
     assert by_id[11]["rain"] is False and by_id[11]["pop"] == 20
     assert by_id[12]["rain"] is True and by_id[12]["pty"] == "비"
+    assert by_id[12]["indoor"] == "outdoor" and by_id[11]["indoor"] is None
     assert by_id[13]["rain"] is True and by_id[13]["pty"] == "없음"   # 강수확률 70% = 기준
     assert res.json()["base_time"] == "2026-12-05T14:00:00"
 

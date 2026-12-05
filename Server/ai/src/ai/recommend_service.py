@@ -49,6 +49,8 @@ class Recommender:
                 "content_type": p["content_type"],
                 "lat": p["lat"],
                 "lon": p["lon"],
+                "addr": p.get("addr"),
+                "image": p.get("image"),
                 "indoor": self._store.indoor(p["contentid"]),
                 "km": round(km(p, rain), 2),
                 "detour_km": round(detour_km(scenario["stops"], rain_order, p), 2),
