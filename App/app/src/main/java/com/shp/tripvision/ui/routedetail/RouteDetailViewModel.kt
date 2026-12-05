@@ -93,7 +93,7 @@ class RouteDetailViewModel @Inject constructor(
     )
 
     fun requestRecommendation(target: RouteStop) {
-        // 그날 장소만 보낸다. 경로 전체를 보내면 하루의 마지막 장소가 다음 날 첫 장소가 된다
+        // 그날 장소만 보낸다. 경로 전체를 보내면 하루의 마지막 장소의 다음 장소가 다음 날 첫 장소가 된다
         val day = target.visitAt.toLocalDate()
         val stops = uiState.value.route?.stops
             ?.filter { it.visitAt.toLocalDate() == day }
