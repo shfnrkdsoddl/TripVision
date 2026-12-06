@@ -8,10 +8,6 @@
 
 ## 앱
 
-- [ ] **날짜 경계에서 끄는 칸이 튀는지 확인**
-  - 왜: 다른 날로 끌면 `moveStop`이 무시하는데, 라이브러리는 옮겨졌다고 보고 최대 1초 배치 변경을 기다린다(`sh.calvin.reorderable` 3.1.0 소스, `MoveItemsLayoutInfoUpdateMaxWaitDuration`). 소스를 읽고 추정했을 뿐 재현하지 않았다.
-  - 고치는 법: 끌기 시작할 때 날짜를 기억하고, 다른 날짜 칸은 `ReorderableItem(enabled = 같은 날짜인지)`로 끈다.
-  - 언제: 경로 편집 화면을 다시 손볼 때 / 출처: 12-03 검수
 - [ ] **Kotlin 2.4 업그레이드와 `maps-compose` 9.x**
   - 지금: Kotlin 2.2.10 + `maps-compose` 8.3.1. 9.x는 Kotlin 2.4로 빌드되어 Kotlin 2.2 컴파일러가 읽지 못한다(사본에서 "metadata 2.4.0, expected 2.2.0" 오류 확인). 8.3.1이 Kotlin 표준 라이브러리 2.3.21, Compose 1.10.5를 함께 올린다.
   - 할 때: Kotlin·Compose 플러그인·KSP·Hilt 버전을 함께 맞춘다. 앱 사본에서 먼저 빌드한다.
