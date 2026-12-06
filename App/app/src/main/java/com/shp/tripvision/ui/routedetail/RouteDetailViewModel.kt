@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.shp.tripvision.data.model.Alternative
 import com.shp.tripvision.data.model.Recommendation
+import com.shp.tripvision.data.model.RejectReason
 import com.shp.tripvision.data.model.Route
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
@@ -41,7 +42,12 @@ data class WeatherState(
 sealed interface RecommendState {
     data object Hidden : RecommendState
     data class Loading(val target: RouteStop) : RecommendState
-    data class Loaded(val target: RouteStop, val result: Recommendation) : RecommendState
+    data class Loaded(
+        val target: RouteStop,
+        val result: Recommendation,
+        val askingReason: Boolean = false
+    ) : RecommendState
+
     data class Failed(val target: RouteStop) : RecommendState
 }
 
@@ -118,7 +124,12 @@ class RouteDetailViewModel @Inject constructor(
         }
     }
 
+    //사유를 고르는 중에 닫으면 이미 거절한 것이므로 사유 없는 거절로 보낸다. 그 외에 닫으면 무응답
     fun dismissRecommendation() {
+        if ((recommendState.value as? RecommendState.Loaded)?.askingReason == true) {
+            rejectRecommendation(emptySet(), null)
+            return
+        }
         recommendJob?.cancel()
         recommendState.value = RecommendState.Hidden
     }
@@ -136,11 +147,16 @@ class RouteDetailViewModel @Inject constructor(
         loaded?.let { sendFeedback { recommendRepository.accept(it.result, alternative) } }
     }
 
-    //시트를 끌어내려 닫는 것은 무응답으로 판정함.
-    fun rejectRecommendation() {
+    //"마음에 드는 곳이 없어요": 시트를 사유 고르기로 바꾼다. 피드백은 사유를 보내거나 건너뛸 때 보낸다
+    fun startReject() {
+        val loaded = recommendState.value as? RecommendState.Loaded ?: return
+        recommendState.value = loaded.copy(askingReason = true)
+    }
+
+    fun rejectRecommendation(reasons: Set<RejectReason>, reasonText: String?) {
         val loaded = recommendState.value as? RecommendState.Loaded
         recommendState.value = RecommendState.Hidden
-        loaded?.let { sendFeedback { recommendRepository.reject(it.result) } }
+        loaded?.let { sendFeedback { recommendRepository.reject(it.result, reasons, reasonText) } }
     }
 
     //피드백 전송 실패는 사용자에게 알리지 않는다. 경로 변경은 피드백 전송에 실패하더라도 저장됨.

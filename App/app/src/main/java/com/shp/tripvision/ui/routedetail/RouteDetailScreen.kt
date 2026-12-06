@@ -63,7 +63,8 @@ fun RouteDetailScreen(
         state = uiState.recommend,
         onRetry = viewModel::requestRecommendation,
         onApply = viewModel::applyAlternative,
-        onReject = viewModel::rejectRecommendation,
+        onReject = viewModel::startReject,
+        onSubmitReject = viewModel::rejectRecommendation,
         onDismiss = viewModel::dismissRecommendation
     )
 }

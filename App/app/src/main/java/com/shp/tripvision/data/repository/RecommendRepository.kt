@@ -2,6 +2,7 @@ package com.shp.tripvision.data.repository
 
 import com.shp.tripvision.data.model.Alternative
 import com.shp.tripvision.data.model.Recommendation
+import com.shp.tripvision.data.model.RejectReason
 import com.shp.tripvision.data.model.RouteStop
 
 interface RecommendRepository {
@@ -10,5 +11,7 @@ interface RecommendRepository {
 
     suspend fun accept(recommendation: Recommendation, alternative: Alternative)
 
-    suspend fun reject(recommendation: Recommendation)
+    //reasons가 비어있으면 사유 응답을 안한 거절.
+    //reasonText는 OTHER을 선택했을 때 한정
+    suspend fun reject(recommendation: Recommendation, reasons: Set<RejectReason>, reasonText: String?)
 }

@@ -2,6 +2,7 @@ package com.shp.tripvision.data.repository
 
 import com.shp.tripvision.data.model.Alternative
 import com.shp.tripvision.data.model.Recommendation
+import com.shp.tripvision.data.model.RejectReason
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.remote.FeedbackRequestDto
 import com.shp.tripvision.data.remote.RecommendRequestDto
@@ -27,6 +28,15 @@ class RemoteRecommendRepository @Inject constructor(
         )
     )
 
-    override suspend fun reject(recommendation: Recommendation) =
-        api.sendFeedback(FeedbackRequestDto(recommendation.id, "reject"))
+    override suspend fun reject(
+        recommendation: Recommendation,
+        reasons: Set<RejectReason>,
+        reasonText: String?
+    ) =
+        api.sendFeedback(FeedbackRequestDto(
+            recommendationId = recommendation.id,
+            action = "reject",
+            reasons = reasons.map { it.code }.ifEmpty { null },
+            reasonText = reasonText?.trim()?.ifEmpty { null },
+        ))
 }
