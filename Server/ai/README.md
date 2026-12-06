@@ -15,6 +15,8 @@ uv sync
 uv run uvicorn ai.main:app --reload
 ```
 
+- 자동 재시작이 끝나지 않고 예전 코드가 계속 응답할 때가 있다. 시작 때 동작(데이터 읽기, DB 스키마)을 바꿨다면 로그에 `Application startup complete`가 다시 찍혔는지 확인하고, 안 찍혔으면 서버를 끄고 다시 켠다.
+
 ## 장소 데이터 수집 (TourAPI)
 
 ```powershell
@@ -37,12 +39,27 @@ uv run python -m ai.collect_places
 
 | API | 설명 |
 |---|---|
-| `POST /recommend` | 경로(`stops`: `stop_id`, `content_id`, `visit_at`)와 바꿀 장소(`rain_stop_id`)를 받아 실내 대체지를 추천한다. LangGraph(후보 거르기 → 선택 → 검증 → 재시도), 평가와 같은 그래프·프롬프트·조건 |
+| `POST /recommend` | 경로(`stops`: `stop_id`, `content_id`, `visit_at`)와 바꿀 장소(`rain_stop_id`)를 받아 실내 대체지를 추천한다. LangGraph(후보 거르기 → 선택 → 검증 → 재시도), 평가와 같은 그래프·프롬프트·조건. 응답의 `recommendation_id`는 피드백 때 보낸다 |
+| `POST /feedback` | 추천에 대한 반응. `action`: `accept`(대체지로 바꿈, `content_id` 필수) / `reject`(마음에 드는 곳이 없음, `reasons`·`reason_text` 선택). 성공 204, 없는 추천 404, 이미 받은 추천 409, 규칙 위반 422 |
 | `POST /weather/rain` | 경로 장소별 방문 시각의 비 예보(강수형태, 강수확률, 기준 이상 여부). 단기예보 범위(약 3일) 밖이면 `forecast_available: false` |
 
 - 앱은 장소 id와 방문 시각만 보낸다. 이름·좌표·설명글·실내 여부는 서버 스냅샷에서 찾는다. 없는 장소면 422.
 - `POST /recommend`는 `.env`의 **`OPENAI_API_KEY_APP`**(데이터 공유를 켜지 않은 별도 프로젝트 키)만 쓴다. 없으면 503. 사용자 경로가 들어가는 요청이라 개발·평가용 키(`OPENAI_API_KEY`)와 섞지 않는다.
 - `POST /weather/rain`은 `KMA_API_KEY`가 없으면 503. 같은 격자(약 5km)의 장소는 기상청을 한 번만 부른다.
+
+## 추천 피드백 저장
+
+추천과 사용자 반응을 SQLite 파일 하나(`var/feedback.sqlite3`, git 제외)에 남긴다. 위치는 `.env`의 `FEEDBACK_DB_PATH`로 바꿀 수 있다.
+
+| 저장하는 것 | 내용 |
+|---|---|
+| 추천 기록 (`/recommend`마다) | 받은 경로(장소 id, 방문 시각), 바꿀 장소, 추천한 장소와 이유·거리, 후보 수, 시도 횟수, 모델, 그래프 버전, 토큰 수, 시각 |
+| 피드백 (추천 하나에 한 번) | 수락/거절, 수락한 장소, 거절 사유 코드, 기타 사유 글, 시각 |
+
+- **익명 기록이다.** 기기 id·계정·위치는 받지 않는다. 단 **기타 사유 글은 사용자가 쓴 그대로 저장**된다.
+- 피드백이 없는 추천은 "무응답"이다(시트를 그냥 닫음). 거절 사유 화면에서 닫으면 사유 없는 거절로 저장된다.
+- 거절 사유 코드는 평가 측정 항목에 맞춰 두었다: `too_far`(거리), `not_similar`(유사도), `not_indoor`(실내 조건), `not_interested`(취향), `closed`(운영 시간), `other`(기타 글, 200자까지).
+- 스키마가 바뀌면 서버 시작 때 기존 파일에 열을 추가한다(`PRAGMA user_version`). 저장부는 `FeedbackStore` 인터페이스라 배포 환경에 맞게 다른 DB로 바꿀 수 있다.
 
 ## 테스트
 
