@@ -1,6 +1,6 @@
 """LangGraph 추천 흐름 테스트. 가짜 LLM이 정해진 답을 차례로 돌려준다 (네트워크·data/ 없이)."""
 from ai.llm import Usage
-from ai.recommend_graph import MAX_ATTEMPTS, build_graph, check, lg_candidates
+from ai.recommend_graph import MAX_ATTEMPTS, MAX_DETOUR_KM, build_graph, check, lg_candidates
 
 
 def place(cid: str, title: str, lat: float, lon: float = 129.0) -> dict:
@@ -25,7 +25,8 @@ LABELS = {
 SCENARIO = {
     "id": "T1",
     "stops": [
-        {"order": 0, "title": "경로에 있는 곳", "content_type": "문화시설", "visit_at": "2026-12-06T10:00", "contentid": "f"},
+        {"order": 0, "title": "경로에 있는 곳", "content_type": "문화시설", "visit_at": "2026-12-06T10:00", "contentid": "f",
+         "lat": 35.11, "lon": 129.0},
         {"order": 1, "title": "폭포", "content_type": "관광지", "visit_at": "2026-12-06T13:00", "contentid": "rain",
          "lat": 35.10, "lon": 129.0},
     ],
@@ -58,6 +59,18 @@ def run(answers):
 def test_candidates_are_filtered_and_sorted():
     ids = [c["id"] for c in lg_candidates(SCENARIO, PLACES, LABELS, {})]
     assert ids == ["a", "b"]   # 먼 곳·야외·약한 곳·경로에 있는 곳 제외, 가까운 순
+
+
+def test_candidates_drop_large_detour():
+    # 동선: 경로에 있는 곳(35.11) → 폭포(35.10). 폭포 대신 남쪽 35.08로 가면 왕복이 늘어난다.
+    # 원래 앞 장소까지 1.1km, 바꾸면 3.3km → 우회 +2.2km (상한 안)
+    # 35.07이면 4.4km → 우회 +3.3km (상한 밖), 원래 장소에서는 3.3km라 거리 조건(5km)은 통과한다
+    places = {**PLACES, "near_detour": place("near_detour", "남쪽 전시관", 35.08),
+              "far_detour": place("far_detour", "더 남쪽 전시관", 35.07)}
+    labels = {**LABELS, "near_detour": {"indoor": "indoor"}, "far_detour": {"indoor": "indoor"}}
+    ids = [c["id"] for c in lg_candidates(SCENARIO, places, labels, {})]
+    assert "near_detour" in ids and "far_detour" not in ids
+    assert MAX_DETOUR_KM == 3.0
 
 
 def test_check_finds_unknown_duplicate_and_missing():

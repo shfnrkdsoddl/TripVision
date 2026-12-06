@@ -4,7 +4,8 @@
                   ▲           │
                   └──실패(최대 2번 더)──┘
 
-- prepare (코드): 우리 실내 판단으로 후보를 거른다. 실내·혼합 + 5km 이내 + 경로에 없음 + 약한 장소 아님.
+- prepare (코드): 우리 실내 판단으로 후보를 거른다. 실내·혼합 + 5km 이내 + 경로에 없음 + 약한 장소 아님
+  + 우회 거리 +3km 이하(그래프 2판, 12-06).
   B1·B2는 가까운 60곳(실내·야외 섞임)을 줘서 실내 후보의 약 44%를 보지 못했다. 여기서는 걸러진 후보 **전부**를 준다.
 - select (LLM): B2와 같은 시스템 프롬프트·모델·목록 형식(설명글 포함)으로 2곳을 고른다.
   재시도 때는 앞 답의 문제를 프롬프트 **끝에** 붙인다. 앞부분이 같아 프롬프트 캐시가 그대로 적용된다.
@@ -22,12 +23,15 @@ from langgraph.graph import END, START, StateGraph
 
 from ai import baseline
 from ai.llm import StructuredLlm
-from ai.make_scenarios import km
+from ai.make_scenarios import detour_km, km
 
 MODEL = baseline.MODEL
 N_RECS = baseline.N_RECS
 MAX_ATTEMPTS = 3          # 첫 시도 + 재시도 2번
-GRAPH_VERSION = 1
+# 앞뒤 장소를 거칠 때 늘어나는 거리의 상한. 미리 계산할 수 있는 조건이라 검증·재시도가 아니라 후보 거르기에서 뺀다.
+# +3km: 평가 세트(test 20개)에서 모든 시나리오에 후보가 2곳 이상 남는 가장 작은 정수값 (+2km면 1곳만 남는 시나리오가 있다)
+MAX_DETOUR_KM = 3.0
+GRAPH_VERSION = 2         # 1: 12-04 (우회 상한 없음), 2: 12-06 (우회 +3km 상한)
 
 
 class RecState(TypedDict, total=False):
@@ -44,7 +48,8 @@ class RecState(TypedDict, total=False):
 def lg_candidates(scenario: dict, places: dict[str, dict], labels: dict[str, dict], names: dict[str, str]) -> list[dict]:
     """우리 실내 판단으로 거른 후보 전부. 정렬은 (거리, id)로 고정해 실행마다 순서가 같다."""
     c = scenario["constraints"]
-    rain = scenario["stops"][scenario["rain"]["stop_order"]]
+    rain_order = scenario["rain"]["stop_order"]
+    rain = scenario["stops"][rain_order]
     route = set(c["exclude_contentids"])
     near = []
     for cid, label in labels.items():
@@ -52,7 +57,7 @@ def lg_candidates(scenario: dict, places: dict[str, dict], labels: dict[str, dic
         if not p or cid in route or label.get("weak") or label["indoor"] not in c["allowed_indoor"]:
             continue
         d = km(p, rain)
-        if d <= c["max_distance_km"]:
+        if d <= c["max_distance_km"] and detour_km(scenario["stops"], rain_order, p) <= MAX_DETOUR_KM:
             near.append((round(d, 3), cid, p))
     near.sort(key=lambda x: (x[0], x[1]))
     return [

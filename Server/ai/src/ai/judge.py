@@ -35,7 +35,8 @@ RUN_RESULT_FILE = JUDGE_DIR / f"baseline_judge_p{PROMPT_VERSION}.json"
 # CAL_RUNS 자체는 대조 항목 생성에 쓰므로 바꾸지 않는다 (바꾸면 대조 항목이 달라진다).
 RUN_FILES = {**CAL_RUNS,
              "b2": EVAL_DIR / "runs" / "20261204-1956_b2_test.json",
-             "lg": EVAL_DIR / "runs" / "20261204-2024_lg_test.json"}
+             "lg": EVAL_DIR / "runs" / "20261204-2024_lg_test.json",
+             "lg2": EVAL_DIR / "runs" / "20261206-1806_lg_test.json"}   # 그래프 2판: 우회 +3km 상한
 SCORE_KEYS = list(RUBRIC["scores"])
 FLAG_KEYS = list(RUBRIC["flags"])
 
