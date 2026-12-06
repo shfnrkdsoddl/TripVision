@@ -62,7 +62,7 @@ class RouteEditViewModel @Inject constructor(
 
     fun onTitleChange(title: String) = _uiState.update { it.copy(title = title) }
 
-    //시작일을 바꾸면 모든 장소의 날짜를 바뀐 일수만큼 함께 옮긴다. 일차와 시각은 그대로다.
+    /** 시작일을 바꾸면 모든 장소의 날짜를 바뀐 일수만큼 함께 옮긴다. 일차와 시각은 그대로다. */
     fun onStartDateChange(date: LocalDate) = _uiState.update { state ->
         val days = ChronoUnit.DAYS.between(state.startDate, date)
         state.copy(
@@ -96,8 +96,10 @@ class RouteEditViewModel @Inject constructor(
         state.copy(stops = state.stops.filterNot { it.id == stopId })
     }
 
-    //같은 날짜 안에서 장소 순서를 바꾼다. 방문 시각 칸은 제자리에 두고 장소만 옮긴다.
-    //다른 날짜로 넘어가려는 이동은 무시한다(날짜는 날짜 버튼으로 바꾼다).
+    /**
+     * 같은 날짜 안에서 장소 순서를 바꾼다. 방문 시각 칸은 제자리에 두고 장소만 옮긴다.
+     * 다른 날짜로 넘어가려는 이동은 무시한다(날짜는 날짜 버튼으로 바꾼다).
+     */
     fun moveStop(fromId: Long, toId: Long) = _uiState.update { state ->
         val from = state.stops.indexOfFirst { it.id == fromId }
         val to = state.stops.indexOfFirst { it.id == toId }

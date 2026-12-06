@@ -39,9 +39,9 @@ data class AlternativeDto(
 data class FeedbackRequestDto(
     @SerialName("recommendation_id") val recommendationId: String,
     val action: String,
-    @SerialName("content_id") val contentId: String?=null,
+    @SerialName("content_id") val contentId: String? = null,
     val reasons: List<String>? = null,
-    @SerialName("reason_text") val reasonText: String? =null,
+    @SerialName("reason_text") val reasonText: String? = null,
 )
 
 @Serializable
@@ -52,7 +52,7 @@ data class RecommendMetaDto(
 
 fun RecommendResponseDto.toModel(): Recommendation = Recommendation(
     id = recommendationId,
-    alternatives = alternatives.mapNotNull {it.toModel()},
+    alternatives = alternatives.mapNotNull { it.toModel() },
     candidates = meta.candidates,
     attempts = meta.attempts
 )

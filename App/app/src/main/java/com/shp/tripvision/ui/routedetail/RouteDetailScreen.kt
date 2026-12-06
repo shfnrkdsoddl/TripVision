@@ -116,7 +116,7 @@ private fun CenterBox(innerPadding: PaddingValues, content: @Composable () -> Un
     }
 }
 
-//시작일이 1일차다. 장소가 없는 날은 칩이 없어서 번호가 건너뛸 수 있다
+/** 시작일이 1일차다. 장소가 없는 날은 칩이 없어서 번호가 건너뛸 수 있다 */
 private fun dayNumber(startDate: LocalDate, date: LocalDate): Long =
     ChronoUnit.DAYS.between(startDate, date) + 1
 
