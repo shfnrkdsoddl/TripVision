@@ -1,7 +1,9 @@
 package com.shp.tripvision.data.repository
 
+import com.shp.tripvision.data.model.Alternative
 import com.shp.tripvision.data.model.Recommendation
 import com.shp.tripvision.data.model.RouteStop
+import com.shp.tripvision.data.remote.FeedbackRequestDto
 import com.shp.tripvision.data.remote.RecommendRequestDto
 import com.shp.tripvision.data.remote.RouteAssistApi
 import com.shp.tripvision.data.remote.toDto
@@ -13,4 +15,18 @@ class RemoteRecommendRepository @Inject constructor(
 ) : RecommendRepository {
     override suspend fun recommend(stops: List<RouteStop>, target: RouteStop): Recommendation =
         api.recommend(RecommendRequestDto(stops.map { it.toDto() }, target.id)).toModel()
+
+    override suspend fun accept(
+        recommendation: Recommendation,
+        alternative: Alternative
+    ) = api.sendFeedback(
+        FeedbackRequestDto(
+            recommendation.id,
+            "accept",
+            alternative.place.contentId
+        )
+    )
+
+    override suspend fun reject(recommendation: Recommendation) =
+        api.sendFeedback(FeedbackRequestDto(recommendation.id, "reject"))
 }

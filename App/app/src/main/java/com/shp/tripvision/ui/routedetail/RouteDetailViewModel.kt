@@ -1,5 +1,6 @@
 package com.shp.tripvision.ui.routedetail
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,10 +39,10 @@ data class WeatherState(
 )
 
 sealed interface RecommendState {
-    data object Hidden: RecommendState
+    data object Hidden : RecommendState
     data class Loading(val target: RouteStop) : RecommendState
     data class Loaded(val target: RouteStop, val result: Recommendation) : RecommendState
-    data class Failed(val target: RouteStop): RecommendState
+    data class Failed(val target: RouteStop) : RecommendState
 }
 
 data class RouteDetailUiState(
@@ -84,13 +85,19 @@ class RouteDetailViewModel @Inject constructor(
 
     private val recommendState = MutableStateFlow<RecommendState>(RecommendState.Hidden)
     private var recommendJob: Job? = null
-    val uiState: StateFlow<RouteDetailUiState> = combine(route, weather, recommendState) { route, weather, recommend ->
-        RouteDetailUiState(isLoading = false, route = route, weather = weather, recommend = recommend)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = RouteDetailUiState()
-    )
+    val uiState: StateFlow<RouteDetailUiState> =
+        combine(route, weather, recommendState) { route, weather, recommend ->
+            RouteDetailUiState(
+                isLoading = false,
+                route = route,
+                weather = weather,
+                recommend = recommend
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = RouteDetailUiState()
+        )
 
     fun requestRecommendation(target: RouteStop) {
         // 그날 장소만 보낸다. 경로 전체를 보내면 하루의 마지막 장소의 다음 장소가 다음 날 첫 장소가 된다
@@ -111,7 +118,7 @@ class RouteDetailViewModel @Inject constructor(
         }
     }
 
-    fun dismissRecommendation(){
+    fun dismissRecommendation() {
         recommendJob?.cancel()
         recommendState.value = RecommendState.Hidden
     }
@@ -119,11 +126,33 @@ class RouteDetailViewModel @Inject constructor(
     //장소 줄(id, 방문 시각)은 그대로 두고 장소만 바꿔 저장한다. 저장하면 Flow로 목록, 지도, 날씨가 갱신된다.
     fun applyAlternative(target: RouteStop, alternative: Alternative) {
         val route = uiState.value.route ?: return
+        val loaded = recommendState.value as? RecommendState.Loaded
         recommendState.value = RecommendState.Hidden
         viewModelScope.launch {
             repository.saveRoute(
                 route.copy(stops = route.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
             )
+        }
+        loaded?.let { sendFeedback { recommendRepository.accept(it.result, alternative) } }
+    }
+
+    //시트를 끌어내려 닫는 것은 무응답으로 판정함.
+    fun rejectRecommendation() {
+        val loaded = recommendState.value as? RecommendState.Loaded
+        recommendState.value = RecommendState.Hidden
+        loaded?.let { sendFeedback { recommendRepository.reject(it.result) } }
+    }
+
+    //피드백 전송 실패는 사용자에게 알리지 않는다. 경로 변경은 피드백 전송에 실패하더라도 저장됨.
+    private fun sendFeedback(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("RouteDetailViewModel", "피드백 전송 실패", e)
+            }
         }
     }
 

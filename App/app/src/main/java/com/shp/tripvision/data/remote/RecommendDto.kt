@@ -15,6 +15,7 @@ data class RecommendRequestDto(
 
 @Serializable
 data class RecommendResponseDto(
+    @SerialName("recommendation_id") val recommendationId: String,
     val alternatives: List<AlternativeDto>,
     val meta: RecommendMetaDto
 )
@@ -35,12 +36,20 @@ data class AlternativeDto(
 )
 
 @Serializable
+data class FeedbackRequestDto(
+    @SerialName("recommendation_id") val recommendationId: String,
+    val action: String,
+    @SerialName("content_id") val contentId: String?=null
+)
+
+@Serializable
 data class RecommendMetaDto(
     val candidates: Int,
     val attempts: Int,
 )
 
 fun RecommendResponseDto.toModel(): Recommendation = Recommendation(
+    id = recommendationId,
     alternatives = alternatives.mapNotNull {it.toModel()},
     candidates = meta.candidates,
     attempts = meta.attempts
@@ -56,3 +65,4 @@ private fun AlternativeDto.toModel(): Alternative? {
         reason = reason,
     )
 }
+

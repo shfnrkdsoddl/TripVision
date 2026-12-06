@@ -32,6 +32,7 @@ fun RecommendSheet(
     state: RecommendState,
     onRetry: (RouteStop) -> Unit,
     onApply: (RouteStop, Alternative) -> Unit,
+    onReject: () -> Unit,
     onDismiss: () -> Unit
 ) {
     if (state == RecommendState.Hidden) return
@@ -52,7 +53,7 @@ fun RecommendSheet(
                     if (state.result.alternatives.isEmpty()) {
                         FailedContent(state.target, onRetry, onDismiss)
                     } else {
-                        ResultContent(state, onApply, onDismiss)
+                        ResultContent(state, onApply, onReject)
                     }
                 is RecommendState.Failed -> FailedContent(state.target, onRetry, onDismiss)
                 RecommendState.Hidden -> Unit
@@ -80,7 +81,7 @@ private fun ColumnScope.LoadingContent(target: RouteStop) {
 private fun ColumnScope.ResultContent(
     state: RecommendState.Loaded,
     onApply: (RouteStop, Alternative) -> Unit,
-    onDismiss: () -> Unit
+    onReject: () -> Unit
 ) {
     val target = state.target
     Text("${target.place.title} 대신 추천된 장소", style = MaterialTheme.typography.titleLarge)
@@ -92,7 +93,7 @@ private fun ColumnScope.ResultContent(
     state.result.alternatives.forEach { alt ->
         AlternativeCard(alt, onApply = { onApply(target, alt) })
     }
-    TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+    TextButton(onClick = onReject, modifier = Modifier.align(Alignment.CenterHorizontally)) {
         Text("마음에 드는 곳이 없어요")
     }
 }
