@@ -17,6 +17,8 @@ __pycache__/
 .ruff_cache/
 # 수집 데이터 (TourAPI). 스크립트로 다시 받는다: uv run python -m ai.collect_places
 Server/ai/data/
+# 추천 기록·피드백 DB (사용자 경로가 들어 있다)
+Server/ai/var/
 
 # ===== Android (App) =====
 # 세부 항목은 App/.gitignore 에서 관리한다.

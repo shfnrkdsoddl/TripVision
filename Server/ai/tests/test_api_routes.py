@@ -1,4 +1,4 @@
-"""POST /recommend, POST /weather/rain 테스트. 가짜 LLM·가짜 기상청으로 네트워크·data/ 없이 돈다."""
+"""POST /recommend, POST /feedback, POST /weather/rain 테스트. 가짜 LLM·가짜 기상청·메모리 DB로 네트워크·data/ 없이 돈다."""
 from datetime import datetime
 
 import pytest
@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 
 from ai.kma import Forecast, to_grid
 from ai.llm import LlmError, Usage
-from ai.main import app, get_recommender, get_weather
+from ai.feedback_store import SqliteFeedbackStore
+from ai.main import app, get_feedback, get_recommender, get_weather
 from ai.place_store import PlaceStore
 from ai.recommend_service import Recommender
 from ai.weather_service import WeatherChecker
@@ -68,8 +69,14 @@ class FakeKma:
 
 
 @pytest.fixture
-def client():
-    yield TestClient(app)   # with 문을 쓰지 않아 lifespan(실제 데이터·키 읽기)은 실행되지 않는다
+def store():
+    return SqliteFeedbackStore(":memory:")   # 테스트마다 새 메모리 DB
+
+
+@pytest.fixture
+def client(store):
+    app.dependency_overrides[get_feedback] = lambda: store
+    yield TestClient(app)   # with 문을 쓰지 않아 lifespan(실제 데이터·키·DB 파일)은 실행되지 않는다
     app.dependency_overrides.clear()
 
 
@@ -134,6 +141,49 @@ def test_LLM이_실패하면_502(client):
 def test_앱용_키가_없으면_503(client):
     app.state.recommender = None   # lifespan이 키가 없을 때 두는 값
     assert client.post("/recommend", json={"stops": ROUTE, "rain_stop_id": 12}).status_code == 503
+
+
+# ---- /feedback ----
+
+def recommend_once(client) -> dict:
+    use_llm(FakeLlm([[rec("museum"), rec("gallery")]]))
+    return client.post("/recommend", json={"stops": ROUTE, "rain_stop_id": 12}).json()
+
+
+def test_추천을_기록하고_id를_돌려준다(client, store):
+    body = recommend_once(client)
+    row = store._conn.execute("SELECT graph_version, candidates, request, alternatives FROM recommendations "
+                              "WHERE id = ?", (body["recommendation_id"],)).fetchone()
+    assert row[0] == body["meta"]["graph_version"] and row[1] == 2
+    assert '"rain_stop_id": 12' in row[2] and "museum" in row[3]
+
+
+def test_수락과_거절을_기록한다(client, store):
+    accepted, rejected = recommend_once(client), recommend_once(client)
+    assert client.post("/feedback", json={"recommendation_id": accepted["recommendation_id"],
+                                          "action": "accept", "content_id": "gallery"}).status_code == 204
+    assert client.post("/feedback", json={"recommendation_id": rejected["recommendation_id"],
+                                          "action": "reject"}).status_code == 204
+    rows = dict(store._conn.execute("SELECT action, content_id FROM feedback").fetchall())
+    assert rows == {"accept": "gallery", "reject": None}
+
+
+@pytest.mark.parametrize("body, status", [
+    ({"action": "accept", "content_id": "park"}, 422),      # 제안하지 않은 장소
+    ({"action": "accept"}, 422),                            # 고른 장소 없음
+    ({"action": "reject", "content_id": "museum"}, 422),    # 거절에 장소
+    ({"action": "maybe"}, 422),                             # 없는 행동
+])
+def test_잘못된_피드백은_거절한다(client, body, status):
+    rec_id = recommend_once(client)["recommendation_id"]
+    assert client.post("/feedback", json={"recommendation_id": rec_id, **body}).status_code == status
+
+
+def test_없는_추천이면_404_두_번째_피드백은_409(client):
+    assert client.post("/feedback", json={"recommendation_id": "nope", "action": "reject"}).status_code == 404
+    rec_id = recommend_once(client)["recommendation_id"]
+    assert client.post("/feedback", json={"recommendation_id": rec_id, "action": "reject"}).status_code == 204
+    assert client.post("/feedback", json={"recommendation_id": rec_id, "action": "reject"}).status_code == 409
 
 
 # ---- /weather/rain ----

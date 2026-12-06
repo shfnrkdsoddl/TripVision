@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from ai.collect_places import DATA_DIR, KST
 from ai.config import settings
+from ai.feedback_store import FeedbackError, FeedbackStore, SqliteFeedbackStore
 from ai.kma import KmaClient, KmaError
 from ai.llm import LlmError, OpenAIResponses
 from ai.place_store import PlaceStore
@@ -36,6 +37,7 @@ async def lifespan(app: FastAPI):
         app.state.weather = WeatherChecker(KmaClient(settings.kma_api_key), app.state.places, settings.rain_pop_threshold)
     else:
         logger.warning("KMA_API_KEY가 없다. POST /weather/rain은 503을 돌려준다.")
+    app.state.feedback = SqliteFeedbackStore(settings.feedback_db_path)
     yield
 
 
@@ -61,6 +63,13 @@ def get_weather(request: Request) -> WeatherChecker:
     if w is None:
         raise HTTPException(status_code=503, detail="날씨 기능이 설정되지 않았다 (KMA_API_KEY)")
     return w
+
+
+def get_feedback(request: Request) -> FeedbackStore:
+    return request.app.state.feedback
+
+
+Feedback = Annotated[FeedbackStore, Depends(get_feedback)]
 
 
 class ContentType(IntEnum):
@@ -185,6 +194,7 @@ class RecommendMeta(BaseModel):
 
 
 class RecommendResponse(BaseModel):
+    recommendation_id: str = Field(description="이 추천의 id. 피드백(POST /feedback) 때 보낸다")
     alternatives: list[Alternative] = Field(description="검증을 통과한 대체지. 후보가 없으면 빈 목록")
     meta: RecommendMeta
 
@@ -194,18 +204,48 @@ class RecommendResponse(BaseModel):
     responses={422: {"description": "없는 장소, 경로에 없는 rain_stop_id"},
                502: {"description": "LLM 호출 실패"}, 503: {"description": "앱용 OpenAI 키 없음"}},
 )
-def recommend(req: RecommendRequest, recommender: Annotated[Recommender, Depends(get_recommender)]) -> RecommendResponse:
+def recommend(
+    req: RecommendRequest, recommender: Annotated[Recommender, Depends(get_recommender)], feedback: Feedback
+) -> RecommendResponse:
     """경로 중 한 장소를 대신할 실내 대체지를 추천한다 (LangGraph: 후보 거르기 → 선택 → 검증 → 재시도).
 
-    평가와 같은 그래프·프롬프트·조건을 쓴다 (docs/eval-design.md "LangGraph 1단계").
+    평가와 같은 그래프·프롬프트·조건을 쓴다 (docs/eval-design.md "LangGraph 1단계", "2판").
+    추천 조건과 결과를 기록하고 recommendation_id를 함께 돌려준다 (대체지가 0곳이어도 기록한다).
     """
     try:
-        return RecommendResponse(**recommender.recommend([s.to_input() for s in req.stops], req.rain_stop_id))
+        result = recommender.recommend([s.to_input() for s in req.stops], req.rain_stop_id)
     except RequestError as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
     except LlmError as e:
         logger.warning("추천 LLM 실패: %s", e)
         raise HTTPException(status_code=502, detail="추천 모델 호출에 실패했다") from None
+    rec_id = feedback.save_recommendation(req.model_dump(mode="json"), result)
+    return RecommendResponse(recommendation_id=rec_id, **result)
+
+
+# ---- POST /feedback ----
+
+class FeedbackRequest(BaseModel):
+    recommendation_id: str
+    action: Literal["accept", "reject"] = Field(description="accept: 대체지로 바꿈, reject: 마음에 드는 곳이 없음")
+    content_id: str | None = Field(default=None, description="accept일 때 고른 장소. reject면 보내지 않는다")
+
+
+FEEDBACK_STATUS = {"not_found": 404, "duplicate": 409, "invalid": 422}
+
+
+@app.post(
+    "/feedback",
+    status_code=204,
+    responses={404: {"description": "없는 recommendation_id"}, 409: {"description": "이미 피드백을 받은 추천"},
+               422: {"description": "제안하지 않은 장소를 수락, reject에 content_id"}},
+)
+def post_feedback(req: FeedbackRequest, feedback: Feedback) -> None:
+    """추천에 대한 사용자 반응을 기록한다. 추천 하나에 한 번만 받는다."""
+    try:
+        feedback.save_feedback(req.recommendation_id, req.action, req.content_id)
+    except FeedbackError as e:
+        raise HTTPException(status_code=FEEDBACK_STATUS[e.code], detail=str(e)) from None
 
 
 # ---- POST /weather/rain ----

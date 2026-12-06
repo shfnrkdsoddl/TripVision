@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +21,9 @@ class Settings(BaseSettings):
     # 앱 요청용: 데이터 공유를 켜지 않은 별도 프로젝트의 키. 사용자 경로가 들어가므로 위 키와 섞지 않는다.
     # 비어 있으면 추천 API(POST /recommend)가 503으로 거절한다.
     openai_api_key_app: str = ""
+
+    # 추천 기록·피드백 SQLite 파일 (git 제외). 기본: Server/ai/var/feedback.sqlite3
+    feedback_db_path: Path = Path(__file__).resolve().parents[2] / "var" / "feedback.sqlite3"
 
 
 settings = Settings()
