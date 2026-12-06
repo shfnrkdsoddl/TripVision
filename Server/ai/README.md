@@ -26,6 +26,15 @@ uv run python -m ai.collect_places
 - 부산 장소 목록(모든 관광 타입)과 대체 후보 타입의 설명글을 `data/places_busan.json`에 저장한다. `data/`는 git에 올리지 않는다.
 - 설명글은 장소마다 1회 호출이라 하루 한도를 넘는다. 기본 900회까지 받고 멈추며, 다음 날 같은 명령을 다시 실행하면 이어서 받는다.
 
+## 장소 임베딩 (유사 장소 검색용)
+
+```powershell
+uv run python -m ai.embed_places          # text-embedding-3-small, -large 둘 다
+```
+
+- 대체 후보 장소(1,523곳)의 "이름 + 분류 이름 + 설명글"을 한 번 임베딩해 `data/embeddings/<모델>.npy`(벡터)와 `.json`(장소 id 순서·메타)으로 저장한다. 추천 요청 때는 API를 부르지 않고 이 파일만 읽는다.
+- 같은 글로 이미 만든 파일이 있으면 건너뛴다(`--force`로 다시 만든다). 키는 `OPENAI_API_KEY`(개발·평가용).
+
 ## 장소 검색 API
 
 | API | 설명 |

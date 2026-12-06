@@ -83,3 +83,38 @@ class OpenAIResponses:
             seconds=round(seconds, 2),
         )
         return result, usage
+
+
+# ---- 임베딩 ----
+
+class Embedder(Protocol):
+    def embed(self, model: str, texts: list[str]) -> tuple[list[list[float]], int]:
+        """texts와 같은 순서의 벡터 목록과 입력 토큰 수."""
+        ...
+
+
+class OpenAIEmbeddings:
+    URL = "https://api.openai.com/v1/embeddings"
+    RETRY_STATUS = {429, 500, 502, 503}
+
+    def __init__(self, api_key: str, client: httpx.Client | None = None, retries: int = 3) -> None:
+        if not api_key:
+            raise ValueError("OPENAI_API_KEY가 비어 있다. Server/ai/.env를 확인한다.")
+        self._key = api_key
+        self._client = client or httpx.Client(timeout=120)
+        self._retries = retries
+
+    def embed(self, model: str, texts: list[str]) -> tuple[list[list[float]], int]:
+        for attempt in range(self._retries + 1):
+            resp = self._client.post(self.URL, headers={"Authorization": f"Bearer {self._key}"},
+                                     json={"model": model, "input": texts})
+            if resp.status_code in self.RETRY_STATUS and attempt < self._retries:
+                time.sleep(2 ** attempt * 2)   # 2, 4, 8초 기다렸다 다시
+                continue
+            data = resp.json()
+            if resp.status_code != 200:
+                raise LlmError(f"HTTP {resp.status_code}: {data.get('error', {}).get('message')}")
+            # 응답 순서가 입력 순서와 같다는 보장 대신 index로 맞춘다
+            vectors = [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
+            return vectors, data.get("usage", {}).get("prompt_tokens", 0)
+        raise AssertionError("unreachable")
