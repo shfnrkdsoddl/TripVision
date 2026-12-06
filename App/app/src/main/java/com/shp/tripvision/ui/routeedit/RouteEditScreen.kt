@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,6 +98,9 @@ private fun RouteEditContent(
     var showStartDateDialog by rememberSaveable { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
+    // 끌고 있는 장소의 날짜. 끄는 동안 다른 날짜의 칸은 끌기 대상에서 뺀다(enabled = false).
+    // 뺀 칸은 라이브러리가 자리를 바꿀 후보로 보지 않아, 날짜 경계에서 칸이 튀지 않는다.
+    var draggingDate by remember { mutableStateOf<LocalDate?>(null) }
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
         val fromId = from.key as? Long ?: return@rememberReorderableLazyListState
         val toId = to.key as? Long ?: return@rememberReorderableLazyListState
@@ -140,7 +144,12 @@ private fun RouteEditContent(
                 }
             }
             items(uiState.stops, key = { it.id }) { stop ->
-                ReorderableItem(reorderState, key = stop.id) { isDragging ->
+                val date = stop.visitAt.toLocalDate()
+                ReorderableItem(
+                    reorderState,
+                    key = stop.id,
+                    enabled = draggingDate == null || draggingDate == date
+                ) { isDragging ->
                     Surface(shadowElevation = if (isDragging) 4.dp else 0.dp) {
                         Column {
                             StopEditItem(
@@ -148,7 +157,10 @@ private fun RouteEditContent(
                                 startDate = uiState.startDate,
                                 onVisitAtChange = { onVisitAtChange(stop.id, it) },
                                 onRemoveClick = { onRemoveStop(stop.id) },
-                                dragHandleModifier = Modifier.draggableHandle()
+                                dragHandleModifier = Modifier.draggableHandle(
+                                    onDragStarted = { draggingDate = date },
+                                    onDragStopped = { draggingDate = null }
+                                )
                             )
                             HorizontalDivider()
                         }
