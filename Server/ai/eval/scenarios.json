@@ -24,7 +24,15 @@
   "final": {
    "tune": 10,
    "test": 20,
-   "rule": "keep 중 split별로 번호가 앞선 것부터 목표 수만큼 사용, 나머지 keep은 예비"
+   "rule": "keep 중 split별로 번호가 앞선 것부터 목표 수만큼 사용, 나머지 keep은 예비",
+   "replaced": [
+    {
+     "date": "2026-12-06",
+     "out": "S10",
+     "in": "S54",
+     "why": "S10은 비 오는 장소가 캠핑장(v3 규칙과 맞지 않음). 예비 keep(test) 중 그래프 2판 후보가 2곳 이상인 것 가운데 번호가 가장 앞선 것. S52는 2판 후보 1곳이라 2곳 추천 시험이 성립하지 않아 건너뜀(우회 상한 +3km의 근거와 같은 조건)"
+    }
+   ]
   }
  },
  "scenarios": [
@@ -670,8 +678,8 @@
   {
    "id": "S10",
    "split": "test",
-   "review": "keep",
-   "review_note": "",
+   "review": "drop",
+   "review_note": "비 오는 장소가 캠핑장(부산항힐링야영장)이라 v3 규칙(캠핑 제외)과 맞지 않음. 심판 대조(12-01)에서 발견, 12-06 drop하고 예비 S54로 교체",
    "target_group": "AC05",
    "stops": [
     {
@@ -736,7 +744,7 @@
    "feasible_count": 107,
    "feasible_indoor_count": 83,
    "version": 2,
-   "use": true
+   "use": false
   },
   {
    "id": "S11",
@@ -3860,7 +3868,7 @@
    },
    "feasible_count": 3,
    "feasible_indoor_count": 3,
-   "use": false
+   "use": true
   },
   {
    "id": "S55",

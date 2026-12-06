@@ -6,7 +6,10 @@
 
 - prepare (코드): 우리 실내 판단으로 후보를 거른다. 실내·혼합 + 5km 이내 + 경로에 없음 + 약한 장소 아님
   + 우회 거리 +3km 이하(그래프 2판, 12-06).
-  B1·B2는 가까운 60곳(실내·야외 섞임)을 줘서 실내 후보의 약 44%를 보지 못했다. 여기서는 걸러진 후보 **전부**를 준다.
+  B1·B2는 가까운 60곳(실내·야외 섞임)을 줘서 실내 후보의 약 44%를 보지 못했다. 1·2판은 걸러진 후보 **전부**를 준다.
+  3판(12-06): 걸러진 후보를 설명글 임베딩(text-embedding-3-small)의 유사도순으로 정렬해 **상위 15곳**만 준다.
+  거리순·분류 규칙은 심판이 좋게 본 장소를 무작위보다 앞에 두지 못했고(순서 맞춤률 0.44·0.46), 임베딩은 0.78이었다.
+  목록은 유사도순 그대로 준다. 비 오는 장소에 임베딩이 없으면(식당 등) 가까운 15곳. (docs/devlog.md 12-06)
 - select (LLM): B2와 같은 시스템 프롬프트·모델·목록 형식(설명글 포함)으로 2곳을 고른다.
   재시도 때는 앞 답의 문제를 프롬프트 **끝에** 붙인다. 앞부분이 같아 프롬프트 캐시가 그대로 적용된다.
 - verify (코드): 후보 목록에 있는 id인가, 두 곳이 서로 다른가, 2곳을 채웠는가.
@@ -24,6 +27,7 @@ from langgraph.graph import END, START, StateGraph
 from ai import baseline
 from ai.llm import StructuredLlm
 from ai.make_scenarios import detour_km, km
+from ai.similar import EmbeddingIndex, rank
 
 MODEL = baseline.MODEL
 N_RECS = baseline.N_RECS
@@ -31,13 +35,19 @@ MAX_ATTEMPTS = 3          # 첫 시도 + 재시도 2번
 # 앞뒤 장소를 거칠 때 늘어나는 거리의 상한. 미리 계산할 수 있는 조건이라 검증·재시도가 아니라 후보 거르기에서 뺀다.
 # +3km: 평가 세트(test 20개)에서 모든 시나리오에 후보가 2곳 이상 남는 가장 작은 정수값 (+2km면 1곳만 남는 시나리오가 있다)
 MAX_DETOUR_KM = 3.0
-GRAPH_VERSION = 2         # 1: 12-04 (우회 상한 없음), 2: 12-06 (우회 +3km 상한)
+# 그래프 버전: 1: 12-04 (우회 상한 없음), 2: 12-06 (우회 +3km 상한), 3: 12-06 (임베딩 유사도 상위 15곳)
+# build_graph에 임베딩을 주면 3판, 안 주면 2판으로 동작한다 (state["graph_version"]).
+GRAPH_VERSION = 3
+SHORTLIST_K = 15            # 임베딩 3단계 재현율로 정함 (K=10도 재현율은 같지만 좋은 장소 5곳 기준이라 여유를 둠)
+SHORTLIST_METHOD = "emb-small"
 
 
 class RecState(TypedDict, total=False):
     """노드끼리 주고받는 상태. 노드는 바꿀 키만 dict로 돌려주고, LangGraph가 합친다."""
     scenario: dict                                 # 입력: 경로와 비 오는 장소, 조건
-    candidates: list[dict]                         # prepare가 채움
+    candidates: list[dict]                         # prepare가 채움. LLM에 주는 후보 (3판은 상위 15곳)
+    pool: int                                      # 거른 뒤 전체 후보 수 (3판에서 자르기 전)
+    graph_version: int                             # prepare가 채움 (2 또는 3)
     picks: list[dict]                              # 가장 최근 select의 답 [{id, title, reason}]
     accepted: list[dict]                           # verify를 통과한 추천 (최종 결과)
     errors: list[str]                              # 가장 최근 verify의 문제 (없으면 통과)
@@ -65,6 +75,13 @@ def lg_candidates(scenario: dict, places: dict[str, dict], labels: dict[str, dic
          "category": names.get(p.get("lcls3") or "", ""), "km": round(d, 1)}
         for d, cid, p in near
     ]
+
+
+def shortlist(scenario: dict, cands: list[dict], places: dict[str, dict], embeddings: EmbeddingIndex) -> list[dict]:
+    """3판: 비 오는 장소와 설명글이 비슷한 순으로 SHORTLIST_K곳. 순서도 유사도순."""
+    rain_id = scenario["stops"][scenario["rain"]["stop_order"]]["contentid"]
+    by_id = {c["id"]: c for c in cands}
+    return [by_id[r.id] for r in rank(rain_id, cands, places, SHORTLIST_METHOD, embeddings)[:SHORTLIST_K]]
 
 
 def user_prompt(scenario: dict, cands: list[dict], places: dict[str, dict], feedback: list[str]) -> str:
@@ -99,11 +116,16 @@ def check(picks: list[dict], cand_ids: set[str]) -> tuple[list[dict], list[str]]
     return accepted, errors
 
 
-def build_graph(llm: StructuredLlm, places: dict[str, dict], labels: dict[str, dict], names: dict[str, str]):
-    """데이터와 LLM은 바깥에서 넣는다(테스트에서는 가짜 LLM). 상태에는 시나리오별 값만 둔다."""
+def build_graph(llm: StructuredLlm, places: dict[str, dict], labels: dict[str, dict], names: dict[str, str],
+                embeddings: EmbeddingIndex | None = None):
+    """데이터와 LLM은 바깥에서 넣는다(테스트에서는 가짜 LLM). 상태에는 시나리오별 값만 둔다.
+    embeddings를 주면 3판(유사도 상위 15곳), 없으면 2판(거른 후보 전부)."""
 
     def prepare(state: RecState) -> dict:
-        return {"candidates": lg_candidates(state["scenario"], places, labels, names), "attempts": 0, "errors": []}
+        cands = lg_candidates(state["scenario"], places, labels, names)
+        shown = shortlist(state["scenario"], cands, places, embeddings) if embeddings is not None else cands
+        return {"candidates": shown, "pool": len(cands), "graph_version": 3 if embeddings is not None else 2,
+                "attempts": 0, "errors": []}
 
     def select(state: RecState) -> dict:
         prompt = user_prompt(state["scenario"], state["candidates"], places, state.get("errors") or [])

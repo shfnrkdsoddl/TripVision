@@ -89,7 +89,11 @@ def user_prompt_b0(scenario: dict) -> str:
 
 
 def b1_candidates(scenario: dict, places: dict[str, dict], candidate_ids: set[str], names: dict[str, str]) -> list[dict]:
-    """비 오는 장소 5km 안의 주변 장소 (실내·야외 섞임). 경로에 이미 있는 곳은 뺀다."""
+    """비 오는 장소 5km 안의 주변 장소 (실내·야외 섞임). 경로에 이미 있는 곳은 뺀다.
+
+    정렬은 (거리, id). 12-06 전에는 거리만으로 정렬해, 좌표가 같은 장소의 순서와 60곳 경계가
+    candidate_ids(set)의 순회 순서(PYTHONHASHSEED)에 따라 실행마다 달랐다.
+    """
     rain = scenario["stops"][scenario["rain"]["stop_order"]]
     route = set(scenario["constraints"]["exclude_contentids"])
     near = []
@@ -99,12 +103,12 @@ def b1_candidates(scenario: dict, places: dict[str, dict], candidate_ids: set[st
             continue
         d = km(p, rain)
         if d <= scenario["constraints"]["max_distance_km"]:
-            near.append((d, p))
-    near.sort(key=lambda x: x[0])
+            near.append((d, cid, p))
+    near.sort(key=lambda x: (x[0], x[1]))
     return [
         {"id": p["contentid"], "title": p["title"], "type": p["content_type"],
          "category": names.get(p.get("lcls3") or "", ""), "km": round(d, 1)}
-        for d, p in near[:B1_MAX_CANDIDATES]
+        for d, _, p in near[:B1_MAX_CANDIDATES]
     ]
 
 

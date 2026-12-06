@@ -23,6 +23,7 @@ from ai.collect_places import DATA_DIR, KST, PLACES_FILE, _read_json
 from ai.config import settings
 from ai.llm import LlmError, OpenAIResponses
 from ai.make_scenarios import EVAL_DIR, LABELS_FILE, SCENARIOS_FILE, detour_km, km
+from ai.similar import EMB_MODELS, EmbeddingIndex
 
 RUNS_DIR = EVAL_DIR / "runs"
 LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
@@ -139,6 +140,7 @@ def graph_summary(ok_calls: list[dict]) -> dict:
         "retry_rate": round(sum(1 for x in g if x["attempts"] > 1) / len(g), 3),       # 재시도가 한 번이라도 있었던 비율
         "gave_up_rate": round(sum(1 for x in g if x["final_errors"]) / len(g), 3),     # 재시도 후에도 문제가 남은 비율
         "candidates_mean": round(statistics.mean(x["candidates"] for x in g), 1),
+        "shown_mean": round(statistics.mean(x.get("shown", x["candidates"]) for x in g), 1),
     }
 
 
@@ -154,7 +156,9 @@ def run_graph(graph, scenario: dict) -> tuple[dict, dict, dict]:
     us = [c["usage"] for c in state.get("calls", [])]
     usage = {"model": recommend_graph.MODEL, "seconds": seconds, "llm_calls": len(us),
              **{k: sum(u[k] for u in us) for k in ("input_tokens", "cached_tokens", "output_tokens", "reasoning_tokens")}}
-    record = {"attempts": state.get("attempts", 0), "candidates": len(state["candidates"]),
+    # candidates = 거른 뒤 전체(1·2판 기록과 같은 뜻), shown = LLM에 준 수(3판은 상위 15곳)
+    record = {"attempts": state.get("attempts", 0), "candidates": state.get("pool", len(state["candidates"])),
+              "shown": len(state["candidates"]), "graph_version": state.get("graph_version"),
               "final_errors": state.get("errors", []), "calls": state.get("calls", [])}
     return {"recommendations": state.get("accepted", [])}, usage, record
 
@@ -165,6 +169,8 @@ def main() -> None:
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--limit", type=int, default=None, help="시나리오 수 제한 (시험용)")
+    parser.add_argument("--graph", type=int, choices=[2, 3], default=recommend_graph.GRAPH_VERSION,
+                        help="lg의 그래프 판. 3 = 임베딩 유사도 상위 15곳, 2 = 거른 후보 전부")
     parser.add_argument("--rescore", default=None, help="저장된 실행 결과를 LLM 호출 없이 다시 채점 (B0 이름 판정 반영)")
     args = parser.parse_args()
 
@@ -189,7 +195,10 @@ def main() -> None:
     llm = OpenAIResponses(settings.openai_api_key)
     print(f"{args.method} · {args.split} {len(scenarios)}개 × {args.repeats}회 ({baseline.MODEL})")
 
-    graph = recommend_graph.build_graph(llm, places, labels, names) if args.method == "lg" else None
+    graph = None
+    if args.method == "lg":
+        emb = EmbeddingIndex.load(EMB_MODELS[recommend_graph.SHORTLIST_METHOD]) if args.graph == 3 else None
+        graph = recommend_graph.build_graph(llm, places, labels, names, emb)
     calls = []
     for s in scenarios:
         rain = s["stops"][s["rain"]["stop_order"]]
@@ -249,7 +258,9 @@ def main() -> None:
             "model": baseline.MODEL, "prompt_version": baseline.PROMPT_VERSION, "n_recs": baseline.N_RECS,
             "b1_max_candidates": baseline.B1_MAX_CANDIDATES if args.method in ("b1", "b2") else None,
             "b2_overview_chars": baseline.B2_OVERVIEW_CHARS if args.method in ("b2", "lg") else None,
-            "graph_version": recommend_graph.GRAPH_VERSION if args.method == "lg" else None,
+            "graph_version": args.graph if args.method == "lg" else None,
+            "shortlist": {"k": recommend_graph.SHORTLIST_K, "method": recommend_graph.SHORTLIST_METHOD}
+                         if args.method == "lg" and args.graph == 3 else None,
             "max_attempts": recommend_graph.MAX_ATTEMPTS if args.method == "lg" else None,
             "scenario_version": sdoc["meta"]["version"], "snapshot": sdoc["meta"]["snapshot_collected_at"],
             "labels_created_at": ldoc["meta"]["created_at"], "run_at": datetime.now(KST).isoformat(timespec="seconds"),

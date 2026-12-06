@@ -107,3 +107,27 @@ def test_no_candidates_skips_llm():
     llm = FakeLlm([])
     state = build_graph(llm, PLACES, {}, {}).invoke({"scenario": SCENARIO})
     assert state["candidates"] == [] and llm.prompts == []
+
+
+# ---- 3판: 임베딩 유사도 상위 K곳 ----
+
+def test_3판은_유사도순_상위_K곳만_LLM에_준다(monkeypatch):
+    import numpy as np
+    from ai import recommend_graph
+    from ai.similar import EmbeddingIndex
+
+    monkeypatch.setattr(recommend_graph, "SHORTLIST_K", 1)
+    # 비 오는 장소와 b가 같은 방향, a는 다른 방향 → 가까운 a보다 b가 먼저
+    emb = EmbeddingIndex(["rain", "a", "b"], np.asarray([[1, 0], [0, 1], [1, 0]], dtype=np.float32))
+    # 후보가 1곳이라 2곳을 채울 수 없어 재시도를 다 쓴다. 잘린 a를 고르면 목록에 없다고 걸러진다
+    llm = FakeLlm([[rec("b"), rec("a")]] * MAX_ATTEMPTS)
+    state = build_graph(llm, PLACES, LABELS, {}, emb).invoke({"scenario": SCENARIO})
+    assert [c["id"] for c in state["candidates"]] == ["b"]
+    assert state["pool"] == 2 and state["graph_version"] == 3
+    assert "가까운 박물관" not in llm.prompts[0]       # 잘린 후보는 프롬프트에 없다
+    assert state["accepted"] == [rec("b")] and "id=a" in state["errors"][0]
+
+
+def test_임베딩이_없으면_2판():
+    state, _ = run([[rec("a"), rec("b")]])
+    assert state["graph_version"] == 2 and state["pool"] == 2 and len(state["candidates"]) == 2

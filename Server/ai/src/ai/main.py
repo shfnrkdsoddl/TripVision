@@ -14,7 +14,9 @@ from ai.feedback_store import REASON_TEXT_MAX, FeedbackError, FeedbackStore, Rej
 from ai.kma import KmaClient, KmaError
 from ai.llm import LlmError, OpenAIResponses
 from ai.place_store import PlaceStore
+from ai import recommend_graph
 from ai.recommend_service import Recommender, RequestError, StopInput
+from ai.similar import EMB_MODELS, EmbeddingIndex
 from ai.weather_service import WeatherChecker
 
 logger = logging.getLogger(__name__)
@@ -29,7 +31,8 @@ async def lifespan(app: FastAPI):
     app.state.recommender = None
     if settings.openai_api_key_app:
         names = json.loads(LCLS_NAMES_FILE.read_text(encoding="utf-8")) if LCLS_NAMES_FILE.exists() else {}
-        app.state.recommender = Recommender(OpenAIResponses(settings.openai_api_key_app), app.state.places, names)
+        app.state.recommender = Recommender(OpenAIResponses(settings.openai_api_key_app), app.state.places, names,
+                                            load_embeddings())
     else:
         logger.warning("OPENAI_API_KEY_APP가 없다. POST /recommend는 503을 돌려준다.")
     app.state.weather = None
@@ -42,6 +45,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="TripVision AI Server", lifespan=lifespan)
+
+
+def load_embeddings() -> EmbeddingIndex | None:
+    """그래프 3판용 임베딩 파일. 없으면 2판(거른 후보 전부)으로 동작한다. 만들기: uv run python -m ai.embed_places"""
+    model = EMB_MODELS[recommend_graph.SHORTLIST_METHOD]
+    try:
+        return EmbeddingIndex.load(model)
+    except FileNotFoundError:
+        logger.warning("임베딩 파일(%s)이 없다. 추천 그래프는 2판(후보 전부)으로 동작한다.", model)
+        return None
 
 
 def get_places(request: Request) -> PlaceStore:
@@ -184,7 +197,8 @@ class Alternative(BaseModel):
 
 
 class RecommendMeta(BaseModel):
-    candidates: int = Field(description="거른 뒤 남은 후보 수 (실내·혼합, 5km 이내, 경로에 없음)")
+    candidates: int = Field(description="거른 뒤 남은 후보 수 (실내·혼합, 5km 이내, 경로에 없음, 우회 +3km 이하)")
+    shown: int = Field(description="LLM에 준 후보 수. 그래프 3판은 설명글이 비슷한 상위 15곳")
     attempts: int = Field(description="LLM 선택 시도 횟수 (검증 실패 시 재시도, 최대 3)")
     llm_calls: int
     model: str

@@ -9,6 +9,7 @@
 2. 애매한 곳만 LLM이 이름·분류·설명글을 읽고 indoor / outdoor / mixed로 판단한다.
    결과는 캐시에 저장해 다시 실행해도 같은 장소는 다시 부르지 않는다.
 3. 직접 검수한 장소(review/indoor_manual.json)는 사람 판단으로 덮어쓴다. (source: manual)
+   같은 파일의 weak 목록에 있는 장소는 분류 코드와 상관없이 weak로 표시한다(12-06, 다대씨파크).
 - 장소 스냅샷(places_busan.json)은 읽기만 한다. 측정은 같은 스냅샷으로 해야 하기 때문이다.
 """
 import argparse
@@ -114,7 +115,9 @@ def main() -> None:
                 print(f"    {i}/{len(todo)}")
         _write_json(LLM_CACHE_FILE, cache)
 
-    manual: dict[str, dict] = _read_json(MANUAL_FILE, {}).get("labels", {})
+    manual_doc = _read_json(MANUAL_FILE, {})
+    manual: dict[str, dict] = manual_doc.get("labels", {})
+    manual_weak: dict[str, dict] = manual_doc.get("weak", {})
     labels, pending = {}, 0
     for p in candidates:
         cid = p["contentid"]
@@ -128,7 +131,7 @@ def main() -> None:
         if cid in manual:
             # 직접 검수한 장소는 사람 판단을 쓴다. 규칙·LLM 결과는 비교용으로 남긴다.
             labels[cid] = {"indoor": manual[cid]["indoor"], "source": "manual", "auto": labels[cid]["indoor"]}
-        labels[cid].update(title=p["title"], lcls3=p["lcls3"], weak=is_weak(p))
+        labels[cid].update(title=p["title"], lcls3=p["lcls3"], weak=is_weak(p) or cid in manual_weak)
 
     used = [cache[p["contentid"]]["usage"] for p in ambiguous if p["contentid"] in cache]
     tokens = {k: sum(u[k] for u in used) for k in ("input_tokens", "cached_tokens", "output_tokens", "reasoning_tokens")}

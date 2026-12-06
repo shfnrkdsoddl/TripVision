@@ -12,6 +12,7 @@ from ai import recommend_graph
 from ai.llm import StructuredLlm
 from ai.make_scenarios import detour_km, km
 from ai.place_store import PlaceStore
+from ai.similar import EmbeddingIndex
 
 # 평가 시나리오와 같은 조건 (docs/eval-design.md "시나리오")
 ALLOWED_INDOOR = ["indoor", "mixed"]
@@ -30,9 +31,10 @@ class StopInput:
 
 
 class Recommender:
-    def __init__(self, llm: StructuredLlm, store: PlaceStore, names: dict[str, str]) -> None:
+    def __init__(self, llm: StructuredLlm, store: PlaceStore, names: dict[str, str],
+                 embeddings: EmbeddingIndex | None = None) -> None:
         self._store = store
-        self._graph = recommend_graph.build_graph(llm, store.by_id, store.labels, names)
+        self._graph = recommend_graph.build_graph(llm, store.by_id, store.labels, names, embeddings)
 
     def recommend(self, stops: list[StopInput], rain_stop_id: int) -> dict:
         scenario = self.to_scenario(stops, rain_stop_id)
@@ -59,11 +61,12 @@ class Recommender:
         return {
             "alternatives": alternatives,
             "meta": {
-                "candidates": len(state.get("candidates", [])),
+                "candidates": state.get("pool", 0),
+                "shown": len(state.get("candidates", [])),
                 "attempts": state.get("attempts", 0),
                 "llm_calls": len(state.get("calls", [])),
                 "model": recommend_graph.MODEL,
-                "graph_version": recommend_graph.GRAPH_VERSION,
+                "graph_version": state.get("graph_version", recommend_graph.GRAPH_VERSION),
                 "input_tokens": sum(c["usage"]["input_tokens"] for c in state.get("calls", [])),
                 "output_tokens": sum(c["usage"]["output_tokens"] for c in state.get("calls", [])),
             },
