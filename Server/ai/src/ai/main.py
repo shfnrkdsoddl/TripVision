@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from ai.collect_places import DATA_DIR, KST
 from ai.config import settings
-from ai.feedback_store import FeedbackError, FeedbackStore, SqliteFeedbackStore
+from ai.feedback_store import REASON_TEXT_MAX, FeedbackError, FeedbackStore, RejectReason, SqliteFeedbackStore
 from ai.kma import KmaClient, KmaError
 from ai.llm import LlmError, OpenAIResponses
 from ai.place_store import PlaceStore
@@ -229,6 +229,10 @@ class FeedbackRequest(BaseModel):
     recommendation_id: str
     action: Literal["accept", "reject"] = Field(description="accept: 대체지로 바꿈, reject: 마음에 드는 곳이 없음")
     content_id: str | None = Field(default=None, description="accept일 때 고른 장소. reject면 보내지 않는다")
+    reasons: list[RejectReason] | None = Field(
+        default=None, description="reject 사유 코드(여러 개 가능, 선택). 건너뛰면 보내지 않는다")
+    reason_text: str | None = Field(
+        default=None, max_length=REASON_TEXT_MAX, description="기타 사유 글. reasons에 other가 있을 때만")
 
 
 FEEDBACK_STATUS = {"not_found": 404, "duplicate": 409, "invalid": 422}
@@ -238,12 +242,12 @@ FEEDBACK_STATUS = {"not_found": 404, "duplicate": 409, "invalid": 422}
     "/feedback",
     status_code=204,
     responses={404: {"description": "없는 recommendation_id"}, 409: {"description": "이미 피드백을 받은 추천"},
-               422: {"description": "제안하지 않은 장소를 수락, reject에 content_id"}},
+               422: {"description": "제안하지 않은 장소를 수락, reject에 content_id, accept에 사유, other 없이 reason_text"}},
 )
 def post_feedback(req: FeedbackRequest, feedback: Feedback) -> None:
     """추천에 대한 사용자 반응을 기록한다. 추천 하나에 한 번만 받는다."""
     try:
-        feedback.save_feedback(req.recommendation_id, req.action, req.content_id)
+        feedback.save_feedback(req.recommendation_id, req.action, req.content_id, req.reasons, req.reason_text)
     except FeedbackError as e:
         raise HTTPException(status_code=FEEDBACK_STATUS[e.code], detail=str(e)) from None
 

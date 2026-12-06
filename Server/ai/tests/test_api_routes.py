@@ -173,6 +173,10 @@ def test_수락과_거절을_기록한다(client, store):
     ({"action": "accept"}, 422),                            # 고른 장소 없음
     ({"action": "reject", "content_id": "museum"}, 422),    # 거절에 장소
     ({"action": "maybe"}, 422),                             # 없는 행동
+    ({"action": "accept", "content_id": "museum", "reasons": ["too_far"]}, 422),   # 수락에 사유
+    ({"action": "reject", "reasons": ["boring"]}, 422),                           # 없는 사유 코드
+    ({"action": "reject", "reasons": ["too_far"], "reason_text": "멀다"}, 422),   # other 없이 글
+    ({"action": "reject", "reasons": ["other"], "reason_text": "가" * 201}, 422),  # 200자 초과
 ])
 def test_잘못된_피드백은_거절한다(client, body, status):
     rec_id = recommend_once(client)["recommendation_id"]
@@ -230,3 +234,37 @@ def test_시간대가_붙은_시각은_한국_시각으로_바꾼다(client):
 def test_기상청_키가_없으면_503(client):
     app.state.weather = None
     assert client.post("/weather/rain", json={"stops": ROUTE}).status_code == 503
+
+
+def test_거절_사유를_기록한다(client, store):
+    ids = [recommend_once(client)["recommendation_id"] for _ in range(3)]
+    bodies = [
+        {"reasons": ["too_far", "not_similar", "too_far"]},                 # 중복은 한 번만
+        {"reasons": ["other"], "reason_text": "  아이와 가기 어려워요  "},    # 앞뒤 공백 제거
+        {"reasons": []},                                                    # 건너뜀
+    ]
+    for rec_id, body in zip(ids, bodies):
+        assert client.post("/feedback", json={"recommendation_id": rec_id, "action": "reject",
+                                              **body}).status_code == 204
+    rows = [store._conn.execute("SELECT reasons, reason_text FROM feedback WHERE recommendation_id = ?",
+                                (i,)).fetchone() for i in ids]
+    assert rows == [('["too_far", "not_similar"]', None), ('["other"]', "아이와 가기 어려워요"), (None, None)]
+
+
+def test_예전_DB에_사유_열을_추가한다(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.sqlite3"
+    old = sqlite3.connect(path)   # 1판 스키마: 사유 열 없음, user_version 0
+    old.executescript("""
+        CREATE TABLE recommendations (id TEXT PRIMARY KEY, created_at TEXT, graph_version INTEGER, model TEXT,
+            request TEXT, alternatives TEXT, candidates INTEGER, attempts INTEGER,
+            input_tokens INTEGER, output_tokens INTEGER);
+        CREATE TABLE feedback (recommendation_id TEXT PRIMARY KEY, action TEXT, content_id TEXT, created_at TEXT);
+        INSERT INTO recommendations VALUES ('r1', 't', 2, 'm', '{}', '[]', 1, 1, 0, 0);
+        INSERT INTO feedback VALUES ('r1', 'reject', NULL, 't');
+    """)
+    old.close()
+    store = SqliteFeedbackStore(path)
+    assert store._conn.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert store._conn.execute("SELECT action, reasons FROM feedback").fetchall() == [("reject", None)]
+    SqliteFeedbackStore(path)     # 다시 열어도 같은 열을 또 추가하지 않는다
