@@ -40,7 +40,7 @@ RUN_FILES = {**CAL_RUNS,
              "lg2": EVAL_DIR / "runs" / "20261206-1806_lg_test.json"}   # 그래프 2판: 우회 +3km 상한
 # 평가 세트 2판(12-07: S10 → S54, 다대씨파크 weak, B1 정렬 고정)으로 다시 잰 결과. 1판 결과와 섞지 않고 따로 채점한다.
 RUN_FILES_SET2: dict[str, Path] = {
-    "b0": EVAL_DIR / "runs" / "20261207-1928_b0_test.json",
+    "b0": EVAL_DIR / "runs" / "20261207-1928_b0_test_rescored.json",   # 이름 판정 반영 (12-07)
     "b1": EVAL_DIR / "runs" / "20261207-1931_b1_test.json",
     "b2": EVAL_DIR / "runs" / "20261207-1934_b2_test.json",
     "lg2": EVAL_DIR / "runs" / "20261207-1937_lg_test.json",   # 그래프 2판 (거른 후보 전부)

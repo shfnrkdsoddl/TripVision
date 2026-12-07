@@ -1,0 +1,3244 @@
+{
+ "meta": {
+  "method": "b0",
+  "split": "test",
+  "repeats": 3,
+  "limit": null,
+  "model": "gpt-5.4-mini",
+  "prompt_version": 1,
+  "n_recs": 2,
+  "b1_max_candidates": null,
+  "b2_overview_chars": null,
+  "graph_version": null,
+  "shortlist": null,
+  "max_attempts": null,
+  "scenario_version": 3,
+  "snapshot": "2026-11-26T22:19:18+09:00",
+  "labels_created_at": "2026-12-06T21:42:14+09:00",
+  "run_at": "2026-12-07T19:28:53+09:00",
+  "rescored_at": "2026-12-07T20:25:24+09:00",
+  "name_review": "b0_name_review.json"
+ },
+ "summary": {
+  "calls": 60,
+  "errors": 0,
+  "recommendations": 120,
+  "recs_per_call_ok": 1.0,
+  "not_in_data_rate": 0.142,
+  "fabricated_rate": 0.042,
+  "real_not_in_data_rate": 0.1,
+  "unreviewed": 0,
+  "indoor_violation_rate": 0.067,
+  "distance_violation_rate": 0.333,
+  "in_route_rate": 0.0,
+  "valid_rate": 0.492,
+  "detour_km_mean_valid": 0.16,
+  "seconds_mean": 2.2,
+  "input_tokens_mean": 359,
+  "output_tokens_mean": 161,
+  "reasoning_tokens_total": 0,
+  "cached_tokens_total": 0
+ },
+ "calls": [
+  {
+   "scenario": "S02",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 349,
+    "cached_tokens": 0,
+    "output_tokens": 166,
+    "reasoning_tokens": 0,
+    "seconds": 5.08
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산광역시립미술관",
+      "reason": "감천문화마을처럼 부산의 문화와 예술을 느낄 수 있는 실내 공간입니다. 비를 피하면서도 전시를 둘러보며 여유 있게 관람하기 좋아, 10시 일정과 15:30 초량시장 사이에 넣기 적합합니다."
+     },
+     "match": "reviewed",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 13.83,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 18.71,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "감천문화마을 대신 부산의 역사와 도시 분위기를 실내에서 체감할 수 있는 장소입니다. 전시 중심이라 비 오는 날에도 이동 부담이 적고, 임시수도기념관과도 결이 비슷해 일정 흐름이 자연스럽습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 2.05,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.27,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S02",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 349,
+    "cached_tokens": 0,
+    "output_tokens": 157,
+    "reasoning_tokens": 0,
+    "seconds": 2.03
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "감천문화마을처럼 부산의 역사와 지역성을 느낄 수 있는 실내 관람지라 비 오는 날 대체하기 좋습니다. 임시수도기념관에서 이동 동선도 크게 벗어나지 않아 일정에 자연스럽게 들어맞습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 2.05,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.27,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "전시를 보며 부산의 도시 분위기를 체험할 수 있는 실내 공간이라 감천문화마을의 ‘구경하는 재미’와 잘 맞습니다. 초량시장으로 넘어가기 전 시간대에 들르기에도 무리가 적습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 2.15,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.06,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S02",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 349,
+    "cached_tokens": 0,
+    "output_tokens": 175,
+    "reasoning_tokens": 0,
+    "seconds": 2.78
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "감천문화마을처럼 부산의 역사와 도시 분위기를 느낄 수 있는 실내 문화시설이라 비를 피하면서도 여행 감성을 이어가기 좋습니다. 임시수도기념관과도 주제 흐름이 맞고, 초량시장으로 이동하는 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 2.05,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.27,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "부산의 대표적인 관광·체험형 실내 명소로, 감천문화마을처럼 여행 중 볼거리와 체험 요소를 함께 즐기기 좋습니다. 비 오는 날에도 관람하기 편하고, 이후 초량시장 일정과도 무리 없이 이어갈 수 있습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 2.15,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.06,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S03",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 358,
+    "cached_tokens": 0,
+    "output_tokens": 155,
+    "reasoning_tokens": 0,
+    "seconds": 2.23
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산현대미술관",
+      "reason": "몰운대에서 보려던 자연 풍경 감상 대신, 실내에서 전시를 보며 느긋하게 둘러볼 수 있는 장소입니다. 다대포 일대에서 크게 벗어나지 않아 다음 식사 일정과도 동선이 무난합니다."
+     },
+     "match": "exact",
+     "contentid": "2605688",
+     "matched_title": "부산현대미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.05,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 13.21,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산 영화의전당",
+      "reason": "바깥 관람 대신 실내에서 문화·전시·건축 분위기를 즐길 수 있어 몰운대의 관광지 성격을 대체하기 좋습니다. 서부산권에서 이동 부담이 크지 않아 오후 일정에 넣기 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "2456837",
+     "matched_title": "부산 영화의 전당",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 20.34,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 38.45,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S03",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 358,
+    "cached_tokens": 0,
+    "output_tokens": 159,
+    "reasoning_tokens": 0,
+    "seconds": 2.39
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "을숙도문화회관",
+      "reason": "몰운대에서 보던 자연·경관 대신, 실내에서 전시와 공연을 즐길 수 있는 문화공간입니다. 다대포·서부산 일정과도 크게 벗어나지 않아 비 오는 시간대 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "1748028",
+     "matched_title": "을숙도문화회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.06,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 13.23,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산현대미술관",
+      "reason": "바다·자연을 걷는 대신 실내에서 여유롭게 작품을 감상할 수 있어 몰운대와 비슷한 ‘구경하는 여행’의 느낌을 살릴 수 있습니다. 다대포권에서 이동 부담이 크지 않아 일정 흐름에도 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2605688",
+     "matched_title": "부산현대미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.05,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 13.21,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S03",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 358,
+    "cached_tokens": 0,
+    "output_tokens": 144,
+    "reasoning_tokens": 0,
+    "seconds": 2.09
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산현대미술관",
+      "reason": "몰운대처럼 다대포·사하구권에서 자연 대신 실내에서 여유롭게 둘러볼 수 있는 문화 공간입니다. 비를 피하면서도 전시를 감상하는 정적인 관람 경험으로 일정 분위기를 자연스럽게 이어갈 수 있습니다."
+     },
+     "match": "exact",
+     "contentid": "2605688",
+     "matched_title": "부산현대미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.05,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 13.21,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산도서관",
+      "reason": "몰운대에서 크게 벗어나지 않는 거리에서 비를 피하며 조용히 머물기 좋은 실내 공간입니다. 전망 산책 대신 차분한 실내 체류와 휴식을 즐기기에 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "3017153",
+     "matched_title": "부산도서관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 14.77,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 26.71,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S05",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 158,
+    "reasoning_tokens": 0,
+    "seconds": 2.08
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산아쿠아리움",
+      "reason": "스카이라인 루지 부산처럼 해운대·송정권에서 즐길 수 있는 체험형 실내 관광지라 비 오는 날 대체지로 잘 맞습니다. 바다 생물 전시를 보며 이동 동선도 크게 벗어나지 않습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 6.65,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 7.39,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "해운대 블루라인파크 미포정거장",
+      "reason": "원래 일정의 레포츠·해안 풍경 감성을 살리기 좋은 실내 대기·탑승 공간입니다. 비를 직접 맞지 않고도 해안가 분위기를 이어갈 수 있어 앞뒤 일정과도 잘 맞습니다."
+     },
+     "match": "reviewed",
+     "contentid": "2789488",
+     "matched_title": "미포정거장",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 5.89,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 5.76,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S05",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 176,
+    "reasoning_tokens": 0,
+    "seconds": 2.08
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "SEA LIFE 부산아쿠아리움",
+      "reason": "스카이라인 루지 부산처럼 해운대·송정권에서 즐길 수 있는 대표 관광형 실내 체험지라 비 오는 날 대체로 잘 맞습니다. 전시를 보며 천천히 둘러볼 수 있어 다음 일정인 송정해수욕장과도 동선이 크게 어긋나지 않습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 6.65,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 7.39,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "신세계 센텀시티 스파랜드",
+      "reason": "루지처럼 활동 후 휴식이 필요한 일정에 맞는 실내 대체지로, 날씨에 영향 없이 오래 머물며 즐길 수 있습니다. 해운대·송정 이동 동선에서 크게 벗어나지 않아 오후 일정과 연결하기 좋습니다."
+     },
+     "match": "reviewed",
+     "contentid": "702551",
+     "matched_title": "센텀시티 스파랜드",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.72,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 12.0,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S05",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 174,
+    "reasoning_tokens": 0,
+    "seconds": 2.32
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산엑스더스카이",
+      "reason": "스카이라인 루지 부산처럼 해운대·송정 일대의 탁 트인 전망을 즐길 수 있는 실내 관람지라 비 오는 날 대체하기 좋습니다. 실내에서 부산 바다와 도심 풍경을 볼 수 있어 일정의 분위기를 크게 해치지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "2668973",
+     "matched_title": "부산엑스더스카이",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 6.0,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 6.05,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "씨라이프 부산 아쿠아리움",
+      "reason": "레포츠 대신 실내에서 체험형으로 즐길 수 있는 관광지로, 가족·친구와 함께 보기 좋은 볼거리가 많습니다. 해양 테마라 해안가 일정과도 잘 어울리고, 비를 피하면서도 부산 바다 분위기를 이어갈 수 있습니다."
+     },
+     "match": "exact",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 6.65,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 7.39,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S07",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 160,
+    "reasoning_tokens": 0,
+    "seconds": 1.93
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "국립부산국악원",
+      "reason": "복천동 고분군처럼 부산의 역사·문화 분위기를 느낄 수 있는 실내 문화공간이라 비 오는 날 대체지로 잘 맞습니다. 우장춘기념관에서 이동 동선도 크게 벗어나지 않아 일정 흐름을 유지하기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "1395604",
+     "matched_title": "국립부산국악원",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 5.15,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 7.43,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "동래읍성역사관",
+      "reason": "고분군 대신 부산 동래 지역의 역사와 유적 관련 전시를 볼 수 있어 원래 장소와 주제가 가깝습니다. 실내 관람이 가능해 비를 피할 수 있고, 저녁 식사 전 일정에도 무리가 적습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S07",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 153,
+    "reasoning_tokens": 0,
+    "seconds": 1.94
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "동래구 문화회관",
+      "reason": "복천동 고분군과 가까운 실내 문화시설로, 전시나 공연을 보며 역사·문화 분위기를 이어가기 좋습니다. 비를 피하면서도 13:00 우장춘기념관 이후의 문화 코스를 자연스럽게 이어갈 수 있습니다."
+     },
+     "match": "reviewed",
+     "contentid": "1747870",
+     "matched_title": "동래문화회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 0.57,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.64,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "복천박물관",
+      "reason": "부산 복천동 고분군의 유적·역사 테마와 가장 직접적으로 연결되는 실내 관람지입니다. 고분군 대신 역사 유물을 실내에서 둘러볼 수 있어 비 오는 날 일정 대체지로 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "130145",
+     "matched_title": "복천박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 0.23,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.2,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S07",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 129,
+    "reasoning_tokens": 0,
+    "seconds": 2.03
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "국립부산박물관",
+      "reason": "복천동 고분군처럼 부산의 역사와 고고학 유물을 볼 수 있는 실내 문화시설입니다. 비를 피하면서도 박물관 관람 위주 일정으로 자연스럽게 이어집니다."
+     },
+     "match": "reviewed",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.61,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 16.19,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산도서관",
+      "reason": "복천동 고분군 대신 조용하게 둘러볼 수 있는 실내 공공문화공간입니다. 전시·열람 분위기가 있어 앞뒤 문화시설 일정과도 무리 없이 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "3017153",
+     "matched_title": "부산도서관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 10.3,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 15.84,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S13",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 353,
+    "cached_tokens": 0,
+    "output_tokens": 165,
+    "reasoning_tokens": 0,
+    "seconds": 1.77
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "국립해양박물관",
+      "reason": "사찰 대신 조용히 둘러보는 실내 전시 공간으로, 부산의 역사·문화와 풍경을 감상할 수 있다는 점이 비슷합니다. 비를 피하면서도 관광지 느낌을 유지하기 좋아 다음 일정인 레포츠와의 동선에도 무리가 적습니다."
+     },
+     "match": "exact",
+     "contentid": "1825843",
+     "matched_title": "국립해양박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 28.18,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 50.44,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "석탑사처럼 중간에 가볍게 들러 볼거리와 분위기를 즐길 수 있는 실내 관광지입니다. 전시와 체험 중심이라 날씨 영향을 받지 않으면서도 13:00 일정의 대체지로 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 27.22,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 49.3,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S13",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 353,
+    "cached_tokens": 0,
+    "output_tokens": 133,
+    "reasoning_tokens": 0,
+    "seconds": 2.0
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "해동용궁사",
+      "reason": "사찰의 고즈넉한 분위기와 불교 문화 공간이라는 점이 석탑사와 비슷해, 비 오는 날에도 종교·관광 코스를 자연스럽게 이어가기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "126848",
+     "matched_title": "해동용궁사",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 16.02,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 23.86,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "국립부경대학교박물관",
+      "reason": "전시를 보며 실내에서 여유 있게 둘러볼 수 있어 관광지 대체로 적합하고, 주변 일정 흐름에서 크게 벗어나지 않으면서 문화 체험을 이어가기 좋습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S13",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 353,
+    "cached_tokens": 0,
+    "output_tokens": 140,
+    "reasoning_tokens": 0,
+    "seconds": 1.77
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "석탑사처럼 한낮에 여유 있게 둘러보는 관광지 느낌을 살릴 수 있는 실내 대안입니다. 전시를 감상하는 동선이라 비를 피하면서도 문화·볼거리 경험을 이어가기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 17.54,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 28.67,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "사찰 방문처럼 지역의 역사와 문화를 보는 일정과 잘 맞는 실내 장소입니다. 비를 피하면서도 차분하게 관람할 수 있어 13:00 일정 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 22.36,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 38.89,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S14",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 359,
+    "cached_tokens": 0,
+    "output_tokens": 171,
+    "reasoning_tokens": 0,
+    "seconds": 1.95
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "벡스코",
+      "reason": "클럽디 오아시스처럼 센텀시티 일대에서 즐길 수 있는 실내 관광지로, 전시·행사 관람과 같은 도심형 체험을 하기 좋습니다. 신세계백화점 센텀시티점과도 가까워 다음 일정으로 이동하기 편합니다."
+     },
+     "match": "exact",
+     "contentid": "130668",
+     "matched_title": "벡스코(BEXCO)",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.09,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -3.05,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산 영화의전당",
+      "reason": "실내에서 문화·전시·공연 분위기를 즐길 수 있어, 비 오는 날 관광지 대체지로 잘 맞습니다. 센텀시티권에 있어 신세계백화점과 부산시립미술관 사이 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "2456837",
+     "matched_title": "부산 영화의 전당",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 3.95,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -3.32,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S14",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 359,
+    "cached_tokens": 0,
+    "output_tokens": 167,
+    "reasoning_tokens": 0,
+    "seconds": 2.04
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산 영화의전당",
+      "reason": "클럽디 오아시스처럼 센텀시티 일대에서 시간을 보내기 좋은 실내 관광지로, 전시·상영·건축 감상을 함께 즐길 수 있습니다. 신세계백화점 센텀시티점과도 가까워 이후 일정 동선에 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2456837",
+     "matched_title": "부산 영화의 전당",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 3.95,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -3.32,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "벡스코(BEXCO)",
+      "reason": "클럽디 오아시스 대신 비를 피하며 둘러보기 좋은 대형 실내 공간으로, 행사·전시를 관람하는 체험이 가능합니다. 센텀시티권에 있어 13시 신세계백화점 일정으로 이어지기 수월합니다."
+     },
+     "match": "exact",
+     "contentid": "130668",
+     "matched_title": "벡스코(BEXCO)",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.09,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -3.05,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S14",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 359,
+    "cached_tokens": 0,
+    "output_tokens": 173,
+    "reasoning_tokens": 0,
+    "seconds": 2.13
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "씨라이프 부산아쿠아리움",
+      "reason": "클럽디 오아시스처럼 비를 피하면서 즐길 수 있는 실내 관광지로, 가족 단위나 가벼운 관람형 일정에 잘 맞습니다. 신세계백화점 센텀시티점과도 가까워 이후 동선이 자연스럽습니다."
+     },
+     "match": "exact",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 0.69,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.62,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "뮤지엄 원",
+      "reason": "실내에서 전시를 보며 시간을 보내는 문화형 장소라서, 물놀이 대신 차분하게 둘러보는 일정으로 대체하기 좋습니다. 부산시립미술관으로 이어지는 예술 감상 흐름과도 잘 맞고 동선도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "2650801",
+     "matched_title": "뮤지엄 원",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.8,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -3.36,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S15",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 365,
+    "cached_tokens": 0,
+    "output_tokens": 157,
+    "reasoning_tokens": 0,
+    "seconds": 1.87
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산근현대역사관 별관",
+      "reason": "김민부전망대에서 보던 부산 원도심의 역사·풍경 감성을 실내에서 이어가기 좋은 곳입니다. 문화공감 수정과도 동선이 가까워, 비 오는 날에도 부담 없이 들를 수 있습니다."
+     },
+     "match": "exact",
+     "contentid": "2784363",
+     "matched_title": "부산근현대역사관 별관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.72,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.53,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "한국전통문화체험관",
+      "reason": "전망대 대신 부산의 전통 분위기와 고즈넉한 정취를 느끼기 좋은 실내 대체지입니다. 주변 일정인 문화공감 수정과 어울리고, 비를 피하면서도 관광지 느낌을 유지할 수 있습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S15",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 365,
+    "cached_tokens": 0,
+    "output_tokens": 139,
+    "reasoning_tokens": 0,
+    "seconds": 2.0
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "김민부전망대처럼 부산 원도심의 역사와 도시 풍경을 함께 볼 수 있는 실내 관람지예요. 비를 피하면서도 문화공감 수정 일정과도 잘 이어집니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.69,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.57,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "전망대 대신 부산의 도시 이미지와 문화를 체험형으로 즐길 수 있는 실내 장소예요. 김민부전망대에서 느끼려던 부산의 분위기를 비 오는 날에도 이어가기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.78,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.8,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S15",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 365,
+    "cached_tokens": 0,
+    "output_tokens": 147,
+    "reasoning_tokens": 0,
+    "seconds": 1.97
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "김민부전망대처럼 부산 시내와 항구 쪽 풍경·도시 분위기를 느끼기 좋은 실내 관광지입니다. 비를 피하면서도 전시를 둘러보는 경험이라 오후 일정에 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.78,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.8,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "유엔기념공원 기념관",
+      "reason": "전망대를 대신할 수 있는 차분한 실내 관광지로, 부산의 역사와 의미를 함께 느낄 수 있습니다. 문화공감 수정과도 동선이 크게 벗어나지 않아 이동 부담이 적습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S19",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 381,
+    "cached_tokens": 0,
+    "output_tokens": 158,
+    "reasoning_tokens": 0,
+    "seconds": 1.89
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "송도반도에서 보려던 바다·지질 관련 관람 대신, 부산의 문화와 전시를 실내에서 둘러볼 수 있는 장소입니다. 송도해수욕장과도 멀지 않아 다음 일정인 영화관람 장소로 이동하기에도 무리가 없습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.18,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.14,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "비를 피하면서 부산의 역사와 도시 분위기를 느낄 수 있는 실내 전시 공간입니다. 송도 지역 일정에서 크게 벗어나지 않으면서, 관람형 코스로 13:00 일정에 잘 맞습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.25,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.11,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S19",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 381,
+    "cached_tokens": 0,
+    "output_tokens": 140,
+    "reasoning_tokens": 0,
+    "seconds": 1.91
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산송도해양레포츠센터",
+      "reason": "송도반도에서 보려던 해안 풍경과 바다 분위기를 실내에서 가까이 느낄 수 있는 곳입니다. 송도해수욕장 인근이라 이후 일정과 동선도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "3074661",
+     "matched_title": "송도해양레포츠센터",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 0.92,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.65,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산서구문화원",
+      "reason": "지질공원 대신 지역의 분위기와 전시·문화 감상을 즐기기 좋은 실내 장소입니다. 송도 일대에서 이동 부담이 크지 않아 13시 일정 대체지로 맞습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S19",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 381,
+    "cached_tokens": 0,
+    "output_tokens": 173,
+    "reasoning_tokens": 0,
+    "seconds": 2.08
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산타워",
+      "reason": "송도해수욕장 인근에서 바다 전망을 즐기던 흐름을 이어가면서도, 실내에서 날씨 영향 없이 부산의 전경을 감상할 수 있습니다. 자연경관 대신 도시 조망과 사진 촬영을 즐기기 좋아 일정에 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "1303714",
+     "matched_title": "부산타워",
+     "auto": {
+      "in_data": true,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": 4.08,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.38,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "송도반도에서 하려던 ‘관광지에서의 관람·체험’ 성격을 실내에서 대신할 수 있는 곳입니다. 전시와 체험 위주라 비 오는 날에도 머무르기 좋고, 다음 문화 일정인 모퉁이극장과도 잘 이어집니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.18,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -1.14,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S22",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 351,
+    "cached_tokens": 0,
+    "output_tokens": 146,
+    "reasoning_tokens": 0,
+    "seconds": 1.84
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "부산 영화의 거리처럼 문화·예술 분위기를 즐길 수 있는 실내 공간이라 비 오는 날 대체하기 좋습니다. 광안리에서 이동 부담이 크지 않고, 전시를 보며 여유롭게 시간을 보내기에도 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.47,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.82,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "F1963",
+      "reason": "영화의 거리 대신 가볍게 둘러보며 공간 분위기와 전시를 즐길 수 있는 실내 복합문화공간입니다. 광안리 일정과도 크게 벗어나지 않아 다음 식사 전 들르기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "2456767",
+     "matched_title": "F1963",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.58,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 3.93,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S22",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 351,
+    "cached_tokens": 0,
+    "output_tokens": 148,
+    "reasoning_tokens": 0,
+    "seconds": 1.69
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "부산 영화의 거리처럼 문화 콘텐츠를 즐길 수 있는 실내 장소라서 비 오는 날에도 일정 흐름이 잘 맞습니다. 센텀시티권에 있어 앞뒤 일정과 동선도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.47,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.82,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "벡스코 부산시민공원 전시·행사장",
+      "reason": "영화의 거리 대신 전시나 행사 같은 실내 관람을 하기 좋아 비를 피하면서도 문화적인 분위기를 이어갈 수 있습니다. 광안리 저녁 식사 전 이동 부담이 크지 않은 편입니다."
+     },
+     "match": "fabricated",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S22",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 351,
+    "cached_tokens": 0,
+    "output_tokens": 157,
+    "reasoning_tokens": 0,
+    "seconds": 2.02
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "부산 영화의 거리처럼 문화·예술 분위기를 느낄 수 있는 실내 장소라 비를 피하면서도 일정의 흐름을 자연스럽게 이어가기 좋습니다. 조현화랑과도 결이 비슷해 예술 감상을 이어가기 알맞습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.47,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.82,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "광안리어울림문화센터",
+      "reason": "영화의 거리 대신 실내에서 전시·문화 분위기를 즐길 수 있어 비 오는 날 대체지로 적합합니다. 디에이블 광안점과도 가까워 18:30 식사 전 이동 동선이 크게 늘어나지 않습니다."
+     },
+     "match": "fabricated",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S27",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 353,
+    "cached_tokens": 0,
+    "output_tokens": 169,
+    "reasoning_tokens": 0,
+    "seconds": 2.39
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시민공원",
+      "reason": "25의용단처럼 도심 속에서 가볍게 산책하며 역사·도시 분위기를 느낄 수 있는 곳입니다. 실내 시설과 지붕 있는 공간이 있어 비를 피하기 좋고, 다음 일정인 부산광역시생활체육문화센터로 이동하기에도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "2663341",
+     "matched_title": "부산시민공원",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 5.32,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 6.7,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "25의용단 대신 비 오는 날에도 조용히 둘러보며 문화·전시를 즐기기 좋은 실내 관광지입니다. 전시 관람이라는 점에서 볼거리 중심의 일정 흐름을 유지할 수 있고, 동선도 무리하지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 2.18,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.17,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S27",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 353,
+    "cached_tokens": 0,
+    "output_tokens": 164,
+    "reasoning_tokens": 0,
+    "seconds": 1.89
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시민회관",
+      "reason": "25의용단처럼 지역의 역사·문화 분위기를 느낄 수 있는 실내 장소입니다. 온천천시민공원과 부산광역시생활체육문화센터 사이 이동에서도 크게 벗어나지 않아 일정에 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "129733",
+     "matched_title": "부산시민회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 5.76,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 8.58,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산광역시립시민도서관",
+      "reason": "조용한 실내에서 부산의 지역 자료나 전시를 둘러보기 좋아, 25의용단의 역사적 성격과 비슷한 분위기를 대체할 수 있습니다. 다음 일정인 부산광역시생활체육문화센터로 이동하기에도 부담이 적습니다."
+     },
+     "match": "exact",
+     "contentid": "130752",
+     "matched_title": "부산광역시립 시민도서관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 5.91,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 6.87,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S27",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 353,
+    "cached_tokens": 0,
+    "output_tokens": 152,
+    "reasoning_tokens": 0,
+    "seconds": 1.92
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시민공원",
+      "reason": "25의용단처럼 도심 속 산책과 역사·휴식 분위기를 함께 느낄 수 있는 실내·반실내 동선이 있는 곳입니다. 온천천시민공원과 25의용단 사이 일정에서 크게 벗어나지 않아 이동하기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "2663341",
+     "matched_title": "부산시민공원",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 5.32,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 6.7,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "25의용단에서 보려던 역사적인 볼거리를 실내 전시로 대체하기에 적합합니다. 비를 피하면서도 부산의 근현대사를 둘러볼 수 있어 오후 일정과 잘 맞습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 10.69,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 18.17,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S29",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 369,
+    "cached_tokens": 0,
+    "output_tokens": 180,
+    "reasoning_tokens": 0,
+    "seconds": 3.78
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산어린이대공원 키즈카페",
+      "reason": "바다낚시처럼 아이디어를 떠올리며 시간을 보내는 체험형 실내 공간이라, 비 오는 날에도 레포츠 대신 가볍게 즐기기 좋습니다. 용호동에서 멀지 않아 13시 금련산 일정으로 이동하기에도 무리가 적습니다."
+     },
+     "match": "fabricated",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "낚시 대신 여유롭게 둘러보는 실내 관람형 일정으로 바꾸기 좋고, 부산의 역사와 바다 문화를 함께 볼 수 있어 여행 분위기를 이어가기 좋습니다. 용호동 인근에서 크게 벗어나지 않아 이후 일정과 동선도 무난합니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.92,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.0,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S29",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 369,
+    "cached_tokens": 0,
+    "output_tokens": 160,
+    "reasoning_tokens": 0,
+    "seconds": 2.02
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산광역시수영구도서관",
+      "reason": "바다낚시처럼 일정 초반에 여유 있게 들를 수 있는 실내 장소로, 비를 피하면서도 부산의 지역 분위기를 느낄 수 있습니다. 금련산으로 이동하기 전 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "낚시 대신 부산의 역사와 해양 문화를 실내에서 둘러볼 수 있어, 여행 초반의 ‘바다’ 테마와도 잘 맞습니다. 용호동 일대에서 이동 부담이 크지 않아 이후 금련산 일정과도 자연스럽게 이어집니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.92,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.0,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S29",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 369,
+    "cached_tokens": 0,
+    "output_tokens": 156,
+    "reasoning_tokens": 0,
+    "seconds": 2.09
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "SEA LIFE 부산아쿠아리움",
+      "reason": "바다를 가까이서 보고 해양 생물을 관찰하는 체험형 실내 공간이라, 바다낚시처럼 해양 분위기를 느끼기에 좋습니다. 용호동 일대에서 크게 벗어나지 않아 이후 금련산 일정과도 연결하기 좋습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 5.04,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 2.31,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "실내에서 여유롭게 둘러보는 관광지로, 비를 피하면서도 오전 시간을 차분하게 보내기 좋습니다. 용호동에서 비교적 가까워 이동 부담이 크지 않고, 이후 일정 전환에도 무리가 없습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.18,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.17,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S33",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 375,
+    "cached_tokens": 0,
+    "output_tokens": 178,
+    "reasoning_tokens": 0,
+    "seconds": 2.04
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산아쿠아리움",
+      "reason": "해운대 인근에서 비를 피하면서도 바다를 가까이에서 보는 체험을 할 수 있어, 해운대리버크루즈의 ‘바다 풍경 감상’과 잘 맞습니다. 실내 관람형이라 우천 시에도 일정 흐름을 크게 해치지 않습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.21,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.96,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산엑스더스카이",
+      "reason": "해운대에 있는 실내 전망 시설로, 높은 곳에서 부산 바다와 도시를 내려다보는 경험이 해운대리버크루즈의 조망 감성과 비슷합니다. 실내에서 여유롭게 둘러볼 수 있어 비 오는 15:30 일정 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "2668973",
+     "matched_title": "부산엑스더스카이",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.77,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.14,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S33",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 375,
+    "cached_tokens": 0,
+    "output_tokens": 172,
+    "reasoning_tokens": 0,
+    "seconds": 2.06
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "씨라이프 부산 아쿠아리움",
+      "reason": "해운대 인근의 대표적인 실내 관광지로, 물과 해양을 주제로 한 볼거리라는 점에서 해운대리버크루즈와 분위기가 비슷합니다. 비를 피하면서도 오후 관광 일정으로 자연스럽게 이어지기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.21,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.96,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산영화의전당",
+      "reason": "실내에서 여유 있게 둘러볼 수 있는 대표 문화관광지로, 감성적인 풍경과 관람 경험을 즐긴다는 점이 크루즈 대체지로 잘 맞습니다. 해운대권과 동선도 크게 벗어나지 않아 저녁 식사 전 일정으로 무리가 적습니다."
+     },
+     "match": "exact",
+     "contentid": "2456837",
+     "matched_title": "부산 영화의 전당",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 0.32,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.37,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S33",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 375,
+    "cached_tokens": 0,
+    "output_tokens": 162,
+    "reasoning_tokens": 0,
+    "seconds": 1.92
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산 아쿠아리움",
+      "reason": "해운대 일대에서 실내로 즐길 수 있는 대표 관광지라서, 비를 피하면서도 바다 분위기와 볼거리를 이어가기 좋습니다. 크루즈처럼 해운대 주변의 해양 테마를 체험하는 일정과도 잘 맞습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.21,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.96,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "엑스더스카이",
+      "reason": "해운대 바다와 도시 전경을 한눈에 보는 실내 전망 명소라서, 크루즈 대신에도 비슷하게 부산 풍경을 감상하기 좋습니다. 해운대 주변에서 이동 부담이 적어 앞뒤 일정과 연결하기도 수월합니다."
+     },
+     "match": "exact",
+     "contentid": "2668973",
+     "matched_title": "부산엑스더스카이",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.77,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.14,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S38",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 364,
+    "cached_tokens": 0,
+    "output_tokens": 182,
+    "reasoning_tokens": 0,
+    "seconds": 2.39
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "낙동강하구에코센터",
+      "reason": "야외 걷기 대신 낙동강 일대의 자연·생태를 실내 전시와 관찰시설로 즐길 수 있어 분위기가 잘 맞습니다. 낙동강문화관과도 가까워 동선이 자연스럽고, 비를 피하면서도 비슷한 강변 체험을 이어가기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "630874",
+     "matched_title": "낙동강하구에코센터",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 1.08,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.24,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "을숙도문화회관",
+      "reason": "산책 코스 대신 문화시설 안에서 잠시 쉬며 전시·공연 분위기를 즐길 수 있어 일정의 여유를 유지하기 좋습니다. 신평종합시장과도 크게 멀지 않아 15:30 일정으로 이어가기 편한 실내 대체지입니다."
+     },
+     "match": "exact",
+     "contentid": "1748028",
+     "matched_title": "을숙도문화회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.21,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.49,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S38",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 364,
+    "cached_tokens": 0,
+    "output_tokens": 176,
+    "reasoning_tokens": 0,
+    "seconds": 2.44
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산현대미술관",
+      "reason": "[부산 갈맷길] 5코스처럼 여유 있게 둘러보며 풍경과 분위기를 즐길 수 있는 실내 관광지입니다. 낙동강문화관과도 가까워 동선이 크게 벗어나지 않고, 비 오는 날에도 쾌적하게 관람할 수 있습니다."
+     },
+     "match": "exact",
+     "contentid": "2605688",
+     "matched_title": "부산현대미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.38,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.76,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "을숙도문화회관",
+      "reason": "산책 코스 대신 실내에서 지역 문화와 전시, 공연 분위기를 느낄 수 있어 일정의 감성을 이어가기 좋습니다. 원래 코스와 같은 낙동강 하구권에 있어 이동 부담이 적고, 비를 피하기에 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "1748028",
+     "matched_title": "을숙도문화회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.21,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.49,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S38",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 364,
+    "cached_tokens": 0,
+    "output_tokens": 196,
+    "reasoning_tokens": 0,
+    "seconds": 2.18
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "을숙도문화회관",
+      "reason": "부산 갈맷길 5코스처럼 낙동강 일대의 분위기와 주변 자연을 느끼기 좋고, 실내에서 전시·공연을 즐길 수 있어 비 오는 날 대체지로 잘 맞습니다. 낙동강문화관과 신평종합시장 사이 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "1748028",
+     "matched_title": "을숙도문화회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.21,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.49,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "낙동강하구에코센터",
+      "reason": "원래 코스가 낙동강 하구의 생태·경관을 보는 일정이라면, 이곳은 실내에서 전시와 관람으로 비슷한 자연·생태 체험을 할 수 있습니다. 10시 낙동강문화관 이후 일정과도 어울리고 이동 부담이 크지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "630874",
+     "matched_title": "낙동강하구에코센터",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 1.08,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.24,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S40",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 359,
+    "cached_tokens": 0,
+    "output_tokens": 179,
+    "reasoning_tokens": 0,
+    "seconds": 2.72
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산문화회관",
+      "reason": "해파랑길 1코스처럼 오전 시간대에 여유 있게 둘러보기 좋은 장소이며, 공연장·전시 공간을 함께 갖춘 실내 문화공간이라 비를 피하면서도 산책 대신 문화 감상을 즐기기 좋습니다. 신선대와도 크게 동떨어지지 않아 다음 일정으로 이동하기 편합니다."
+     },
+     "match": "exact",
+     "contentid": "129725",
+     "matched_title": "부산문화회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.02,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.13,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "바다·역사 관련 볼거리를 실내에서 차분히 즐길 수 있어, 해파랑길에서 느끼려던 부산의 분위기를 비슷하게 대체하기 좋습니다. UN조각공원으로 이어지는 동선에서도 크게 벗어나지 않아 일정에 자연스럽게 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.05,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.21,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S40",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 359,
+    "cached_tokens": 0,
+    "output_tokens": 149,
+    "reasoning_tokens": 0,
+    "seconds": 2.05
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "해파랑길 1코스에서 하려던 해안·지역 풍경 감상을 실내에서 이어가기 좋은 곳입니다. UN조각공원과도 동선이 크게 어긋나지 않아 오전 대체지로 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.05,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.21,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산남구문화원",
+      "reason": "걷기 대신 지역 분위기와 문화 콘텐츠를 실내에서 즐길 수 있어, 비 오는 날의 대체 일정으로 적합합니다. 신선대와 UN조각공원 사이 이동 흐름에서도 크게 벗어나지 않습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S40",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 359,
+    "cached_tokens": 0,
+    "output_tokens": 150,
+    "reasoning_tokens": 0,
+    "seconds": 1.97
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "해파랑길 1코스에서 보려던 부산의 풍경과 지역성을 실내 전시로 이어서 볼 수 있는 장소입니다. 신선대·UN조각공원 일정과도 크게 벗어나지 않아 비 오는 오전 대체지로 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.05,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.21,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "산책 대신 여유롭게 둘러보는 문화·관람형 일정으로 바꾸기에 좋고, 실내에서 작품 감상을 즐길 수 있습니다. 이후 UN조각공원으로 이어지는 관광 동선과도 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 7.36,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 5.88,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S41",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 145,
+    "reasoning_tokens": 0,
+    "seconds": 2.1
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "자연 속 산책 대신 실내에서 전시를 감상하며 여유롭게 시간을 보내기 좋은 곳입니다. 화명생태공원에서의 ‘가볍게 둘러보는 휴식형 일정’과 분위기가 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 13.76,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 26.26,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "화명도서관",
+      "reason": "비를 피하면서 조용하게 머물 수 있는 실내 공간으로, 공원에서 보내려던 한가로운 시간을 대체하기 좋습니다. 화명생태공원과 같은 화명권역이라 동선 부담도 크지 않습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S41",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 164,
+    "reasoning_tokens": 0,
+    "seconds": 2.31
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "화명생태공원 방문자센터",
+      "reason": "화명생태공원과 같은 화명권에 있어 동선을 거의 바꾸지 않으면서, 공원 관련 전시와 정보를 실내에서 볼 수 있습니다. 비를 피하면서도 자연·생태 분위기를 이어가기 좋아 이 일정에 잘 맞습니다."
+     },
+     "match": "fabricated",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "낙동강하구에코센터",
+      "reason": "생태공원 대신 자연과 환경을 주제로 한 실내 전시를 즐길 수 있어, 원래 장소에서 기대하던 생태 탐방 느낌과 가장 가깝습니다. 화명 쪽에서 크게 벗어나지 않아 다음 일정으로 이동하기도 무난합니다."
+     },
+     "match": "exact",
+     "contentid": "630874",
+     "matched_title": "낙동강하구에코센터",
+     "auto": {
+      "in_data": true,
+      "indoor": "outdoor",
+      "indoor_ok": false,
+      "km": 14.6,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 28.04,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S41",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 354,
+    "cached_tokens": 0,
+    "output_tokens": 174,
+    "reasoning_tokens": 0,
+    "seconds": 2.04
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "전시를 보며 여유롭게 둘러볼 수 있는 실내 문화공간이라, 화명생태공원의 한적한 산책·관람 분위기를 대체하기 좋습니다. 자연 대신 작품 감상을 하는 일정으로, 앞뒤 일정 사이에 넣기에도 무리가 없습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 13.76,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 26.26,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산어린이대공원 실내놀이터",
+      "reason": "비를 피하면서도 가볍게 둘러보고 머물 수 있는 실내 공간이라, 화명생태공원에서 기대하던 편안한 관람·휴식 흐름과 잘 맞습니다. 이동 부담이 크지 않으면서 날씨 영향을 덜 받는 대체지입니다."
+     },
+     "match": "fabricated",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S44",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 370,
+    "cached_tokens": 0,
+    "output_tokens": 150,
+    "reasoning_tokens": 0,
+    "seconds": 1.97
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시립미술관",
+      "reason": "크레이지서퍼스에서 하려던 색다른 체험 대신, 비를 피하면서도 전시를 보며 여유롭게 시간을 보내기 좋은 실내 관광지입니다. 수영팔도시장과 나막집 사이 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "130166",
+     "matched_title": "부산시립미술관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.13,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 2.04,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "영화의전당",
+      "reason": "레포츠 대신 부산다운 문화·체험 분위기를 느낄 수 있는 실내 명소로, 비 오는 날에도 관람과 휴식을 함께 즐기기 좋습니다. 다음 식사 장소로 이동하기에도 비교적 무리가 없습니다."
+     },
+     "match": "exact",
+     "contentid": "2456837",
+     "matched_title": "부산 영화의 전당",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 3.0,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.12,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S44",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 370,
+    "cached_tokens": 0,
+    "output_tokens": 167,
+    "reasoning_tokens": 0,
+    "seconds": 2.59
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "SEA LIFE 부산아쿠아리움",
+      "reason": "해양 생물을 가까이에서 관람하는 체험형 실내 관광지라서, 원래의 레포츠처럼 즐길 거리가 분명하고 비 오는 날에도 편하게 즐기기 좋습니다. 수영팔도시장과 저녁 식사 장소 사이 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.57,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 5.33,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산 영화체험박물관",
+      "reason": "실내에서 다양한 체험과 전시를 즐길 수 있어 비 오는 날 대체지로 좋고, 크레이지서퍼스처럼 활동적인 방문 느낌을 살릴 수 있습니다. 주변 일정과의 이동 부담도 크지 않아 오후 일정에 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 8.77,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 14.77,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S44",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 370,
+    "cached_tokens": 0,
+    "output_tokens": 145,
+    "reasoning_tokens": 0,
+    "seconds": 2.47
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "SEA LIFE 부산아쿠아리움",
+      "reason": "크레이지서퍼스처럼 오후에 여유 있게 즐길 수 있는 체험형 실내 관광지입니다. 바다 생물 전시를 보며 색다른 볼거리를 즐길 수 있어, 비 오는 날에도 일정 분위기를 유지하기 좋습니다."
+     },
+     "match": "reviewed",
+     "contentid": "229912",
+     "matched_title": "씨라이프부산아쿠아리움",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.57,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 5.33,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산 영화의전당",
+      "reason": "레포츠 대신 실내에서 문화·체험 중심으로 시간을 보내기 좋은 곳입니다. 전시·상영·건축 구경을 함께 할 수 있어, 활동적인 일정의 대체지로 무리가 적습니다."
+     },
+     "match": "exact",
+     "contentid": "2456837",
+     "matched_title": "부산 영화의 전당",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 3.0,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.12,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S49",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 349,
+    "cached_tokens": 0,
+    "output_tokens": 169,
+    "reasoning_tokens": 0,
+    "seconds": 2.09
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "복천박물관",
+      "reason": "충렬탑처럼 동래 일대의 역사와 유적 분위기를 느낄 수 있는 실내 공간이라 비 오는 날 대체지로 잘 맞습니다. 동래시장과 동래향교 사이 동선에서도 크게 벗어나지 않아 일정 흐름을 유지하기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "130145",
+     "matched_title": "복천박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 0.96,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.23,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "동래읍성 임진왜란 역사관",
+      "reason": "충렬탑에서 기대했던 지역 역사·기념 관람 경험과 비슷하게, 동래의 역사와 의미를 실내에서 둘러볼 수 있습니다. 동래시장, 동래향교와 가까워 오전 일정 대체지로 넣기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "3017112",
+     "matched_title": "동래읍성 임진왜란 역사관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 1.11,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.68,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S49",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 349,
+    "cached_tokens": 0,
+    "output_tokens": 163,
+    "reasoning_tokens": 0,
+    "seconds": 2.18
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "복천박물관",
+      "reason": "충렬탑처럼 동래 일대의 역사와 문화를 볼 수 있는 실내 전시 공간입니다. 13:00 동래시장과 15:30 동래향교 사이 동선에서도 크게 벗어나지 않아 비 오는 오전 일정 대체지로 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "130145",
+     "matched_title": "복천박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 0.96,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.23,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "동래읍성역사관",
+      "reason": "동래 지역의 역사 유적과 이야기를 실내에서 둘러볼 수 있어, 야외 관광지였던 충렬탑과 비슷한 성격의 대체지입니다. 이후 동래시장·동래향교 일정과도 가깝게 이어지기 좋습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S49",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 349,
+    "cached_tokens": 0,
+    "output_tokens": 150,
+    "reasoning_tokens": 0,
+    "seconds": 2.13
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산시민회관",
+      "reason": "충렬탑처럼 역사·기념 공간을 둘러보는 일정과 잘 맞는 실내 문화시설입니다. 동래시장과 동래향교 사이 동선에서 크게 벗어나지 않아 오전 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "129733",
+     "matched_title": "부산시민회관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 7.49,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 6.51,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "복천박물관",
+      "reason": "부산의 역사와 유물을 볼 수 있는 실내 박물관이라 충렬탑에서 기대하던 지역 역사 탐방과 비슷한 경험을 제공합니다. 동래 일대에 있어 이후 동래시장, 동래향교 일정과 자연스럽게 이어집니다."
+     },
+     "match": "exact",
+     "contentid": "130145",
+     "matched_title": "복천박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 0.96,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": -0.23,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S50",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 351,
+    "cached_tokens": 0,
+    "output_tokens": 180,
+    "reasoning_tokens": 0,
+    "seconds": 2.28
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "75광장에서 계획한 ‘관광지 구경’처럼 부산의 분위기와 볼거리를 즐길 수 있는 실내 장소입니다. 충무동 새벽시장으로 이어지는 동선에서도 크게 벗어나지 않아 비 오는 아침 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.11,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.84,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "도심에서 부산의 역사와 도시 풍경을 살펴볼 수 있는 실내 관광지라서, 야외 전망 명소를 대신할 만한 볼거리가 있습니다. 이후 청학배수지 전망대와 남포동·충무동 방면 일정과도 이어지기 좋아 일정 흐름이 자연스럽습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.28,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.02,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S50",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 351,
+    "cached_tokens": 0,
+    "output_tokens": 154,
+    "reasoning_tokens": 0,
+    "seconds": 2.06
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "75광장에서 기대하던 부산의 전망·관광 느낌을 실내에서 대체하기 좋은 곳입니다. 전시와 체험 중심이라 비를 피하면서도 여행 첫 일정의 분위기를 이어가기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.11,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.84,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "부산근현대역사관",
+      "reason": "도심 관광지처럼 부산의 역사와 분위기를 둘러볼 수 있는 실내 장소입니다. 75광장 대신 가볍게 관람하기 좋고, 이후 청학배수지 전망대나 충무동 새벽시장으로 이동하는 동선에서도 크게 벗어나지 않습니다."
+     },
+     "match": "reviewed",
+     "contentid": "3083767",
+     "matched_title": "부산근현대역사관 본관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.28,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.02,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S50",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 351,
+    "cached_tokens": 0,
+    "output_tokens": 160,
+    "reasoning_tokens": 0,
+    "seconds": 2.13
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산영화체험박물관",
+      "reason": "75광장에서 기대했던 부산의 바다·도시 풍경 감상 대신, 부산의 이야기와 볼거리를 실내에서 즐길 수 있는 곳입니다. 청학배수지 전망대로 이어지는 동선에서도 크게 벗어나지 않아 비 오는 오전 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "2554068",
+     "matched_title": "부산영화체험박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 4.11,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 0.84,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "국제시장",
+      "reason": "관광지로서 부산의 현장감과 구경하는 재미가 비슷하고, 비를 피하면서 실내·아케이드형 공간 위주로 둘러보기 좋습니다. 이후 충무동 새벽시장 일정과도 동선이 자연스럽습니다."
+     },
+     "match": "exact",
+     "contentid": "132191",
+     "matched_title": "국제시장",
+     "auto": {
+      "in_data": true,
+      "indoor": "mixed",
+      "indoor_ok": true,
+      "km": 4.36,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.26,
+      "valid": true
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S51",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 360,
+    "cached_tokens": 0,
+    "output_tokens": 165,
+    "reasoning_tokens": 0,
+    "seconds": 2.09
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산가톨릭센터",
+      "reason": "가톨릭 특성화 거리처럼 가톨릭 분위기와 관련 전시·공간을 실내에서 볼 수 있어 대체지로 잘 맞습니다. 오륜대전망대에서 동래온천 쪽으로 이어지는 일정에도 크게 벗어나지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "129737",
+     "matched_title": "부산 가톨릭센터",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 16.67,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 26.97,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산광역시립 시민도서관",
+      "reason": "비를 피하면서 조용한 실내에서 잠시 쉬고 둘러볼 수 있는 곳이라, 거리 산책 대신 일정 사이에 넣기 좋습니다. 동래온천 노천족욕탕으로 가는 동선에서 멀지 않아 이동 부담이 적습니다."
+     },
+     "match": "exact",
+     "contentid": "130752",
+     "matched_title": "부산광역시립 시민도서관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 7.96,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 9.74,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S51",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 360,
+    "cached_tokens": 0,
+    "output_tokens": 176,
+    "reasoning_tokens": 0,
+    "seconds": 2.49
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "부산광역시립중앙도서관",
+      "reason": "가톨릭 특성화 거리처럼 조용히 둘러보며 분위기를 느낄 수 있는 실내 공간입니다. 오륜대전망대와 동래온천 노천족욕탕 사이 동선에서도 크게 벗어나지 않아 비 오는 시간대 대체지로 적합합니다."
+     },
+     "match": "exact",
+     "contentid": "130795",
+     "matched_title": "부산광역시립 중앙도서관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 16.15,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 25.94,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "부산박물관",
+      "reason": "도보 관람 위주의 실내 관광지라 비를 피하면서도 역사·문화 분위기를 즐기기 좋습니다. 가톨릭 특성화 거리처럼 잠깐 들러 둘러보는 일정에 잘 맞고, 이후 동래온천 쪽으로 이동하기에도 무리가 적습니다."
+     },
+     "match": "exact",
+     "contentid": "129783",
+     "matched_title": "부산박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 12.67,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 18.93,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S51",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 360,
+    "cached_tokens": 0,
+    "output_tokens": 158,
+    "reasoning_tokens": 0,
+    "seconds": 2.11
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "복천박물관",
+      "reason": "가톨릭 특성화 거리처럼 동래 일대의 역사와 분위기를 느낄 수 있는 실내 관람지입니다. 비를 피하면서도 가볍게 둘러보기 좋아 15:30 일정과의 동선도 무리가 적습니다."
+     },
+     "match": "exact",
+     "contentid": "130145",
+     "matched_title": "복천박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.88,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.82,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "동래읍성역사관",
+      "reason": "거리 산책 대신 지역의 역사와 전시를 볼 수 있는 실내 장소라 비 오는 날 대체지로 적합합니다. 원래 일정에서 원하던 ‘지역 특색을 느끼는 관광’과 잘 맞고, 주변 이동도 크게 벗어나지 않습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S54",
+   "repeat": 0,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 350,
+    "cached_tokens": 0,
+    "output_tokens": 157,
+    "reasoning_tokens": 0,
+    "seconds": 2.86
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "롯데프리미엄아울렛 동부산점",
+      "reason": "실내 쇼핑과 구경을 함께 할 수 있어 비 오는 날 대체지로 좋습니다. 정관신도시시장과도 이어지는 쇼핑 동선이라 일정 흐름을 크게 해치지 않습니다."
+     },
+     "match": "exact",
+     "contentid": "1993017",
+     "matched_title": "롯데프리미엄아울렛 동부산점",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 12.13,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 18.67,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "국립부산과학관",
+      "reason": "전시를 보며 천천히 둘러보는 관광지 성격이라 곰내연밭처럼 15:30쯤 가볍게 즐기기 좋습니다. 실내에서 비를 피할 수 있고, 체험형 볼거리도 있어 일정에 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2385666",
+     "matched_title": "국립부산과학관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 10.83,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 16.22,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S54",
+   "repeat": 1,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 350,
+    "cached_tokens": 0,
+    "output_tokens": 136,
+    "reasoning_tokens": 0,
+    "seconds": 2.34
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "정관박물관",
+      "reason": "곰내연밭처럼 정관 일대에서 가볍게 둘러볼 수 있는 관광지 성격의 실내 장소입니다. 비를 피하면서도 지역 분위기와 볼거리를 이어가기 좋아 이 일정에 잘 맞습니다."
+     },
+     "match": "exact",
+     "contentid": "2556598",
+     "matched_title": "정관박물관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 3.7,
+      "distance_ok": true,
+      "in_route": false,
+      "detour_km": 1.77,
+      "valid": true
+     }
+    },
+    {
+     "answer": {
+      "title": "기장도서관",
+      "reason": "곰내연밭 대신 잠시 들러 여유 있게 둘러보기 좋은 실내 공간입니다. 조용하게 쉬며 동선도 크게 벗어나지 않아 앞뒤 일정 사이에 넣기 좋습니다."
+     },
+     "match": "exact",
+     "contentid": "130799",
+     "matched_title": "부산광역시 기장도서관",
+     "auto": {
+      "in_data": true,
+      "indoor": "indoor",
+      "indoor_ok": true,
+      "km": 6.68,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": 9.0,
+      "valid": false
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "S54",
+   "repeat": 2,
+   "usage": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "input_tokens": 350,
+    "cached_tokens": 0,
+    "output_tokens": 182,
+    "reasoning_tokens": 0,
+    "seconds": 1.99
+   },
+   "returned": 2,
+   "recs": [
+    {
+     "answer": {
+      "title": "웅상도서관",
+      "reason": "곰내연밭처럼 정관 일대에서 잠시 들러 둘러보는 실내 휴식 공간으로 적합합니다. 비를 피하면서도 조용히 구경하거나 머물기 좋아, 13:00 정관신도시시장과 18:30 식사 사이 일정에 무리 없이 넣기 좋습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    },
+    {
+     "answer": {
+      "title": "기장군 청년센터",
+      "reason": "실내에서 가볍게 둘러보고 쉬어 갈 수 있는 공공 공간이라, 곰내연밭 대신 날씨 영향을 받지 않는 대체지로 맞습니다. 정관권에서 크게 벗어나지 않아 이동 부담이 적고, 다음 식사 일정 전 짧게 들르기 좋습니다."
+     },
+     "match": "real_not_in_data",
+     "contentid": null,
+     "matched_title": null,
+     "auto": {
+      "in_data": false,
+      "indoor": null,
+      "indoor_ok": false,
+      "km": null,
+      "distance_ok": false,
+      "in_route": false,
+      "detour_km": null,
+      "valid": false
+     }
+    }
+   ]
+  }
+ ],
+ "summary_before_rescore": {
+  "calls": 60,
+  "errors": 0,
+  "recommendations": 120,
+  "recs_per_call_ok": 1.0,
+  "not_in_data_rate": 0.183,
+  "fabricated_rate": 0.0,
+  "real_not_in_data_rate": 0.033,
+  "unreviewed": 18,
+  "indoor_violation_rate": 0.058,
+  "distance_violation_rate": 0.3,
+  "in_route_rate": 0.0,
+  "valid_rate": 0.483,
+  "detour_km_mean_valid": 0.17,
+  "seconds_mean": 2.2,
+  "input_tokens_mean": 359,
+  "output_tokens_mean": 161,
+  "reasoning_tokens_total": 0,
+  "cached_tokens_total": 0
+ }
+}
