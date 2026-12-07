@@ -19,6 +19,7 @@ v1 (12-01): 비슷함·이유 품질 2항목. 10건 대조에서 비슷함 순�
 import argparse
 import json
 import statistics
+from pathlib import Path
 
 from ai.collect_places import PLACES_FILE, _read_json
 from ai.config import settings
@@ -37,6 +38,18 @@ RUN_FILES = {**CAL_RUNS,
              "b2": EVAL_DIR / "runs" / "20261204-1956_b2_test.json",
              "lg": EVAL_DIR / "runs" / "20261204-2024_lg_test.json",
              "lg2": EVAL_DIR / "runs" / "20261206-1806_lg_test.json"}   # 그래프 2판: 우회 +3km 상한
+# 평가 세트 2판(12-07: S10 → S54, 다대씨파크 weak, B1 정렬 고정)으로 다시 잰 결과. 1판 결과와 섞지 않고 따로 채점한다.
+RUN_FILES_SET2: dict[str, Path] = {
+    "b0": EVAL_DIR / "runs" / "20261207-1928_b0_test.json",
+    "b1": EVAL_DIR / "runs" / "20261207-1931_b1_test.json",
+    "b2": EVAL_DIR / "runs" / "20261207-1934_b2_test.json",
+    "lg2": EVAL_DIR / "runs" / "20261207-1937_lg_test.json",   # 그래프 2판 (거른 후보 전부)
+    "lg3": EVAL_DIR / "runs" / "20261207-1940_lg_test.json",   # 그래프 3판 (임베딩 상위 15곳)
+}
+RUN_SETS = {
+    1: (RUN_FILES, RUN_RESULT_FILE),
+    2: (RUN_FILES_SET2, JUDGE_DIR / f"set2_judge_p{PROMPT_VERSION}.json"),
+}
 SCORE_KEYS = list(RUBRIC["scores"])
 FLAG_KEYS = list(RUBRIC["flags"])
 
@@ -148,10 +161,10 @@ def calibrate() -> None:
             print(f"  {k}: {v}")
 
 
-def summarize(results: dict) -> dict:
+def summarize(results: dict, run_files: dict[str, Path] = RUN_FILES) -> dict:
     """방법별 평균. 대조 결과에 따라 경험 유사도·적합성만 주 지표로 쓴다 (적합성은 상대 비교만)."""
     out = {}
-    for method in RUN_FILES:
+    for method in run_files:
         rows = [r for r in results.values() if r["method"] == method]
         if not rows:
             continue
@@ -162,21 +175,25 @@ def summarize(results: dict) -> dict:
     return out
 
 
-def run(methods: list[str], token_budget: int, limit: int | None) -> None:
+def run(methods: list[str], token_budget: int, limit: int | None, eval_set: int = 1) -> None:
     """기준선 결과의 유효 추천을 모두 채점한다. 이미 채점한 건은 건너뛰어 여러 날에 나눠 돌릴 수 있다.
 
     - 대상은 유효 추천(auto.valid)만: 데이터에 없거나 실내·거리 조건을 어긴 추천은 자동 지표가 이미 잡았고,
       지어낸 장소는 설명글이 없어 사실 오류를 볼 수도 없다.
     - token_budget: 이번 실행에서 쓸 토큰 상한. 하루 무료 한도(gpt-5.4 25만)를 넘지 않게 끊는다.
     """
+    run_files, result_file = RUN_SETS[eval_set]
+    missing = [m for m in methods if m not in run_files]
+    if missing:
+        raise SystemExit(f"평가 세트 {eval_set}에 {missing} 측정 파일이 없다 (judge.RUN_FILES_SET2)")
     places = {p["contentid"]: p for p in _read_json(PLACES_FILE, {})["places"]}
     scenarios = {s["id"]: s for s in json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))["scenarios"]}
-    saved = json.loads(RUN_RESULT_FILE.read_text(encoding="utf-8")) if RUN_RESULT_FILE.exists() else {}
+    saved = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else {}
     results = saved.get("results", {})
 
     todo = []
     for method in methods:
-        doc = json.loads(RUN_FILES[method].read_text(encoding="utf-8"))
+        doc = json.loads(run_files[method].read_text(encoding="utf-8"))
         for c in doc["calls"]:
             for i, r in enumerate(c.get("recs", [])):
                 key = f"{method}:{c['scenario']}:r{c['repeat']}:{i}"
@@ -191,10 +208,11 @@ def run(methods: list[str], token_budget: int, limit: int | None) -> None:
     used = 0
 
     def save() -> None:
-        RUN_RESULT_FILE.write_text(json.dumps({
+        result_file.write_text(json.dumps({
             "meta": {"model": MODEL, "rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION,
-                     "runs": {k: v.name for k, v in RUN_FILES.items()}, "system_prompt": sys_prompt},
-            "summary": summarize(results), "results": results,
+                     "eval_set": eval_set,
+                     "runs": {k: v.name for k, v in run_files.items()}, "system_prompt": sys_prompt},
+            "summary": summarize(results, run_files), "results": results,
         }, ensure_ascii=False, indent=1), encoding="utf-8")
 
     for n, (key, it) in enumerate(todo, 1):
@@ -214,22 +232,25 @@ def run(methods: list[str], token_budget: int, limit: int | None) -> None:
         if n % 10 == 0:
             save()
     save()
-    print(f"\n저장: {RUN_RESULT_FILE}  (이번 실행 토큰 {used:,})")
-    for method, s in summarize(results).items():
+    print(f"\n저장: {result_file}  (이번 실행 토큰 {used:,})")
+    for method, s in summarize(results, run_files).items():
         print(f"  {method}: {s}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="LLM 심판")
     parser.add_argument("--calibrate", action="store_true", help="대조 20건 채점 후 사람 점수와 비교")
-    parser.add_argument("--run", nargs="+", choices=list(RUN_FILES), help="기준선 결과의 유효 추천 전체 채점 (예: --run b0 b1)")
+    parser.add_argument("--run", nargs="+", choices=sorted(set(RUN_FILES) | {"lg3"}),
+                        help="기준선 결과의 유효 추천 전체 채점 (예: --run b0 b1)")
+    parser.add_argument("--set", type=int, choices=sorted(RUN_SETS), default=1, dest="eval_set",
+                        help="평가 세트 판. 2 = 12-07 다시 잰 결과 (결과 파일도 따로)")
     parser.add_argument("--token-budget", type=int, default=200_000, help="이번 실행 토큰 상한 (기본 20만)")
     parser.add_argument("--limit", type=int, help="이번 실행에서 채점할 최대 건수 (시험용)")
     args = parser.parse_args()
     if args.calibrate:
         calibrate()
     elif args.run:
-        run(args.run, args.token_budget, args.limit)
+        run(args.run, args.token_budget, args.limit, args.eval_set)
     else:
         parser.error("--calibrate 또는 --run 중 하나를 준다")
 
