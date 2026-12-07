@@ -84,6 +84,10 @@ dependencies {
     implementation(libs.maps.compose)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
+    // 비 예보 확인을 주기적으로 (12-07). Worker에 Hilt로 의존성을 넣으려면 hilt-work + androidx.hilt 컴파일러
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

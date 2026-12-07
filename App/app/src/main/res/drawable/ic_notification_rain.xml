@@ -1,0 +1,10 @@
+<!-- 비 예보 알림 아이콘 (우산). 알림 작은 아이콘은 한 가지 색 모양만 쓰인다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12h9v7c0,0.55 -0.45,1 -1,1s-1,-0.45 -1,-1h-2c0,1.66 1.34,3 3,3s3,-1.34 3,-3v-7h9C22,6.48 17.52,2 12,2z" />
+</vector>
