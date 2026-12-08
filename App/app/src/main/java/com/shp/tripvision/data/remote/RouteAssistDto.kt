@@ -2,6 +2,7 @@ package com.shp.tripvision.data.remote
 
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
+import com.shp.tripvision.data.model.WeatherAlert
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -20,10 +21,13 @@ data class StopRainDto(
     @SerialName("forecast_available") val forecastAvailable: Boolean,
     val rain: Boolean,
     val pty: String?,
-    val pop: Int?
+    val pop: Int?,
+    val tmp: Double? = null,                //기온(°C)
+    val alerts: List<String> = emptyList()  //rain / snow / heat / cold
 )
 
-fun RouteStop.toDto(): StopDto = StopDto(stopId = id, contentId = place.contentId, visitAt = visitAt.toString())
+fun RouteStop.toDto(): StopDto =
+    StopDto(stopId = id, contentId = place.contentId, visitAt = visitAt.toString())
 
 @Serializable
 data class WeatherRequestDto(val stops: List<StopDto>)
@@ -37,5 +41,7 @@ fun StopRainDto.toModel(): StopWeather = StopWeather(
     isRain = rain,
     precipitation = pty,
     probability = pop,
+    temperature = tmp,
+    alerts = alerts.mapNotNull(WeatherAlert::fromCode).toSet(),
     isOutdoor = indoor == "outdoor" || indoor == "mixed"
 )

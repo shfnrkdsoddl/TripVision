@@ -36,7 +36,7 @@ class RainCheckWorker @AssistedInject constructor(
                 if (upcoming.isEmpty()) continue
                 val weather = weatherRepository.checkRain(upcoming)
                 val rainy = upcoming.filter { stop ->
-                    weather[stop.id]?.let { it.forecastAvailable && it.isRain && it.isOutdoor } == true
+                    weather[stop.id]?.isWarning == true
                 }
                 //이미 알린 장소는 빼고, 새로 비 예보가 생긴 장소가 있을 때만 알린다
                 val fresh = rainAlertLog.filterNotNotified(rainy)

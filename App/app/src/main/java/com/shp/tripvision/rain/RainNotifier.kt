@@ -1,5 +1,6 @@
 package com.shp.tripvision.rain
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -14,6 +15,7 @@ import com.shp.tripvision.data.model.Route
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
 import com.shp.tripvision.navigation.ROUTE_DEEP_LINK
+import com.shp.tripvision.ui.util.alertSummary
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
 
@@ -29,6 +31,8 @@ object RainNotifier {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
+    //권한은 함수 첫 줄의 needsNotificationPermission으로 확인한다. Lint는 다른 함수 안의 확인을 따라가지 못해 경고만 끈다
+    @SuppressLint("MissingPermission")
     fun notify(
         context: Context,
         route: Route,
@@ -39,9 +43,7 @@ object RainNotifier {
         //Android 13+는 사용자가 허용해야 알림을 보낼 수 있다. 허용 전이면 보내지 않고 false
         //(false면 알린 것으로 기록하지 않아, 나중에 허용하면 그때 알린다)
         if (needsNotificationPermission(context)) return false
-        val detail = listOfNotNull(
-            weather.precipitation,
-            weather.probability?.let { "강수확률 $it%" }).joinToString ( ", " )
+        val detail = weather.alertSummary()
         val more = if (rainyCount > 1) " 외 ${rainyCount - 1}곳" else ""
         val text = "${
             stop.visitAt.toLocalDate().toShortDate()
@@ -56,7 +58,7 @@ object RainNotifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_rain)
-            .setContentTitle("비 예보: ${route.title}")
+            .setContentTitle("날씨 경고: ${route.title}")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(openRoute)

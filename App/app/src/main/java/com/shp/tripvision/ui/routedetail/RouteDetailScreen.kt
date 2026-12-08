@@ -41,6 +41,7 @@ import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
 import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
+import com.shp.tripvision.ui.util.alertSummary
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
 import java.time.LocalDate
@@ -150,8 +151,8 @@ private fun RouteDays(
         }
         val stops = days.getOrNull(dayIndex)?.second.orEmpty()
         val context = LocalContext.current
-        val rainyStop = stops.firstOrNull { stop ->
-            weather.byStop[stop.id]?.let { it.isRain && it.isOutdoor } == true
+        val warningStop = stops.firstOrNull { stop ->
+            weather.byStop[stop.id]?.isWarning == true
         }
         RouteMap(
             stops = stops,
@@ -161,12 +162,12 @@ private fun RouteDays(
                 .padding(16.dp)
         )
         LazyColumn {
-            if (rainyStop != null) {
-                item(key = "rain-banner") {
-                    RainBanner(
-                        stop = rainyStop,
-                        weather = weather.byStop.getValue(rainyStop.id),
-                        onRecommendClick = { onRecommendClick(rainyStop) }
+            if (warningStop != null) {
+                item(key = "weather-banner") {
+                    WeatherBanner(
+                        stop = warningStop,
+                        weather = weather.byStop.getValue(warningStop.id),
+                        onRecommendClick = { onRecommendClick(warningStop) }
                     )
                 }
             }
@@ -208,7 +209,7 @@ private fun StopItem(
     weather: StopWeather?,
     onChangeClick: () -> Unit
 ) {
-    val isRainWarning = weather != null && weather.isRain && weather.isOutdoor
+    val isWarning = weather?.isWarning == true
     ListItem(
         headlineContent = { Text("$number. ${stop.visitAt.toTime()} ${stop.place.title}") },
         supportingContent = {
@@ -217,7 +218,7 @@ private fun StopItem(
                     stop.place.contentType.label,
                     weather?.label()
                 ).joinToString(" · "),
-                color = if (isRainWarning) MaterialTheme.colorScheme.error else Color.Unspecified
+                color = if (isWarning) MaterialTheme.colorScheme.error else Color.Unspecified
             )
         },
         trailingContent = {
@@ -228,12 +229,12 @@ private fun StopItem(
 
 private fun StopWeather.label(): String? {
     if (!forecastAvailable) return null
-    val pop = probability?.let { "$it%" }.orEmpty()
-    return if (isRain) "${precipitation?.takeIf { it != "없음" } ?: "비"} $pop".trim() else "강수 $pop".trim()
+    if (alerts.isNotEmpty()) return alertSummary()
+    return "강수 ${probability?.let { "$it%" }.orEmpty()}".trim()
 }
 
 @Composable
-private fun RainBanner(stop: RouteStop, weather: StopWeather, onRecommendClick: () -> Unit) {
+private fun WeatherBanner(stop: RouteStop, weather: StopWeather, onRecommendClick: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.inverseSurface,
@@ -247,19 +248,12 @@ private fun RainBanner(stop: RouteStop, weather: StopWeather, onRecommendClick: 
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text("비 예보", style = MaterialTheme.typography.labelMedium)
+            Text("날씨 경고", style = MaterialTheme.typography.labelMedium)
             Text(
-                "${stop.visitAt.toTime()} ${stop.place.title}에 비 예보",
+                "${stop.visitAt.toTime()} ${stop.place.title}에 ${weather.alertSummary()} 예보",
                 style = MaterialTheme.typography.titleMedium
             )
-            Text(
-                listOfNotNull(
-                    weather.probability?.let { "강수확률 $it%" },
-                    weather.precipitation?.takeIf { it != "없음" }?.let { "강수형태 $it" },
-                    "야외 장소"
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall
-            )
+            Text("야외 장소", style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = onRecommendClick,
                 colors = ButtonDefaults.buttonColors(
