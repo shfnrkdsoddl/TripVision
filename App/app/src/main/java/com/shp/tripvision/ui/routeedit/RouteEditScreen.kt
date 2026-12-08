@@ -1,5 +1,8 @@
 package com.shp.tripvision.ui.routeedit
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,12 +41,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shp.tripvision.R
 import com.shp.tripvision.data.model.RouteStop
+import com.shp.tripvision.rain.needsNotificationPermission
 import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.toMonthDay
@@ -97,6 +102,13 @@ private fun RouteEditContent(
 ) {
     var showStartDateDialog by rememberSaveable { mutableStateOf(false) }
 
+    //비 예보 알림 권한은 경로를 저장할 때 묻는다: 경로가 생겨야 알림이 의미가 있어 "왜 필요한지"가 분명한 순간이다 (12-07 결정)
+    //허용하든 거절하든 저장은 그대로 한다. 두 번 거절하면 Android가 더 묻지 않고 바로 거절로 돌려준다
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        onSaveClick()
+    }
+
     val listState = rememberLazyListState()
     // 끌고 있는 장소의 날짜. 끄는 동안 다른 날짜의 칸은 끌기 대상에서 뺀다(enabled = false).
     // 뺀 칸은 라이브러리가 자리를 바꿀 후보로 보지 않아, 날짜 경계에서 칸이 튀지 않는다.
@@ -113,7 +125,16 @@ private fun RouteEditContent(
                 title = if (uiState.isNew) "경로 만들기" else "경로 편집",
                 onBackClick = onBackClick,
                 actions = {
-                    TextButton(onClick = onSaveClick, enabled = uiState.canSave) { Text("저장") }
+                    TextButton(
+                        onClick = {
+                            if (needsNotificationPermission(context)) {
+                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                onSaveClick()
+                            }
+                        },
+                        enabled = uiState.canSave
+                    ) { Text("저장") }
                 }
             )
         }

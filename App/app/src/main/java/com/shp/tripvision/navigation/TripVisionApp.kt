@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.shp.tripvision.ui.routedetail.RouteDetailScreen
 import com.shp.tripvision.ui.routeedit.RouteEditScreen
@@ -98,7 +99,10 @@ fun TripVisionApp() {
                         onAddClick = { navController.navigate(RouteEditGraph()) })
                 }
 
-                composable<RouteDetailRoute> {
+                //알림을 누르면 이 화면으로 바로 온다. 뒤로 가면 경로 목록(그래프의 시작 화면)이 나온다
+                composable<RouteDetailRoute>(
+                    deepLinks = listOf(navDeepLink<RouteDetailRoute>(basePath = ROUTE_DEEP_LINK))
+                ) {
                     RouteDetailScreen(
                         onBackClick = { navController.popBackStack() },
                         onEditClick = { routeId -> navController.navigate(RouteEditGraph(routeId)) }
