@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.shp.tripvision.data.repository.RainAlertLog
 import com.shp.tripvision.data.repository.RouteRepository
 import com.shp.tripvision.data.repository.WeatherRepository
 import dagger.assisted.Assisted
@@ -21,12 +22,14 @@ class RainCheckWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val routeRepository: RouteRepository,
     private val weatherRepository: WeatherRepository,
+    private val rainAlertLog: RainAlertLog
 ) : CoroutineWorker(context, params){
 
     override suspend fun doWork(): Result {
         val now = LocalDateTime.now()
         val until = now.plusDays(FORECAST_DAYS)
         return try {
+            rainAlertLog.deletePast(now)
             for (route in routeRepository.getRoutes().first()) {
                 //단기예보는 약 3일 뒤까지만 있어 그 밖의 장소는 묻지 않는다
                 val upcoming = route.stops.filter { it.visitAt.isAfter(now) && it.visitAt.isBefore(until) }
@@ -35,8 +38,11 @@ class RainCheckWorker @AssistedInject constructor(
                 val rainy = upcoming.filter { stop ->
                     weather[stop.id]?.let { it.forecastAvailable && it.isRain && it.isOutdoor } == true
                 }
-                val first = rainy.firstOrNull() ?: continue
-                RainNotifier.notify(applicationContext, route, first, weather.getValue(first.id), rainy.size)
+                //이미 알린 장소는 빼고, 새로 비 예보가 생긴 장소가 있을 때만 알린다
+                val fresh = rainAlertLog.filterNotNotified(rainy)
+                val first = fresh.firstOrNull() ?: continue
+                val sent = RainNotifier.notify(applicationContext, route, first, weather.getValue(first.id), fresh.size)
+                if (sent) rainAlertLog.markNotified(fresh)
             }
             Result.success()
         } catch (e: CancellationException) {

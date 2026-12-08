@@ -2,6 +2,7 @@ package com.shp.tripvision.di
 
 import android.content.Context
 import androidx.room.Room
+import com.shp.tripvision.data.local.NotifiedRainDao
 import com.shp.tripvision.data.local.RouteDao
 import com.shp.tripvision.data.local.SampleRoutesCallback
 import com.shp.tripvision.data.local.TripVisionDatabase
@@ -30,4 +31,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRouteDao(db: TripVisionDatabase): RouteDao = db.routeDao()
+
+    @Provides
+    fun provideNotifiedRainDao(db: TripVisionDatabase): NotifiedRainDao = db.notifiedRainDao()
 }

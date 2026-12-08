@@ -37,14 +37,15 @@ object RainNotifier {
         stop: RouteStop,
         weather: StopWeather,
         rainyCount: Int
-    ) {
-        //Android 13+는 사용자가 허용해야 알림을 보낼 수 있다. 허용 전이면 조용히 건너뛴다
+    ): Boolean {
+        //Android 13+는 사용자가 허용해야 알림을 보낼 수 있다. 허용 전이면 보내지 않고 false
+        //(false면 알린 것으로 기록하지 않아, 나중에 허용하면 그때 알린다)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
-        ) return
+        ) return false
         val detail = listOfNotNull(
             weather.precipitation,
             weather.probability?.let { "강수확률 $it%" }).joinToString ( ", " )
@@ -68,6 +69,7 @@ object RainNotifier {
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(route.id.toInt(), notification)
+        return true
     }
 
 }
