@@ -61,9 +61,10 @@ class FakeKma:
     def forecast(self, nx, ny, now=None):
         self.calls.append((nx, ny))
         by_time = {
-            datetime(2026, 12, 6, 10): {"PTY": "0", "POP": "20"},
-            datetime(2026, 12, 6, 13): {"PTY": "1", "POP": "80"},
-            datetime(2026, 12, 6, 16): {"PTY": "0", "POP": "70"},   # 강수확률이 기준(70)과 같으면 비 예보
+            datetime(2026, 12, 6, 10): {"PTY": "0", "POP": "20", "TMP": "32"},    # 기온이 기준(32)과 같으면 폭염
+            datetime(2026, 12, 6, 13): {"PTY": "1", "POP": "80", "TMP": "12"},
+            datetime(2026, 12, 6, 16): {"PTY": "0", "POP": "70", "TMP": "-5"},    # 강수확률 70 = 기준, 기온 -5 = 한파 기준
+            datetime(2026, 12, 6, 19): {"PTY": "2", "POP": "90", "TMP": "0"},     # 비/눈 → 눈으로 구분
         }
         return Forecast(by_time, ("20261205", "1400"))
 
@@ -268,3 +269,16 @@ def test_예전_DB에_사유_열을_추가한다(tmp_path):
     assert store._conn.execute("PRAGMA user_version").fetchone()[0] == 2
     assert store._conn.execute("SELECT action, reasons FROM feedback").fetchall() == [("reject", None)]
     SqliteFeedbackStore(path)     # 다시 열어도 같은 열을 또 추가하지 않는다
+
+
+def test_비_눈_폭염_한파_경고(client):
+    use_kma()
+    stops = ROUTE + [{"stop_id": 14, "content_id": "rain", "visit_at": "2026-12-06T19:30"}]
+    res = client.post("/weather/rain", json={"stops": stops}).json()
+    by_id = {s["stop_id"]: s for s in res["stops"]}
+    assert by_id[11]["alerts"] == ["heat"] and by_id[11]["tmp"] == 32
+    assert by_id[12]["alerts"] == ["rain"]
+    assert by_id[13]["alerts"] == ["rain", "cold"]
+    assert by_id[14]["alerts"] == ["snow"] and by_id[14]["rain"] is True    # 앞선 앱용 rain 필드는 그대로
+    assert res["heat_threshold"] == 32 and res["cold_threshold"] == -5
+

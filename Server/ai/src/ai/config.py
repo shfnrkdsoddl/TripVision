@@ -14,6 +14,9 @@ class Settings(BaseSettings):
 
     # 비 예보 기준: 강수확률(%)이 이 값 이상이면 비 예보로 본다. (강수형태가 비·눈이면 확률과 관계없이 비 예보)
     rain_pop_threshold: int = 70
+    # 폭염·한파 기준(°C): 방문 시각 기온이 이 값 이상 / 이하면 경고한다 (2021 원본과 같은 기준)
+    heat_tmp_threshold: float = 32
+    cold_tmp_threshold: float = -5
 
     # LLM (OpenAI). 키는 .env에만 둔다.
     # 개발·평가용: 데이터 공유를 켠 프로젝트의 키 (공개 관광 정보와 직접 만든 평가 경로만 보낸다, 무료 한도)

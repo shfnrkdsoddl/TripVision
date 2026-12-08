@@ -3,6 +3,7 @@
 - 위경도 → 기상청 격자(nx, ny) 변환: 기상청이 공개한 람베르트 정각원추도법(LCC) 계산식.
 - 장소 방문 시각의 예보로 '비 예보'인지 판단: 강수형태(PTY)가 비·비/눈·눈·소나기이거나
   강수확률(POP)이 기준값(기본 70%) 이상. (2021 원본과 같은 기준)
+- 같은 응답의 기온(TMP)도 함께 읽는다. 폭염·한파 판단은 weather_service가 한다 (12-08).
 
 실행해 보기 (Server/ai 에서):
     uv run python -m ai.kma             # 부산 시청 기준 앞으로의 비 예보 시각 출력
@@ -19,6 +20,7 @@ URL = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
 # 강수형태(PTY) 코드 (단기예보): 0 없음, 1 비, 2 비/눈, 3 눈, 4 소나기
 PTY_NAMES = {0: "없음", 1: "비", 2: "비/눈", 3: "눈", 4: "소나기"}
 RAIN_PTY = {1, 2, 3, 4}
+SNOW_PTY = {2, 3}   # 비/눈, 눈 → 경고에서는 '눈'으로 구분한다
 
 # 단기예보 발표 시각. 발표 후 약 10분 뒤부터 조회된다.
 BASE_HOURS = (2, 5, 8, 11, 14, 17, 20, 23)
@@ -67,6 +69,7 @@ class RainCheck:
     is_rain: bool
     pty: int | None
     pop: int | None
+    tmp: float | None = None   # 기온(°C). 1시간 기온 TMP
 
     def describe(self) -> str:
         pty = PTY_NAMES.get(self.pty, "?") if self.pty is not None else "-"
@@ -100,8 +103,9 @@ class Forecast:
             return None
         pty = int(items["PTY"]) if "PTY" in items else None
         pop = int(items["POP"]) if "POP" in items else None
+        tmp = float(items["TMP"]) if "TMP" in items else None
         is_rain = (pty in RAIN_PTY) or (pop is not None and pop >= pop_threshold)
-        return RainCheck(hour, is_rain, pty, pop)
+        return RainCheck(hour, is_rain, pty, pop, tmp)
 
 
 class KmaClient:

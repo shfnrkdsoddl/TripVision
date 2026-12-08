@@ -37,7 +37,8 @@ async def lifespan(app: FastAPI):
         logger.warning("OPENAI_API_KEY_APP가 없다. POST /recommend는 503을 돌려준다.")
     app.state.weather = None
     if settings.kma_api_key:
-        app.state.weather = WeatherChecker(KmaClient(settings.kma_api_key), app.state.places, settings.rain_pop_threshold)
+        app.state.weather = WeatherChecker(KmaClient(settings.kma_api_key), app.state.places, settings.rain_pop_threshold,
+                                           settings.heat_tmp_threshold, settings.cold_tmp_threshold)
     else:
         logger.warning("KMA_API_KEY가 없다. POST /weather/rain은 503을 돌려준다.")
     app.state.feedback = SqliteFeedbackStore(settings.feedback_db_path)
@@ -280,11 +281,17 @@ class StopRain(BaseModel):
     rain: bool = Field(description="강수형태가 비·눈이거나 강수확률이 기준 이상")
     pty: str | None = Field(description="강수형태: 없음 / 비 / 비/눈 / 눈 / 소나기")
     pop: int | None = Field(description="강수확률(%)")
+    tmp: float | None = Field(description="기온(°C)")
+    alerts: list[Literal["rain", "snow", "heat", "cold"]] = Field(
+        description="경고: rain 비(비·소나기 또는 강수확률 기준 이상), snow 눈(눈·비/눈), heat 기온 기준 이상, cold 기온 기준 이하. "
+                    "실내 여부와 상관없이 준다(실내 장소는 앱이 경고하지 않음)")
 
 
 class WeatherResponse(BaseModel):
     base_time: datetime | None = Field(description="기상청 예보 발표 시각")
     pop_threshold: int
+    heat_threshold: float
+    cold_threshold: float
     stops: list[StopRain]
 
 
@@ -294,7 +301,9 @@ class WeatherResponse(BaseModel):
                503: {"description": "기상청 키 없음"}},
 )
 def weather_rain(req: WeatherRequest, weather: Annotated[WeatherChecker, Depends(get_weather)]) -> WeatherResponse:
-    """경로 장소별로 방문 시각의 비 예보를 확인한다. 앱이 주기적으로(WorkManager) 부른다."""
+    """경로 장소별로 방문 시각의 날씨 경고(비·눈·폭염·한파)를 확인한다. 앱이 주기적으로(WorkManager) 부른다.
+
+    주소에 rain이 남은 것은 앞선 앱과의 호환 때문이다 (경고 확장 12-08)."""
     try:
         return WeatherResponse(**weather.check([s.to_input() for s in req.stops]))
     except RequestError as e:
