@@ -33,3 +33,6 @@ captures/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# 포트폴리오 대화용 요약 (개인용, 커밋하지 않음)
+docs/portfolio-brief.md
