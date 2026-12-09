@@ -1,5 +1,6 @@
 package com.shp.tripvision.di
 
+import com.shp.tripvision.data.repository.DataStoreSettingsRepository
 import com.shp.tripvision.data.repository.PlaceRepository
 import com.shp.tripvision.data.repository.RainAlertLog
 import com.shp.tripvision.data.repository.RecommendRepository
@@ -9,6 +10,7 @@ import com.shp.tripvision.data.repository.RemoteWeatherRepository
 import com.shp.tripvision.data.repository.RoomRainAlertLog
 import com.shp.tripvision.data.repository.RoomRouteRepository
 import com.shp.tripvision.data.repository.RouteRepository
+import com.shp.tripvision.data.repository.SettingsRepository
 import com.shp.tripvision.data.repository.WeatherRepository
 import dagger.Binds
 import dagger.Module
@@ -38,4 +40,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindRainAlertLog(impl: RoomRainAlertLog): RainAlertLog
+
+    @Binds
+    @Singleton
+    abstract fun bindSettingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
 }
