@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -26,11 +28,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shp.tripvision.data.model.Alternative
 import com.shp.tripvision.data.model.RejectReason
 import com.shp.tripvision.data.model.RouteStop
+import com.shp.tripvision.ui.component.PlaceImage
 import com.shp.tripvision.ui.util.toTime
 import java.util.Locale
 
@@ -157,24 +161,71 @@ private fun ColumnScope.RejectReasonContent(onSubmit: (Set<RejectReason>, String
 @Composable
 private fun AlternativeCard(alt: Alternative, onApply: () -> Unit) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        PlaceImage(
+            url = alt.place.image,
+            fallbackText = alt.place.title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(120.dp)
+        )
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(alt.place.title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                listOf(
-                    alt.place.contentType.label,
-                    if (alt.isIndoor) "실내" else "일부 실내",
-                    "${alt.distanceKm.km()}km",
-                    "동선 ${if (alt.detourKm >= 0) "+" else ""}${alt.detourKm.km()}km",
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            //판단에 쓰는 숫자, 조건은 태그로, 왜 비슷한지는 본문으로 나눈다
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                InfoTag(
+                    text = alt.place.contentType.label,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if(alt.isIndoor) {
+                    InfoTag(
+                        text = "실내",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                } else {
+                    InfoTag(
+                        text = "일부 실내",
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+                InfoTag(
+                    text = "${alt.distanceKm.km()}km",
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                InfoTag(
+                    text = "동선 ${if (alt.detourKm >= 0) "+" else ""}${alt.detourKm.km()}km",
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
             Text(alt.reason, style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onApply, modifier = Modifier.fillMaxWidth()) { Text("이걸로 바꾸기") }
         }
+    }
+}
+
+//누를 수 없는 정보 표시용 작은 태그. Material 칩은 누르는 부품이라 쓰지 않는다
+@Composable
+private fun InfoTag(text: String, containerColor: Color, contentColor: Color) {
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        shape = MaterialTheme.shapes.small
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
 
