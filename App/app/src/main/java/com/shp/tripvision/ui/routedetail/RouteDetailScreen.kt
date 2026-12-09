@@ -1,26 +1,30 @@
 package com.shp.tripvision.ui.routedetail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,8 +34,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -39,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shp.tripvision.data.model.Route
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
+import com.shp.tripvision.ui.component.PlaceImage
 import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.alertSummary
@@ -154,14 +162,17 @@ private fun RouteDays(
         val warningStop = stops.firstOrNull { stop ->
             weather.byStop[stop.id]?.isWarning == true
         }
-        RouteMap(
-            stops = stops,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-                .padding(16.dp)
-        )
+        //지도도 목록의 첫 항목으로 넣어 페이지 전체가 함께 스크롤되게 한다 (장소가 많은 날 목록이 답답하지 않게)
         LazyColumn {
+            item(key = "map") {
+                RouteMap(
+                    stops = stops,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .padding(16.dp)
+                )
+            }
             if (warningStop != null) {
                 item(key = "weather-banner") {
                     WeatherBanner(
@@ -182,49 +193,158 @@ private fun RouteDays(
                 }
             }
             itemsIndexed(stops, key = { _, stop -> stop.id }) { index, stop ->
-                if (index > 0) {
-                    val prev = stops[index - 1]
-                    TextButton(
-                        onClick = { openNaverTransitRoute(context, prev.place, stop.place) },
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    ) {
-                        Text("↓ 길찾기 (네이버 지도)")
+                val next = stops.getOrNull(index + 1)
+                TimelineStop(
+                    number = index + 1,
+                    stop = stop,
+                    weather = weather.byStop[stop.id],
+                    isFirst = index == 0,
+                    isLast = next == null,
+                    onChangeClick = { onRecommendClick(stop) },
+                    onDirectionsClick = next?.let {
+                        {
+                            openNaverTransitRoute(
+                                context,
+                                stop.place,
+                                it.place
+                            )
+                        }
                     }
-                }
-                StopItem(
-                    index + 1,
-                    stop,
-                    weather.byStop[stop.id],
-                    onChangeClick = { onRecommendClick(stop) })
-                HorizontalDivider()
+                )
             }
         }
     }
 }
 
+//타임라인 치수. 세로선 x 위치와 번호 원 위치를 계산할 때 같이 쓴다
+private val TimeWidth = 52.dp
+private val RailWidth = 36.dp
+private val PinSize = 26.dp
+private val PinTop = 14.dp
+
 @Composable
-private fun StopItem(
+private fun TimelineStop(
     number: Int,
     stop: RouteStop,
     weather: StopWeather?,
-    onChangeClick: () -> Unit
+    isFirst: Boolean,
+    isLast: Boolean,
+    onChangeClick: () -> Unit,
+    onDirectionsClick: (() -> Unit)?
 ) {
-    val isWarning = weather?.isWarning == true
-    ListItem(
-        headlineContent = { Text("$number. ${stop.visitAt.toTime()} ${stop.place.title}") },
-        supportingContent = {
-            Text(
-                text = listOfNotNull(
-                    stop.place.contentType.label,
-                    weather?.label()
-                ).joinToString(" · "),
-                color = if (isWarning) MaterialTheme.colorScheme.error else Color.Unspecified
-            )
-        },
-        trailingContent = {
-            TextButton(onClick = onChangeClick) { Text("바꾸기") }
+    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .drawBehind {
+                val x = (TimeWidth + RailWidth / 2).toPx()
+                val pinCenter = (PinTop + PinSize / 2).toPx()
+                val top = if (isFirst) pinCenter else 0f
+                val bottom = if (isLast) pinCenter else size.height
+                drawLine(lineColor, Offset(x, top), Offset(x, bottom), strokeWidth = 2.dp.toPx())
+            }
+    ) {
+        Text(
+            text = stop.visitAt.toTime(),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .width(TimeWidth)
+                .padding(top = PinTop + 4.dp)
+        )
+        Box(
+            modifier = Modifier
+                .width(RailWidth)
+                .padding(top = PinTop),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(PinSize)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "$number",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
         }
-    )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = 8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PlaceImage(
+                    url = stop.place.image,
+                    fallbackText = stop.place.title,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stop.place.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stop.place.contentType.label,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        WeatherTag(weather)
+                    }
+                }
+                TextButton(onClick = onChangeClick) { Text("바꾸기") }
+            }
+            if (onDirectionsClick != null) {
+                TextButton(onClick = onDirectionsClick) {
+                    Text("길찾기 ›", style = MaterialTheme.typography.labelMedium)
+                }
+            } else {
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+
+//경고(비·눈·폭염·한파)면 빨간 칩, 아니면 강수확률을 회색 글자로
+@Composable
+private fun WeatherTag(weather: StopWeather?) {
+    val label = weather?.label() ?: return
+    if (weather.isWarning) {
+        Surface(
+            color = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            shape = MaterialTheme.shapes.small
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
+    } else {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 private fun StopWeather.label(): String? {
