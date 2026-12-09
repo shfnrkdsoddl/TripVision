@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shp.tripvision.data.model.Route
+import com.shp.tripvision.ui.component.PlaceImage
 import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.toDay
@@ -105,7 +106,15 @@ private fun RouteListContent(
 
 @Composable
 private fun RouteCard(route: Route, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    //ElevatedCard 기본 바탕은 surfaceContainerLow(라이트에서 흰색)라 바탕(Sea99)과 구분되고 그림자도 생긴다
+    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        PlaceImage(
+            url = route.coverImage(),
+            fallbackText = route.title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+        )
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -119,6 +128,10 @@ private fun RouteCard(route: Route, onClick: () -> Unit) {
         }
     }
 }
+
+//방문 순서대로 보며 사진이 있는 첫 장소의 사진. 식당처럼 사진이 없는 장소는 건너뛴다
+private fun Route.coverImage(): String? =
+    stops.sortedBy { it.visitAt }.firstNotNullOfOrNull { it.place.image }
 
 private fun Route.summary(): String {
     val end = stops.maxOfOrNull { it.visitAt.toLocalDate() } ?: startDate
