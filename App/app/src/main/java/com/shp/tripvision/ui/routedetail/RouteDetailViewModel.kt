@@ -19,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -91,6 +93,11 @@ class RouteDetailViewModel @Inject constructor(
 
     private val recommendState = MutableStateFlow<RecommendState>(RecommendState.Hidden)
     private var recommendJob: Job? = null
+
+    //스낵바처럼 한 번만 보여 줄 메시지. StateFlow는 마지막 값을 다시 내보내서 화면 회전 때 같은 메시지가 또 뜬다
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
+
     val uiState: StateFlow<RouteDetailUiState> =
         combine(route, weather, recommendState) { route, weather, recommend ->
             RouteDetailUiState(
@@ -157,6 +164,10 @@ class RouteDetailViewModel @Inject constructor(
         val loaded = recommendState.value as? RecommendState.Loaded
         recommendState.value = RecommendState.Hidden
         loaded?.let { sendFeedback { recommendRepository.reject(it.result, reasons, reasonText) } }
+        //사유를 골라 보냈을 때만 인사한다. 건너뛰기·시트 닫기는 사유가 비어 있다
+        if (reasons.isNotEmpty()) {
+            _messages.trySend("의견 감사합니다. 추천 알고리즘 개선에 반영됩니다.")
+        }
     }
 
     //피드백 전송 실패는 사용자에게 알리지 않는다. 경로 변경은 피드백 전송에 실패하더라도 저장됨.

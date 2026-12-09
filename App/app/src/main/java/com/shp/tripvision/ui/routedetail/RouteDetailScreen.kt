@@ -24,12 +24,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,7 +43,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,7 +51,6 @@ import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
 import com.shp.tripvision.ui.component.PlaceImage
 import com.shp.tripvision.ui.component.TripVisionTopBar
-import com.shp.tripvision.ui.theme.MyApplicationTheme
 import com.shp.tripvision.ui.util.alertSummary
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
@@ -62,8 +64,14 @@ fun RouteDetailScreen(
     onEditClick: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    //ViewModel이 보낸 메시지를 하나씩 받아 스낵바로 보여 준다. showSnackbar는 사라질 때까지 기다린다
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
     RouteDetailContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onBackClick = onBackClick,
         onEditClick = onEditClick,
         onRecommendClick = viewModel::requestRecommendation
@@ -81,11 +89,13 @@ fun RouteDetailScreen(
 @Composable
 private fun RouteDetailContent(
     uiState: RouteDetailUiState,
+    snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onEditClick: (Long) -> Unit,
     onRecommendClick: (RouteStop) -> Unit
 ) {
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TripVisionTopBar(
                 title = uiState.route?.title.orEmpty(),
@@ -384,17 +394,5 @@ private fun WeatherBanner(stop: RouteStop, weather: StopWeather, onRecommendClic
                 Text("대체지 추천 받기")
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun RouteDetailNotFoundPreview() {
-    MyApplicationTheme {
-        RouteDetailContent(
-            RouteDetailUiState(isLoading = false),
-            onBackClick = {},
-            onEditClick = {},
-            onRecommendClick = {})
     }
 }
