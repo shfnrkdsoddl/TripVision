@@ -1,6 +1,8 @@
 package com.shp.tripvision.ui.routedetail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,6 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -172,8 +177,11 @@ private fun RouteDays(
         val warningStop = stops.firstOrNull { stop ->
             weather.byStop[stop.id]?.isWarning == true
         }
+        //지도를 만지는 동안은 목록 스크롤을 끈다.
+        //GoogleMap은 안쪽 Android View라 Compose 중첩 스크롤에 참여하지 못해, 세로 끌기를 LazyColumn이 먼저 가져간다.
+        var touchingMap by remember { mutableStateOf(false) }
         //지도도 목록의 첫 항목으로 넣어 페이지 전체가 함께 스크롤되게 한다 (장소가 많은 날 목록이 답답하지 않게)
-        LazyColumn {
+        LazyColumn(userScrollEnabled = !touchingMap) {
             item(key = "map") {
                 RouteMap(
                     stops = stops,
@@ -181,6 +189,20 @@ private fun RouteDays(
                         .fillMaxWidth()
                         .height(220.dp)
                         .padding(16.dp)
+                        .pointerInput(Unit) {
+                            //Initial 단계에서 보기만 하고 소비하지 않아 지도도 같은 터치를 그대로 받는다
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                touchingMap = true
+                                try {
+                                    do {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    } while (event.changes.any { it.pressed })
+                                } finally {
+                                    touchingMap = false
+                                }
+                            }
+                        }
                 )
             }
             if (warningStop != null) {
