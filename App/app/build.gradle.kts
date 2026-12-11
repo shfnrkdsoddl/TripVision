@@ -31,6 +31,10 @@ android {
 
         // Google 지도 키. Manifest의 ${MAPS_API_KEY}에 들어간다. 키가 없으면 지도만 빈 화면으로 나온다.
         manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
+
+        // AI 서버 앱 키. 서버 .env의 APP_API_KEY와 같은 값 (서버 ai/guard.py가 X-App-Key 헤더로 확인).
+        // 없으면 빈 값: 키를 검사하지 않는 로컬 서버에서만 동작한다.
+        buildConfigField("String", "APP_API_KEY", "\"${localProperties.getProperty("APP_API_KEY", "")}\"")
     }
 
     buildTypes {
