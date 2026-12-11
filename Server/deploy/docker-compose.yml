@@ -1,0 +1,36 @@
+# EC2에서 AI 서버를 띄우는 구성 (Caddy가 HTTPS를 맡고, AI 서버는 바깥에 직접 열지 않는다)
+# 실행: 이 폴더에서 docker compose up -d   (.env, ai.env는 .env.example, ai.env.example을 복사해 채운다)
+# 나중에 Spring API 서버(Server/api)도 여기에 서비스로 더한다
+services:
+  ai:
+    image: ${AI_IMAGE}                 # ECR 이미지 주소:태그 (.env)
+    env_file: ai.env                   # API 키 (이미지에 넣지 않는다)
+    volumes:
+      - ai-var:/app/var                # 피드백·추천 기록 SQLite. 이미지를 바꿔도 남는다
+    expose:
+      - "8000"                         # 같은 네트워크의 Caddy에만 연다 (EC2 바깥에는 열지 않는다)
+    # Caddy가 붙이는 X-Forwarded-For를 믿어 원래 IP로 호출 제한을 센다.
+    # 8000번은 Caddy만 닿을 수 있어 모든 출처를 믿어도 위조될 길이 없다
+    command: ["python", "-m", "uvicorn", "ai.main:app", "--host", "0.0.0.0", "--port", "8000",
+              "--proxy-headers", "--forwarded-allow-ips", "*"]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"                        # 인증서 발급(HTTP 확인)과 https로 넘기기
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}      # 서버 주소 (.env)
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data               # 발급받은 인증서. 지우면 다시 발급받는다 (발급 횟수 제한 주의)
+      - caddy-config:/config
+    depends_on:
+      - ai
+    restart: unless-stopped
+
+volumes:
+  ai-var:
+  caddy-data:
+  caddy-config:

@@ -3,6 +3,8 @@
 .env
 .env.*
 !.env.example
+# 배포 서버(EC2)용 AI 서버 키 파일 (Server/deploy/ai.env)
+ai.env
 local.properties
 
 # ===== 개인용 Claude Code 지침 =====

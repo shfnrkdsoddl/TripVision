@@ -1,0 +1,6 @@
+# 도메인을 적으면 Caddy가 Let's Encrypt 인증서를 자동으로 받고 갱신한다 (HTTPS)
+# Android는 평문(http) 통신을 막으므로 배포 서버는 https여야 한다
+{$SITE_DOMAIN} {
+	encode gzip
+	reverse_proxy ai:8000
+}
