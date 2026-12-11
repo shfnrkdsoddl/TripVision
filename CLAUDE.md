@@ -62,7 +62,8 @@ TripVision/         # 저장소 최상위 (로컬 경로: D:\dev\TripVision)
 ├── App/            # Android Studio 프로젝트 (Kotlin)
 └── Server/
     ├── ai/         # MVP: Python AI 서버 (FastAPI, 이후 LangGraph)
-    └── api/        # (나중에) Spring Boot (Kotlin)
+    ├── api/        # (나중에) Spring Boot (Kotlin)
+    └── deploy/     # EC2 배포 (Docker Compose + Caddy, Session Manager로 배포)
 ```
 - Python 환경 관리는 **uv**를 쓴다 (`pyproject.toml` + `uv.lock`을 커밋). AI 서버를 처음부터 `Server/ai/`에 두는 이유는 나중에 `Server/api/`를 추가할 때 코드를 옮기지 않기 위해서다.
 - **스마트 앱 컨트롤이 켜진 Windows 장치**에서는 uv가 받는 Python 빌드와 `uvicorn.exe` 같은 실행 파일이 서명이 없어 차단된다(os error 4551). 이런 장치에서는 아래처럼 실행한다. 다른 장치에서는 README의 기본 명령(`uv run uvicorn ...`)을 그대로 쓴다.
@@ -185,7 +186,7 @@ OpenAI의 데이터 공유 프로그램(입력·출력을 학습용으로 공유
 - ~~지도 SDK~~ → **Google 지도 + `maps-compose`로 결정 (12-03).** 이동 경로는 번호 핀 + 점선 직선, 실제 길찾기는 외부 지도 앱으로 넘긴다. 이유는 `docs/devlog.md` 12-03, 바꿀 조건은 `docs/backlog.md`
 - ~~날씨 확인 위치~~ → **앱 WorkManager가 주기적으로 서버 `/weather/rain`을 불러 앱이 직접 알림으로 결정 (12-07).** 서버는 상태 없이 그대로, 경로는 기기에만 둔다. 서버 확인 + FCM 푸시는 Spring 서버로 경로를 동기화할 때 다시 본다. 이유는 `docs/devlog.md` 12-07
 - ~~임베딩 모델과 저장 방식~~ → **OpenAI 임베딩 API + numpy 파일 전수 비교로 결정 (12-05).** 스냅샷 장소를 한 번 미리 임베딩하고(요청 때 API 호출 없음), 비교 상대는 분류 코드 규칙. 이유는 `docs/devlog.md` 12-05
-- ~~배포 위치~~ → **AWS EC2 서울 리전 + Docker로 결정 (12-11).** 피드백 SQLite가 유지되는 디스크가 필요하고, 나중에 Spring 서버를 같은 서버에 Docker Compose로 붙인다. 이후 만들 다른 앱(MLB 칼럼 앱)에서도 AWS를 쓸 계획이라 이번에 익힌다. 대안 비교는 `docs/devlog.md` 12-11
+- ~~배포 위치~~ → **AWS EC2 + Docker Compose로 결정·배포 (12-11): `https://tripvision.duckdns.org`.** 피드백 SQLite가 유지되는 디스크가 필요하고, 나중에 Spring 서버를 같은 서버에 Docker Compose로 붙인다. 이후 만들 다른 앱(MLB 칼럼 앱)에서도 AWS를 쓸 계획이라 이번에 익힌다. 서울로 정했지만 새 가입 방식 계정은 리전이 연락처 국가로 정해져 **시드니(`ap-southeast-2`)**에 배포했다(TS-08). 배포 방법은 `Server/deploy/README.md`, 대안 비교는 `docs/devlog.md` 12-11
 
 ### 하지 않는 것
 동행 모집 게시판, 원본 Java 코드 이식
