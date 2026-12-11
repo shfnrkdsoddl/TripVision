@@ -175,3 +175,67 @@ Kotlin 2.3으로 빌드된 마지막 버전 **8.3.1**을 썼다. 버전 카탈�
 - 라이브러리가 "옮겨졌다"고 가정하는 UI에서는, **안 되는 이동을 콜백에서 무시하지 말고 처음부터 대상이 되지 않게** 해야 화면과 데이터가 어긋나지 않는다.
 - 소스를 읽고 추정한 문제는 백로그에 "재현하지 않음"으로 남겨 두고 실제로 재현해 본 뒤 고쳤다. 재현 전에 고쳤다면 효과를 확인할 수 없었다.
 
+
+---
+
+## TS-06. 경로 상세에서 지도를 세로로 끌면 지도가 아니라 페이지가 움직임 (Android View와 Compose 중첩 스크롤)
+
+- **날짜:** 2026-12-11
+- **영역:** App, 경로 상세 화면, Google 지도(`maps-compose` 8.3.1)
+
+### 증상
+경로 상세 화면의 지도를 위아래로 끌면 지도가 움직이지 않고 페이지가 스크롤됐다. 가로로 끌면 지도가 정상적으로 움직였다. 오류나 경고는 없었다. 12-09에 지도를 목록(`LazyColumn`)의 첫 항목으로 옮긴 뒤 생긴 문제다.
+
+### 원인
+`GoogleMap`은 Compose 안에 들어간 **Android View**(`AndroidView`)다. Compose의 스크롤 부품끼리는 중첩 스크롤로 몸짓을 나눠 쓰지만, Android View인 지도는 여기에 참여하지 못한다. 그래서 세로 몸짓은 바깥의 `LazyColumn`이 먼저 가져간다. `LazyColumn`은 세로 스크롤만 하므로 가로 몸짓은 가져가지 않고, 가로는 지도로 간다.
+
+### 확인 방법
+- adb로 지도 위에서 같은 거리를 끌고, 끌기 전후 스크린샷과 화면 구성(지도의 화면 위치)을 비교했다.
+
+| 시험 ("부산 1박 2일" 1일차) | 지도 | 페이지 |
+|---|---|---|
+| 가로 500px | 움직임 | 그대로 |
+| 세로 300px, 2초 | **그대로** | 44px 스크롤 |
+
+- 이 날은 내용이 짧아 페이지가 최대 44px만 스크롤된다. 그런데도 남은 끌기가 지도로 가지 않았다. 목록이 몸짓을 통째로 가져갔다는 뜻이다.
+- 지도 코드(`RouteMap.kt`)와 상세 화면에는 터치를 따로 처리하는 코드가 없었다.
+
+### 해결
+지도를 만지는 동안 목록 스크롤을 끈다.
+
+```kotlin
+var touchingMap by remember { mutableStateOf(false) }
+LazyColumn(userScrollEnabled = !touchingMap) {
+    item(key = "map") {
+        RouteMap(
+            stops = stops,
+            modifier = Modifier
+                // ...
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        touchingMap = true
+                        try {
+                            do {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                            } while (event.changes.any { it.pressed })
+                        } finally {
+                            touchingMap = false
+                        }
+                    }
+                }
+        )
+    }
+}
+```
+
+- `PointerEventPass.Initial`은 부모가 자식보다 먼저 이벤트를 보는 단계다. 여기서 **보기만 하고 소비하지 않으므로** 지도도 같은 터치를 그대로 받는다.
+- `try/finally`로 감싸서 몸짓이 취소돼도 목록 스크롤이 꺼진 채 남지 않는다.
+- 실험 단계 API인 `pointerInteropFilter` 대신 Compose 기본 몸짓 API를 썼다.
+
+수정 후 지도 위에서 세로로 끌면(느리게·빠르게 모두) 지도가 움직이고 페이지는 그대로였다. 지도 밖에서 끌면 페이지가 스크롤됐다. 대신 지도 위에서 시작한 세로 끌기로는 페이지를 내릴 수 없다(지도 밖을 끌어야 한다).
+
+### 배운 점
+- Compose 안의 Android View(지도, 웹뷰 등)는 **Compose 중첩 스크롤에 참여하지 못한다.** 스크롤 목록 안에 넣을 때는 몸짓을 누가 가져갈지 직접 정해야 한다.
+- 레이아웃을 바꿀 때(12-09: 지도를 목록 안으로) 몸짓 동작도 확인 항목에 넣는다. 화면만 보고는 드러나지 않는다.
+- "지도가 안 움직인다"를 감으로 보지 않고, 같은 거리를 끈 뒤 위치를 숫자(44px)로 비교하니 어느 쪽이 몸짓을 가져갔는지 바로 보였다.
