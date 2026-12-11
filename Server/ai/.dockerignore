@@ -1,0 +1,19 @@
+# 이미지 빌드에 보내지 않을 것
+# API 키: 이미지에 들어가면 이미지를 가진 누구나 꺼낼 수 있다. 실행할 때 --env-file로 준다
+.env
+.env.*
+# PC 전용 가상환경과 로컬 DB (이미지 안에서 따로 만든다)
+.venv
+var
+# 서버 실행에 필요 없는 것: 평가·검수·테스트
+eval
+review
+tests
+.pytest_cache
+**/__pycache__
+# 데이터 중 서버가 읽지 않는 것: 스냅샷 압축, 검수 화면, large 임베딩(그래프 3판은 small만 쓴다)
+data/places_busan_*.zip
+data/*.html
+data/indoor_llm_cache.json
+data/overview_cache.json
+data/embeddings/text-embedding-3-large.*
