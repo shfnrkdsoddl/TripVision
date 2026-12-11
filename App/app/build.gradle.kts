@@ -14,6 +14,11 @@ val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
+/** local.properties의 AI_SERVER_URL(있으면) 또는 기본값. Retrofit이 요구하는 끝의 /를 빠뜨려도 붙여 준다. */
+fun aiServerUrl(default: String): String =
+    (localProperties.getProperty("AI_SERVER_URL")?.trim()?.takeIf { it.isNotEmpty() } ?: default)
+        .let { if (it.endsWith("/")) it else "$it/" }
+
 android {
     namespace = "com.shp.tripvision"
     compileSdk {
@@ -38,13 +43,15 @@ android {
     }
 
     buildTypes {
+        // AI 서버 주소: local.properties의 AI_SERVER_URL이 있으면 그 값을 쓰고(PC 서버 ↔ 배포 서버를 코드 수정 없이 오간다),
+        // 없으면 빌드 종류별 기본값을 쓴다. Retrofit baseUrl이라 끝에 /가 있어야 한다.
         debug {
-            // 개발 PC의 AI 서버. adb reverse tcp:8000 tcp:8000 으로 휴대폰의 요청을 PC로 넘긴다.
-            buildConfigField("String", "AI_SERVER_URL", "\"http://127.0.0.1:8000/\"")
+            // 기본: 개발 PC의 AI 서버. adb reverse tcp:8000 tcp:8000 으로 휴대폰의 요청을 PC로 넘긴다.
+            buildConfigField("String", "AI_SERVER_URL", "\"${aiServerUrl("http://127.0.0.1:8000/")}\"")
         }
         release {
-            // 배포 주소가 정해지면 바꾼다 (6주차)
-            buildConfigField("String", "AI_SERVER_URL", "\"https://tripvision.invalid/\"")
+            // 기본: 배포 서버 주소가 정해지면 바꾼다 (6주차, AWS EC2)
+            buildConfigField("String", "AI_SERVER_URL", "\"${aiServerUrl("https://tripvision.invalid/")}\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
