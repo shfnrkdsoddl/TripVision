@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from ai.collect_places import DATA_DIR, KST
 from ai.config import settings
+from ai.guard import APP_KEY_HEADER, limit_recommend, require_app_key
 from ai.feedback_store import REASON_TEXT_MAX, FeedbackError, FeedbackStore, RejectReason, SqliteFeedbackStore
 from ai.kma import KmaClient, KmaError
 from ai.llm import LlmError, OpenAIResponses
@@ -42,6 +43,8 @@ async def lifespan(app: FastAPI):
     else:
         logger.warning("KMA_API_KEY가 없다. POST /weather/rain은 503을 돌려준다.")
     app.state.feedback = SqliteFeedbackStore(settings.feedback_db_path)
+    if not settings.app_api_key:
+        logger.warning("APP_API_KEY가 없다. %s 헤더를 검사하지 않는다 (로컬 개발용, 배포 서버에는 꼭 넣는다).", APP_KEY_HEADER)
     yield
 
 
@@ -132,7 +135,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/places")
+@app.get("/places", dependencies=[Depends(require_app_key)])
 def search_places(
     places: Places,
     q: Annotated[str, Query(max_length=50, description="장소 이름. 비우면 전체")] = "",
@@ -145,7 +148,8 @@ def search_places(
     return PlaceSearchResult(total=total, items=[PlaceSummary(**_summary(p)) for p in found])
 
 
-@app.get("/places/{content_id}", responses={404: {"description": "없는 장소"}})
+@app.get("/places/{content_id}", responses={404: {"description": "없는 장소"}},
+         dependencies=[Depends(require_app_key)])
 def get_place(content_id: str, places: Places) -> PlaceDetail:
     """장소 하나를 설명글, 실내 여부와 함께 돌려준다."""
     place = places.get(content_id)
@@ -216,6 +220,7 @@ class RecommendResponse(BaseModel):
 
 @app.post(
     "/recommend",
+    dependencies=[Depends(require_app_key), Depends(limit_recommend)],
     responses={422: {"description": "없는 장소, 경로에 없는 rain_stop_id"},
                502: {"description": "LLM 호출 실패"}, 503: {"description": "앱용 OpenAI 키 없음"}},
 )
@@ -255,6 +260,7 @@ FEEDBACK_STATUS = {"not_found": 404, "duplicate": 409, "invalid": 422}
 
 @app.post(
     "/feedback",
+    dependencies=[Depends(require_app_key)],
     status_code=204,
     responses={404: {"description": "없는 recommendation_id"}, 409: {"description": "이미 피드백을 받은 추천"},
                422: {"description": "제안하지 않은 장소를 수락, reject에 content_id, accept에 사유, other 없이 reason_text"}},
@@ -297,6 +303,7 @@ class WeatherResponse(BaseModel):
 
 @app.post(
     "/weather/rain",
+    dependencies=[Depends(require_app_key)],
     responses={422: {"description": "없는 장소"}, 502: {"description": "기상청 호출 실패"},
                503: {"description": "기상청 키 없음"}},
 )

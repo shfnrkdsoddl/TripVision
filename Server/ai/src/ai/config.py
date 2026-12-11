@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     # 비어 있으면 추천 API(POST /recommend)가 503으로 거절한다.
     openai_api_key_app: str = ""
 
+    # 앱 전용 키: 앱이 X-App-Key 헤더로 보내는 값. 비어 있으면(로컬 개발) 검사하지 않는다. 배포 서버에는 꼭 넣는다.
+    app_api_key: str = ""
+    # POST /recommend 호출 제한: 같은 IP에서 1분에, 서버 전체로 하루에(한국 날짜) 받는 최대 횟수
+    recommend_per_minute: int = 5
+    recommend_per_day: int = 100
+
     # 추천 기록·피드백 SQLite 파일 (git 제외). 기본: Server/ai/var/feedback.sqlite3
     feedback_db_path: Path = Path(__file__).resolve().parents[2] / "var" / "feedback.sqlite3"
 

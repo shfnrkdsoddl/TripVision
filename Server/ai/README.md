@@ -56,6 +56,19 @@ uv run python -m ai.embed_places          # text-embedding-3-small, -large 둘 �
 - `POST /recommend`는 `.env`의 **`OPENAI_API_KEY_APP`**(데이터 공유를 켜지 않은 별도 프로젝트 키)만 쓴다. 없으면 503. 사용자 경로가 들어가는 요청이라 개발·평가용 키(`OPENAI_API_KEY`)와 섞지 않는다.
 - `POST /weather/rain`은 `KMA_API_KEY`가 없으면 503. 같은 격자(약 5km)의 장소는 기상청을 한 번만 부른다.
 
+## 앱 키와 호출 제한 (공개 서버용)
+
+공개 주소에 올렸을 때 주소만 알아낸 사람이 API를 부르거나, 내 OpenAI 키로 과금되는 추천을 반복해서 부르지 못하게 한다 (`ai/guard.py`).
+
+| 장치 | 내용 | 설정 (`.env`) |
+|---|---|---|
+| 앱 키 | `/health`를 뺀 앱용 API(`/places`, `/recommend`, `/feedback`, `/weather/rain`)는 `X-App-Key` 헤더가 맞아야 한다. 없거나 틀리면 401 | `APP_API_KEY` (비우면 검사하지 않음: 로컬 개발용) |
+| 추천 호출 제한 | `POST /recommend`만. 같은 IP에서 1분에 5번, 서버 전체로 하루(한국 날짜) 100번까지. 넘으면 429와 `Retry-After` | `RECOMMEND_PER_MINUTE`, `RECOMMEND_PER_DAY` |
+
+- 앱 키는 APK를 뜯으면 꺼낼 수 있는 값이라 완전한 보안이 아니다. 그래서 비용이 드는 추천에는 하루 한도를 함께 건다. 키가 새어 나가도 하루 비용의 상한이 정해지고, OpenAI 대시보드의 월 사용 한도($10)가 두 번째 상한이다.
+- 카운터는 메모리에 있다(서버 하나, 워커 1개). 서버를 다시 시작하면 처음부터 센다.
+- 키를 만들 때: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+
 ## 추천 피드백 저장
 
 추천과 사용자 반응을 SQLite 파일 하나(`var/feedback.sqlite3`, git 제외)에 남긴다. 위치는 `.env`의 `FEEDBACK_DB_PATH`로 바꿀 수 있다.
