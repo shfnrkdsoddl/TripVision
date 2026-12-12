@@ -150,6 +150,9 @@ class RouteDetailViewModel @Inject constructor(
             repository.saveRoute(
                 route.copy(stops = route.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
             )
+            //저장이 끝난 뒤에만 알린다 (저장 실패 처리는 backlog)
+            val name = alternative.place.title
+            _messages.trySend("$name${particleRo(name)} 바꿨습니다")
         }
         loaded?.let { sendFeedback { recommendRepository.accept(it.result, alternative) } }
     }
@@ -188,3 +191,12 @@ class RouteDetailViewModel @Inject constructor(
 
 private fun List<RouteStop>.weatherKey() =
     map { Triple(it.id, it.place.contentId, it.visitAt) }
+
+
+/** "~로/~으로". 받침이 없거나 ㄹ 받침이면 "로", 그 밖의 받침은 "으로". 한글로 끝나지 않으면 "(으)로" */
+internal fun particleRo(word: String): String {
+    val last = word.lastOrNull() ?: return "(으)로"
+    if (last !in '가'..'힣') return "(으)로"
+    val jong = (last - '가') % 28
+    return if (jong == 0 || jong == 8) "로" else "으로"
+}
