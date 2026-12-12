@@ -42,19 +42,35 @@ android {
         buildConfigField("String", "APP_API_KEY", "\"${localProperties.getProperty("APP_API_KEY", "")}\"")
     }
 
+
+    // 업로드 키스토어. 파일은 저장소 밖, 비밀번호는 local.properties(git 제외).
+    // 설정이 없으면(다른 PC 등) release는 서명 없이 만들어진다.
+    signingConfigs {
+        localProperties.getProperty("RELEASE_STORE_FILE")?.let { path ->
+            create("release") {
+                storeFile = file(path)
+                storePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD")
+                keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS")
+                keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         // AI 서버 주소: local.properties의 AI_SERVER_URL이 있으면 그 값을 쓰고(PC 서버 ↔ 배포 서버를 코드 수정 없이 오간다),
         // 없으면 빌드 종류별 기본값을 쓴다. Retrofit baseUrl이라 끝에 /가 있어야 한다.
         debug {
+            applicationIdSuffix = ".debug"
             // 기본: 개발 PC의 AI 서버. adb reverse tcp:8000 tcp:8000 으로 휴대폰의 요청을 PC로 넘긴다.
             buildConfigField("String", "AI_SERVER_URL", "\"${aiServerUrl("http://127.0.0.1:8000/")}\"")
         }
         release {
-            // 기본: 배포 서버 주소가 정해지면 바꾼다 (6주차, AWS EC2)
-            buildConfigField("String", "AI_SERVER_URL", "\"${aiServerUrl("https://tripvision.invalid/")}\"")
+            // 기본: 배포 서버 (12-11, AWS EC2 시드니)
+            buildConfigField("String", "AI_SERVER_URL", "\"${aiServerUrl("https://tripvision.duckdns.org/")}\"")
+            signingConfig = signingConfigs.findByName("release")
+            // 앱 전체에 R8 (축소·최적화·난독화). 12-12에 packageScope(라이브러리만)를 뺐다.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
