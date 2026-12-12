@@ -33,3 +33,7 @@
 
 - AI 서버를 먼저 만들고, 경로 저장 같은 일반 백엔드는 나중에 Spring 서버로 나눈다.
 - API 키는 코드에 넣지 않는다. 앱은 `local.properties`, 서버는 `.env`로 관리한다.
+
+
+https://github.com/user-attachments/assets/9b708c65-d812-4590-a447-c850079613be
+
