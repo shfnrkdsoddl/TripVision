@@ -20,6 +20,7 @@ LLM 호출은 ai.llm의 StructuredLlm으로 한다. LangChain 모델 래퍼를 �
 LangGraph는 상태를 들고 노드 사이를 오가며, 조건에 따라 되돌아가는 흐름만 맡는다.
 """
 import operator
+import time
 from typing import Annotated, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -53,6 +54,11 @@ class RecState(TypedDict, total=False):
     errors: list[str]                              # 가장 최근 verify의 문제 (없으면 통과)
     attempts: int                                  # select를 부른 횟수
     calls: Annotated[list[dict], operator.add]     # LLM 호출 기록. 리듀서(operator.add)로 노드마다 덧붙인다
+    timings: Annotated[list[dict], operator.add]   # 노드 실행마다 {node, ms}. 재시도하면 select·verify가 여러 번 쌓인다
+
+
+def _ms(start: float) -> float:
+    return round((time.perf_counter() - start) * 1000, 1)
 
 
 def lg_candidates(scenario: dict, places: dict[str, dict], labels: dict[str, dict], names: dict[str, str]) -> list[dict]:
@@ -122,21 +128,25 @@ def build_graph(llm: StructuredLlm, places: dict[str, dict], labels: dict[str, d
     embeddings를 주면 3판(유사도 상위 15곳), 없으면 2판(거른 후보 전부)."""
 
     def prepare(state: RecState) -> dict:
+        start = time.perf_counter()
         cands = lg_candidates(state["scenario"], places, labels, names)
         shown = shortlist(state["scenario"], cands, places, embeddings) if embeddings is not None else cands
         return {"candidates": shown, "pool": len(cands), "graph_version": 3 if embeddings is not None else 2,
-                "attempts": 0, "errors": []}
+                "attempts": 0, "errors": [], "timings": [{"node": "prepare", "ms": _ms(start)}]}
 
     def select(state: RecState) -> dict:
+        start = time.perf_counter()
         prompt = user_prompt(state["scenario"], state["candidates"], places, state.get("errors") or [])
         out, usage = llm.structured(MODEL, baseline.SYSTEM_PROMPT, prompt, "alternatives", baseline.SCHEMA_B1)
         return {"picks": out["recommendations"], "attempts": state["attempts"] + 1,
                 "calls": [{"node": "select", "attempt": state["attempts"] + 1, "picks": out["recommendations"],
-                           "usage": usage.to_dict()}]}
+                           "usage": usage.to_dict()}],
+                "timings": [{"node": "select", "ms": _ms(start)}]}
 
     def verify(state: RecState) -> dict:
+        start = time.perf_counter()
         accepted, errors = check(state["picks"], {c["id"] for c in state["candidates"]})
-        return {"accepted": accepted, "errors": errors}
+        return {"accepted": accepted, "errors": errors, "timings": [{"node": "verify", "ms": _ms(start)}]}
 
     def after_verify(state: RecState) -> str:
         """조건부 엣지: 문제가 없거나 시도 횟수를 다 쓰면 끝, 아니면 select로 되돌아간다."""

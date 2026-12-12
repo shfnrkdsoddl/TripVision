@@ -113,6 +113,9 @@ def test_검증에_실패하면_재시도하고_통과한_것만_돌려준다(cl
     body = client.post("/recommend", json={"stops": ROUTE, "rain_stop_id": 12}).json()
     assert [a["content_id"] for a in body["alternatives"]] == ["museum"]
     assert body["meta"]["attempts"] == 3
+    t = body["meta"]["timing_ms"]                                  # 시도마다 select·verify 시간이 하나씩
+    assert len(t["select"]) == len(t["verify"]) == 3
+    assert t["server"] >= t["recommend"] >= t["graph"] >= t["prepare"] + sum(t["select"]) + sum(t["verify"]) - 1
 
 
 def test_방문_시각순으로_정렬해_앞뒤_장소를_정한다(client):

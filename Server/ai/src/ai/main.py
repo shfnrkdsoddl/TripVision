@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from enum import IntEnum
@@ -21,6 +22,13 @@ from ai.similar import EMB_MODELS, EmbeddingIndex
 from ai.weather_service import WeatherChecker
 
 logger = logging.getLogger(__name__)
+# uvicorn은 자기 로거만 설정한다. ai.* 로거에 처리기를 달아야 INFO(추천 시간 기록)가 docker logs에 보인다.
+_ai_logger = logging.getLogger("ai")
+if not _ai_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    _ai_logger.addHandler(_handler)
+    _ai_logger.setLevel(logging.INFO)
 LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
 
 
@@ -201,6 +209,16 @@ class Alternative(BaseModel):
     reason: str
 
 
+class TimingMs(BaseModel):
+    """서버 안에서 걸린 시간(ms). 앱이 잰 전체 시간에서 server를 빼면 네트워크·대기 시간이다."""
+    prepare: float = Field(description="후보 거르기 + 유사도 상위 15곳 (코드)")
+    select: list[float] = Field(description="LLM 선택, 시도마다 하나 (프롬프트 만들기 포함, 대부분 LLM 응답 대기)")
+    verify: list[float] = Field(description="존재 검증, 시도마다 하나 (코드)")
+    graph: float = Field(description="LangGraph 전체")
+    recommend: float = Field(description="요청 변환 + 그래프 + 응답 조립")
+    server: float = Field(description="엔드포인트 전체 (추천 기록 저장 포함, 요청 파싱·키 확인은 제외)")
+
+
 class RecommendMeta(BaseModel):
     candidates: int = Field(description="거른 뒤 남은 후보 수 (실내·혼합, 5km 이내, 경로에 없음, 우회 +3km 이하)")
     shown: int = Field(description="LLM에 준 후보 수. 그래프 3판은 설명글이 비슷한 상위 15곳")
@@ -210,6 +228,7 @@ class RecommendMeta(BaseModel):
     graph_version: int
     input_tokens: int
     output_tokens: int
+    timing_ms: TimingMs
 
 
 class RecommendResponse(BaseModel):
@@ -232,6 +251,7 @@ def recommend(
     평가와 같은 그래프·프롬프트·조건을 쓴다 (docs/eval-design.md "LangGraph 1단계", "2판").
     추천 조건과 결과를 기록하고 recommendation_id를 함께 돌려준다 (대체지가 0곳이어도 기록한다).
     """
+    start = time.perf_counter()
     try:
         result = recommender.recommend([s.to_input() for s in req.stops], req.rain_stop_id)
     except RequestError as e:
@@ -240,6 +260,10 @@ def recommend(
         logger.warning("추천 LLM 실패: %s", e)
         raise HTTPException(status_code=502, detail="추천 모델 호출에 실패했다") from None
     rec_id = feedback.save_recommendation(req.model_dump(mode="json"), result)
+    result["meta"]["timing_ms"]["server"] = round((time.perf_counter() - start) * 1000, 1)
+    t = result["meta"]["timing_ms"]
+    logger.info("추천 %s: server %.0fms (prepare %.0f, select %s, verify %s), 시도 %d", rec_id[:8], t["server"],
+                t["prepare"], t["select"], t["verify"], result["meta"]["attempts"])
     return RecommendResponse(recommendation_id=rec_id, **result)
 
 

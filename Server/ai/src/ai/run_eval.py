@@ -159,7 +159,8 @@ def run_graph(graph, scenario: dict) -> tuple[dict, dict, dict]:
     # candidates = 거른 뒤 전체(1·2판 기록과 같은 뜻), shown = LLM에 준 수(3판은 상위 15곳)
     record = {"attempts": state.get("attempts", 0), "candidates": state.get("pool", len(state["candidates"])),
               "shown": len(state["candidates"]), "graph_version": state.get("graph_version"),
-              "final_errors": state.get("errors", []), "calls": state.get("calls", [])}
+              "final_errors": state.get("errors", []), "calls": state.get("calls", []),
+              "timings": state.get("timings", [])}
     return {"recommendations": state.get("accepted", [])}, usage, record
 
 

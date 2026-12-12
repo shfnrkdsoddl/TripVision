@@ -97,6 +97,12 @@ def test_retries_with_feedback_then_passes():
     assert len(state["calls"]) == 2                     # 리듀서로 호출 기록이 쌓인다
 
 
+def test_노드마다_걸린_시간을_남긴다():
+    state, _ = run([[rec("zzz"), rec("b")], [rec("a"), rec("b")]])
+    assert [t["node"] for t in state["timings"]] == ["prepare", "select", "verify", "select", "verify"]
+    assert all(t["ms"] >= 0 for t in state["timings"])
+
+
 def test_gives_up_after_max_attempts_and_returns_only_valid():
     state, llm = run([[rec("zzz"), rec("b")]] * MAX_ATTEMPTS)
     assert state["attempts"] == MAX_ATTEMPTS and len(llm.prompts) == MAX_ATTEMPTS
