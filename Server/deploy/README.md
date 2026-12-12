@@ -48,3 +48,4 @@ python Server/deploy/deploy.py 20261211-12991ca
 - 키를 바꿀 때: Parameter Store 값을 바꾸고 3)을 다시 실행한다.
 - 되돌릴 때: 이전 태그로 3)을 실행한다 (ECR에 최근 3개가 남아 있다).
 - 확인: `https://tripvision.duckdns.org/health`
+- 3)이 출력 없이 `AccessDenied`로 실패하면 `aws login`을 새로 하고 다시 실행한다 (하루 지난 세션, `docs/troubleshooting.md` TS-09).

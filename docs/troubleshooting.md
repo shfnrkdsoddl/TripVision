@@ -298,3 +298,28 @@ EC2 쪽은 이 문제가 없다. `amazon-ecr-credential-helper`(`credsStore: ecr
 ### 배운 점
 - 클라우드 가입 절차와 콘솔은 자주 바뀐다. 블로그 안내보다 **지금 화면과 공식 문서**를 먼저 맞춰 본다(TS-01 "최신 문서와 실제 응답 먼저"와 같은 원칙).
 - 리전을 정할 때는 지연 시간만 보지 않고, 서버가 부르는 **외부 API의 지역 제한**을 먼저 확인한다. 이 프로젝트에서는 기상청 API가 그 항목이었다.
+
+
+## TS-09. 하루 지난 `aws login` 세션으로 보낸 Session Manager 명령이 AccessDenied
+
+- **날짜:** 2026-12-12
+- **영역:** 배포, AWS Systems Manager Run Command
+
+### 증상
+`python Server/deploy/deploy.py <태그>`가 `status Failed`로 끝나고 출력이 비어 있었다. `get-command-invocation`을 보면 `Status: Failed`, `StatusDetails: AccessDenied`, `ResponseCode: -1`이었다. 배포 명령이 아닌 `echo hi` 한 줄도 같았다. 전날(12-11)에는 같은 방식으로 배포와 로그 확인이 모두 됐다.
+
+### 원인 (추정, 다시 로그인해서 해결됨)
+Run Command는 두 번 확인한다. `send-command` 호출을 받을 때 한 번(이건 성공해 `Pending`이 됐다), 명령을 서버에 실제로 보낼 때 보낸 사람의 권한으로 한 번 더. CloudTrail에서 성공한 날과 실패한 날의 `SendCommand`를 비교하니 둘 다 같은 세션(`creationDate` 2026-12-11 12:49 UTC)이었고, 실패 때는 세션이 만들어진 지 약 23시간이 지나 있었다. 오래된 로그인 세션이 두 번째 확인을 통과하지 못한 것으로 본다. AWS 공식 문서에서 이 경우를 설명한 쪽은 찾지 못했다.
+
+### 확인 방법
+- 서버 쪽은 정상: 인스턴스 `running`, Session Manager `Online`, `/health` 200, 인스턴스 역할(`AmazonSSMManagedInstanceCore` + ECR 읽기)도 그대로였다.
+- 보내는 쪽 권한도 그대로: `AccountFullAccessRole`은 `AdministratorAccess`, 권한 경계 없음.
+- CloudTrail에는 오류 코드가 남지 않았다(`SendCommand` 자체는 성공으로 기록).
+
+### 해결
+`aws login`으로 세션을 새로 만든 뒤 같은 배포를 다시 실행하자 `Success`.
+
+### 배운 점
+- 호출이 성공(`Pending`)했다고 명령이 서버에 간 것은 아니다. 비동기로 도는 AWS 기능은 나중에 권한을 다시 확인할 수 있다.
+- 배포 전에는 `aws login`을 새로 한다. 출력 없이 `AccessDenied`가 나오면 서버보다 보내는 쪽 세션부터 본다.
+
