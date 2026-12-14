@@ -2,6 +2,7 @@ package com.shp.tripvision.di
 
 import android.content.Context
 import androidx.room.Room
+import com.shp.tripvision.data.local.MIGRATION_2_3
 import com.shp.tripvision.data.local.NotifiedRainDao
 import com.shp.tripvision.data.local.RouteDao
 import com.shp.tripvision.data.local.SampleRoutesCallback
@@ -26,6 +27,7 @@ object DatabaseModule {
         routeDao: Provider<RouteDao>
     ): TripVisionDatabase =
         Room.databaseBuilder(context, TripVisionDatabase::class.java, "tripvision.db")
+            .addMigrations(MIGRATION_2_3)
             .addCallback(SampleRoutesCallback(routeDao))
             .build()
 

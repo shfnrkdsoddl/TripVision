@@ -1,8 +1,10 @@
 package com.shp.tripvision.data.local
 
 import androidx.room.TypeConverter
+import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 //Room은 LocalDate/LocalDateTime을 모르므로 문자열로 변환해 저장한다.
@@ -20,8 +22,31 @@ class Converters {
     @TypeConverter
     fun toLocalDateTime(value: String?): LocalDateTime? = value?.let { LocalDateTime.parse(it, DATE_TIME) }
 
+    @TypeConverter
+    fun fromLocalTime(value: LocalTime?): String? = value?.format(TIME)
+
+    @TypeConverter
+    fun toLocalTime(value: String?): LocalTime? = value?.let { LocalTime.parse(it, TIME) }
+
+    @TypeConverter
+    fun fromPath(value: List<LegPoint>): String = JSON.encodeToString(value)
+
+    @TypeConverter
+    fun toPath(value: String): List<LegPoint> = JSON.decodeFromString(value)
+
+    @TypeConverter
+    fun fromTransit(value: TransitJson?): String? = value?.let { JSON.encodeToString(it) }
+
+    @TypeConverter
+    fun toTransit(value: String?): TransitJson? = value?.let { JSON.decodeFromString(it) }
+
+
     private companion object {
         val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")  // 초까지 고정 길이
+
+        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        //모르는 필드가 와도 깨지지 않게 (나중에 JSON 모양을 늘려도 예전 행을 읽을 수 있다)
+        val JSON = Json { ignoreUnknownKeys = true }
     }
 }
