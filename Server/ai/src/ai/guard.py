@@ -34,7 +34,8 @@ class RateLimiter:
     """고정 창(fixed window) 방식 호출 제한. 1분 창은 IP별, 하루 창(한국 날짜)은 서버 전체로 센다."""
 
     def __init__(self, per_minute: int, per_day: int,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, label: str = "추천") -> None:
+        self.label = label
         self.per_minute = per_minute
         self.per_day = per_day
         self.clock = clock
@@ -47,10 +48,10 @@ class RateLimiter:
         minute = int(now // 60)
         day = datetime.fromtimestamp(now, KST).date().isoformat()
         if self._day[day] >= self.per_day:
-            raise HTTPException(status_code=429, detail="오늘 추천 한도를 다 썼다. 내일 다시 시도한다",
+            raise HTTPException(status_code=429, detail=f"오늘 {self.label} 한도를 다 썼다. 내일 다시 시도한다",
                                 headers={"Retry-After": str(self._seconds_to_midnight(now))})
         if self._minute[(client, minute)] >= self.per_minute:
-            raise HTTPException(status_code=429, detail="추천 요청이 너무 잦다. 잠시 뒤 다시 시도한다",
+            raise HTTPException(status_code=429, detail=f"{self.label} 요청이 너무 잦다. 잠시 뒤 다시 시도한다",
                                 headers={"Retry-After": str(60 - int(now) % 60)})
         self._minute[(client, minute)] += 1
         self._day[day] += 1
@@ -78,4 +79,16 @@ def client_ip(request: Request) -> str:
 
 
 def limit_recommend(request: Request, limiter: RateLimiter = Depends(get_recommend_limiter)) -> None:
+    limiter.check(client_ip(request))
+
+
+# POST /route/legs: LLM 비용은 없지만 카카오 쿼터와 서버 부담이 있어 추천보다 느슨하게 막는다
+route_limiter = RateLimiter(settings.route_per_minute, settings.route_per_day, label="이동 계산")
+
+
+def get_route_limiter() -> RateLimiter:
+    return route_limiter
+
+
+def limit_route(request: Request, limiter: RateLimiter = Depends(get_route_limiter)) -> None:
     limiter.check(client_ip(request))

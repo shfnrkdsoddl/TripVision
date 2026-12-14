@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from ai.collect_places import DATA_DIR, KST
 from ai.config import settings
-from ai.guard import APP_KEY_HEADER, limit_recommend, require_app_key
+from ai.guard import APP_KEY_HEADER, limit_recommend, limit_route, require_app_key
 from ai.feedback_store import REASON_TEXT_MAX, FeedbackError, FeedbackStore, RejectReason, SqliteFeedbackStore
 from ai.kma import KmaClient, KmaError
 from ai.llm import LlmError, OpenAIResponses
@@ -19,6 +19,10 @@ from ai.origin_store import OriginStore
 from ai.place_store import PlaceStore
 from ai import recommend_graph
 from ai.recommend_service import Recommender, RequestError, StopInput
+from ai import route_service
+from ai.route_service import DailyCounter, LegPlanner
+from ai.routing import KakaoTransitClient, OsrmClient, RoutingError
+from ai.transit_cache import TransitCache
 from ai.similar import EMB_MODELS, EmbeddingIndex
 from ai.weather_service import WeatherChecker
 
@@ -39,6 +43,13 @@ async def lifespan(app: FastAPI):
     app.state.places = PlaceStore.load()
     # 출발지·도착지 후보 (숙소 데이터가 없으면 교통 거점만)
     app.state.origins = OriginStore.load()
+    # 구간 이동 계산: OSRM(도보)은 필수, 카카오 키가 없으면 대중교통 없이 도보만 (로컬 개발)
+    kakao = KakaoTransitClient(settings.kakao_rest_api_key) if settings.kakao_rest_api_key else None
+    if kakao is None:
+        logger.warning("KAKAO_REST_API_KEY가 없다. POST /route/legs는 도보만 계산한다.")
+    app.state.legs = LegPlanner(app.state.places, app.state.origins, OsrmClient(settings.osrm_url), kakao,
+                                TransitCache(settings.transit_cache_path, settings.transit_cache_days),
+                                DailyCounter(settings.kakao_transit_per_day), settings.walk_max_minutes)
     # 키가 없으면 해당 API만 503으로 거절하고, 장소 검색은 그대로 동작한다.
     app.state.recommender = None
     if settings.openai_api_key_app:
@@ -84,6 +95,10 @@ def get_origins(request: Request) -> OriginStore:
 
 
 Origins = Annotated[OriginStore, Depends(get_origins)]
+
+
+def get_legs(request: Request) -> LegPlanner:
+    return request.app.state.legs
 
 
 def get_recommender(request: Request) -> Recommender:
@@ -207,6 +222,82 @@ def search_origins(
     """하루의 출발지·도착지 후보(역·터미널·공항, 숙소)를 이름으로 찾는다. 거점이 숙소보다 앞에 온다."""
     total, found = origins.search(q, limit, offset)
     return OriginSearchResult(total=total, items=[Origin(**o) for o in found])
+
+
+# ---- POST /route/legs: 구간 이동 계산 ----
+
+class LegIn(BaseModel):
+    from_id: str = Field(description="출발 지점 id: 장소 content_id 또는 /origins의 id(hub:…, lodging:…)")
+    to_id: str
+    mode: Literal["walk", "transit"] | None = Field(default=None, description="사용자가 고른 수단. 생략하면 자동")
+
+
+class LegsRequest(BaseModel):
+    legs: list[LegIn] = Field(min_length=1, max_length=40)
+
+
+class TransitStepOut(BaseModel):
+    type: str = Field(description="BUS / SUBWAY")
+    minutes: float
+    meters: int
+    guidance: str
+    vehicles: list[str]
+    stops: int
+
+
+class TransitOut(BaseModel):
+    minutes: float = Field(description="정류장까지 걷기 포함, 배차 대기 제외")
+    meters: int
+    transfers: int
+    fare: int | None = Field(description="요금(원)")
+    steps: list[TransitStepOut]
+
+
+class WalkOut(BaseModel):
+    minutes: float
+    meters: int
+
+
+class LegOut(BaseModel):
+    index: int
+    from_id: str
+    to_id: str
+    mode: Literal["walk", "transit"] = Field(description="이 구간에 쓴 수단")
+    requested_mode: Literal["walk", "transit"] | None
+    minutes: float
+    meters: int
+    path: list[tuple[float, float]] = Field(description="지도에 그릴 [위도, 경도] 목록")
+    walk: WalkOut = Field(description="도보로 갈 때 (항상 계산)")
+    transit: TransitOut | None
+    transit_status: Literal["used", "not_needed", "slower", "no_route", "unavailable"] = Field(
+        description="used: 대중교통을 씀 / not_needed: 대중교통이 필요 없음(도보 15분 이하 또는 사용자가 도보를 고름) / slower: 대중교통이 더 느려 도보 / "
+                    "no_route: 대중교통 경로 없음 / unavailable: 지금 받을 수 없음(한도·오류)")
+    transit_fetched_at: str | None = Field(description="대중교통 정보를 받은 시각 (캐시면 처음 받은 시각)")
+    transit_stale: bool = Field(description="30일이 지난 정보를 새로 받지 못해 그대로 썼다")
+
+
+class LegsResponse(BaseModel):
+    legs: list[LegOut]
+
+
+@app.post(
+    "/route/legs",
+    dependencies=[Depends(require_app_key), Depends(limit_route)],
+    responses={422: {"description": "없는 장소"}, 502: {"description": "도보 경로 엔진(OSRM) 호출 실패"}},
+)
+def route_legs(req: LegsRequest, planner: Annotated[LegPlanner, Depends(get_legs)]) -> LegsResponse:
+    """구간마다 이동 수단·시간·거리·경로 좌표를 계산한다. 도착 시각은 앱이 계산한다.
+
+    자동이면 도보 15분 이하는 도보, 넘으면 대중교통(카카오, 30일 캐시). 대중교통을 받을 수 없으면 도보로 답한다.
+    """
+    try:
+        legs = planner.plan([route_service.LegRequest(l.from_id, l.to_id, l.mode) for l in req.legs])
+    except route_service.RequestError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    except RoutingError as e:
+        logger.warning("도보 경로 실패: %s", e)
+        raise HTTPException(status_code=502, detail="도보 경로 계산에 실패했다") from None
+    return LegsResponse(legs=[LegOut(**l) for l in legs])
 
 
 # ---- 경로 요청 공통 ----

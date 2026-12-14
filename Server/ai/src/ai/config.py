@@ -28,6 +28,19 @@ class Settings(BaseSettings):
     # 카카오맵 REST API 키 (대중교통 경로, 12-13 결정 2). 계정에서 처음 카카오맵 API를 켠 앱만 무료 쿼터
     # (대중교통·도보 각각 하루 1,000건)라, 이 앱의 카카오맵 활성화는 끄지 않는다.
     kakao_rest_api_key: str = ""
+    # 카카오 대중교통 호출의 서버 전체 하루 상한(한국 날짜). 무료 1,000건 아래로 둔다. 넘으면 캐시(만료 포함)나 도보로 답한다
+    kakao_transit_per_day: int = 800
+    # 카카오 대중교통 결과 캐시 (git 제외, 배포 서버는 ai-var 볼륨). 30일 지나면 다시 받는다 (12-14 세부 2)
+    transit_cache_path: Path = Path(__file__).resolve().parents[2] / "var" / "transit_cache.sqlite3"
+    transit_cache_days: int = 30
+
+    # 도보 경로 엔진(OSRM, 부산 영역, 4km/h). 로컬: docker run -p 127.0.0.1:5001:5000 tripvision-osrm, 배포: http://osrm:5000
+    osrm_url: str = "http://127.0.0.1:5001"
+    # 자동 수단 선택 기준: 도보가 이 시간(분) 이하면 도보, 넘으면 대중교통 (12-13 결정 5-③)
+    walk_max_minutes: float = 15
+    # POST /route/legs 호출 제한 (같은 IP 1분, 서버 전체 하루). 카카오 상한은 위에서 따로 센다
+    route_per_minute: int = 30
+    route_per_day: int = 3000
 
     # 앱 전용 키: 앱이 X-App-Key 헤더로 보내는 값. 비어 있으면(로컬 개발) 검사하지 않는다. 배포 서버에는 꼭 넣는다.
     app_api_key: str = ""

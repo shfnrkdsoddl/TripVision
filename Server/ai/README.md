@@ -65,9 +65,21 @@ uv run --group collect python -m ai.collect_lodgings
 | `POST /feedback` | 추천에 대한 반응. `action`: `accept`(대체지로 바꿈, `content_id` 필수) / `reject`(마음에 드는 곳이 없음, `reasons`·`reason_text` 선택). 성공 204, 없는 추천 404, 이미 받은 추천 409, 규칙 위반 422 |
 | `POST /weather/rain` | 경로 장소별 방문 시각의 비 예보(강수형태, 강수확률, 기준 이상 여부). 단기예보 범위(약 3일) 밖이면 `forecast_available: false` |
 
+| `POST /route/legs` | 구간(`from_id`, `to_id`, 선택 `mode`)마다 이동 수단·시간·거리·경로 좌표. 자동이면 도보 15분 이하는 도보, 넘으면 대중교통(대중교통이 더 느리면 도보). 도보 시간은 항상 함께 준다. 도착 시각 계산은 앱이 한다. id는 장소 `content_id` 또는 `/origins`의 id |
+
 - 앱은 장소 id와 방문 시각만 보낸다. 이름·좌표·설명글·실내 여부는 서버 스냅샷에서 찾는다. 없는 장소면 422.
 - `POST /recommend`는 `.env`의 **`OPENAI_API_KEY_APP`**(데이터 공유를 켜지 않은 별도 프로젝트 키)만 쓴다. 없으면 503. 사용자 경로가 들어가는 요청이라 개발·평가용 키(`OPENAI_API_KEY`)와 섞지 않는다.
 - `POST /weather/rain`은 `KMA_API_KEY`가 없으면 503. 같은 격자(약 5km)의 장소는 기상청을 한 번만 부른다.
+
+## 구간 이동 계산 (`POST /route/legs`)
+
+- **도보:** OSRM(부산, 4km/h) 컨테이너가 필요하다. 로컬은 `Server/osrm/README.md`대로 `127.0.0.1:5001`에 띄운다(`OSRM_URL`). OSRM을 부르지 못하면 502.
+- **대중교통:** 카카오맵 대중교통 경로 API(`KAKAO_REST_API_KEY`). 키가 없으면 도보만 계산한다. 응답의 `transit_status`로 이유를 알린다.
+  - 정류장까지 걷는 구간은 카카오 응답에 좌표가 없어 OSRM으로 채워 `path`를 잇는다.
+  - 서버 전체 하루 상한 `KAKAO_TRANSIT_PER_DAY`(기본 800, 무료 1,000건 아래). 넘으면 캐시나 도보로 답한다.
+- **캐시:** 카카오 결과를 SQLite(`var/transit_cache.sqlite3`)에 장소 id 쌍으로 30일 둔다. 30일이 지나면 다음 요청 때 새로 받고, 받지 못하면 만료된 값을 `transit_stale: true`로 쓴다. 대중교통 경로가 없다는 결과도 저장한다.
+  - **부산 버스·지하철 노선 개편 공지가 나오면 캐시를 비운다:** `uv run python -m ai.transit_cache --clear` (배포 서버: `docker compose exec ai python -m ai.transit_cache --clear`). `--stats`로 건수·크기를 본다.
+- 호출 제한: 같은 IP 1분 30회, 서버 전체 하루 3,000회(`ROUTE_PER_MINUTE`, `ROUTE_PER_DAY`).
 
 ## 앱 키와 호출 제한 (공개 서버용)
 
