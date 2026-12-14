@@ -3,6 +3,7 @@ package com.shp.tripvision.data.repository
 import com.shp.tripvision.data.model.Place
 import com.shp.tripvision.data.model.PlaceType
 import com.shp.tripvision.data.model.Route
+import com.shp.tripvision.data.model.RouteDay
 import com.shp.tripvision.data.model.RouteStop
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -83,43 +84,52 @@ private object FakePlaces {
 private val busanTrip = Route(
     id = 1,
     title = "부산 1박 2일",
-    startDate = LocalDate.of(2026, 12, 6),
-    stops = listOf(
-        RouteStop(
-            id = 1,
-            order = 0,
-            visitAt = LocalDateTime.of(2026, 12, 6, 10, 0),
-            place = FakePlaces.haeundaeBeach
+    days = listOf(
+        RouteDay(
+            date = LocalDate.of(2026, 12, 6),
+            stops = listOf(
+                RouteStop(
+                    id = 1,
+                    order = 0,
+                    visitAt = LocalDateTime.of(2026, 12, 6, 10, 0),
+                    place = FakePlaces.haeundaeBeach
+                ),
+                RouteStop(
+                    id = 2,
+                    order = 1,
+                    visitAt = LocalDateTime.of(2026, 12, 6, 13, 0),
+                    place = FakePlaces.gamcheonVillage
+                ),
+                RouteStop(
+                    id = 3,
+                    order = 2,
+                    visitAt = LocalDateTime.of(2026, 12, 6, 16, 0),
+                    place = FakePlaces.jagalchiMarket
+                ),
+                RouteStop(
+                    id = 4,
+                    order = 3,
+                    visitAt = LocalDateTime.of(2026, 12, 6, 18, 30),
+                    place = FakePlaces.gaemijip
+                ),
+            ),
         ),
-        RouteStop(
-            id = 2,
-            order = 1,
-            visitAt = LocalDateTime.of(2026, 12, 6, 13, 0),
-            place = FakePlaces.gamcheonVillage
-        ),
-        RouteStop(
-            id = 3,
-            order = 2,
-            visitAt = LocalDateTime.of(2026, 12, 6, 16, 0),
-            place = FakePlaces.jagalchiMarket
-        ),
-        RouteStop(
-            id = 4,
-            order = 3,
-            visitAt = LocalDateTime.of(2026, 12, 6, 18, 30),
-            place = FakePlaces.gaemijip
-        ),
-        RouteStop(
-            id = 5,
-            order = 4,
-            visitAt = LocalDateTime.of(2026, 12, 7, 10, 0),
-            place = FakePlaces.huinnyeoulVillage
-        ),
-        RouteStop(
-            id = 6,
-            order = 5,
-            visitAt = LocalDateTime.of(2026, 12, 7, 13, 0),
-            place = FakePlaces.maritimeMuseum
+        RouteDay(
+            date = LocalDate.of(2026, 12, 7),
+            stops = listOf(
+                RouteStop(
+                    id = 5,
+                    order = 0,
+                    visitAt = LocalDateTime.of(2026, 12, 7, 10, 0),
+                    place = FakePlaces.huinnyeoulVillage
+                ),
+                RouteStop(
+                    id = 6,
+                    order = 1,
+                    visitAt = LocalDateTime.of(2026, 12, 7, 13, 0),
+                    place = FakePlaces.maritimeMuseum
+                ),
+            ),
         ),
     ),
 )
@@ -127,19 +137,23 @@ private val busanTrip = Route(
 private val haeundaeTrip = Route(
     id = 2,
     title = "해운대 당일치기",
-    startDate = LocalDate.of(2026, 12, 20),
-    stops = listOf(
-        RouteStop(
-            id = 7,
-            order = 0,
-            visitAt = LocalDateTime.of(2026, 12, 20, 11, 0),
-            place = FakePlaces.gwangalliBeach
-        ),
-        RouteStop(
-            id = 8,
-            order = 1,
-            visitAt = LocalDateTime.of(2026, 12, 20, 15, 0),
-            place = FakePlaces.haeundaeBeach
+    days = listOf(
+        RouteDay(
+            date = LocalDate.of(2026, 12, 20),
+            stops = listOf(
+                RouteStop(
+                    id = 7,
+                    order = 0,
+                    visitAt = LocalDateTime.of(2026, 12, 20, 11, 0),
+                    place = FakePlaces.gwangalliBeach
+                ),
+                RouteStop(
+                    id = 8,
+                    order = 1,
+                    visitAt = LocalDateTime.of(2026, 12, 20, 15, 0),
+                    place = FakePlaces.haeundaeBeach
+                ),
+            ),
         ),
     ),
 )

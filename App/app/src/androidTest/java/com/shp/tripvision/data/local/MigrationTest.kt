@@ -46,6 +46,34 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM route_legs").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
     }
 
+    @Test
+    fun migrate3To4_장소의_날짜를_방문_시각에서_채우고_id를_유지한다() {
+        helper.createDatabase(DB, 3).apply {
+            execSQL("INSERT INTO routes (id, title, startDate) VALUES (1, '부산 1박 2일', '2026-12-20')")
+            execSQL(stop(10, 1, 0, "2026-12-20T10:00:00"))
+            execSQL(stop(12, 1, 0, "2026-12-21T23:30:00"))
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 4, true, MIGRATION_3_4)
+
+        val rows = mutableListOf<String>()
+        db.query("SELECT id, dayDate, visitAt, stayMinutes FROM route_stops ORDER BY id").use {
+            while (it.moveToNext()) rows += "${it.getLong(0)}/${it.getString(1)}/${it.getString(2)}/${it.getInt(3)}"
+        }
+        assertEquals(
+            listOf("10/2026-12-20/2026-12-20T10:00:00/60", "12/2026-12-21/2026-12-21T23:30:00/60"),
+            rows,
+        )
+        // AUTOINCREMENT 번호가 이어진다: 새 줄은 옮긴 id보다 큰 번호를 받는다
+        db.execSQL(
+            "INSERT INTO route_stops (routeId, stopOrder, dayDate, visitAt, place_contentId, place_title, " +
+                    "place_contentType, place_lat, place_lon) " +
+                    "VALUES (1, 1, '2026-12-20', '2026-12-20T12:00:00', 'c', '새 장소', 'ATTRACTION', 35.1, 129.0)"
+        )
+        db.query("SELECT MAX(id) FROM route_stops").use { it.moveToFirst(); assertEquals(13L, it.getLong(0)) }
+    }
+
     private fun stop(id: Long, routeId: Long, order: Int, visitAt: String) =
         "INSERT INTO route_stops (id, routeId, stopOrder, visitAt, place_contentId, place_title, " +
                 "place_contentType, place_lat, place_lon, place_addr, place_image) " +

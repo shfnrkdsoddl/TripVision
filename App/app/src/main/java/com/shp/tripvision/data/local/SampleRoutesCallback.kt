@@ -22,9 +22,13 @@ class SampleRoutesCallback(
         scope.launch {
             val dao = routeDao.get()
             SampleRoutes.all.forEach { route ->
-                val newRoute = route.copy(id = 0, stops = route.stops.map { it.copy(id = 0) })
-
-                dao.replaceRoute(newRoute.toEntity(), newRoute.stops.map { it.toEntity(0) })
+                // 새 번호를 받게 경로·장소 id를 0으로
+                val newRoute = route.copy(
+                    id = 0,
+                    days = route.days.map { day -> day.copy(stops = day.stops.map { it.copy(id = 0) }) },
+                )
+                val rows = newRoute.toRows()
+                dao.replaceRoute(rows.route, rows.days, rows.stops, rows.legs)
             }
         }
     }

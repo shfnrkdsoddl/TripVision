@@ -74,7 +74,7 @@ class RouteDetailViewModel @Inject constructor(
     // 장소나 방문 시각이 바뀔 때만 다시 묻는다. 제목만 바꾼 저장에는 날씨를 다시 확인하지 않는다.
     // flatMapLatest: 확인 중에 경로가 또 바뀌면 이전 요청을 취소하고 새로 묻는다.
     private val weather: Flow<WeatherState> = route
-        .map { it?.stops.orEmpty() }
+        .map { it?.allStops.orEmpty() }
         .distinctUntilChanged { old, new -> old.weatherKey() == new.weatherKey() }
         .flatMapLatest { stops ->
             flow {
@@ -114,9 +114,9 @@ class RouteDetailViewModel @Inject constructor(
 
     fun requestRecommendation(target: RouteStop) {
         // 그날 장소만 보낸다. 경로 전체를 보내면 하루의 마지막 장소의 다음 장소가 다음 날 첫 장소가 된다
-        val day = target.visitAt.toLocalDate()
-        val stops = uiState.value.route?.stops
-            ?.filter { it.visitAt.toLocalDate() == day }
+        val stops = uiState.value.route?.days
+            ?.firstOrNull { day -> day.stops.any { it.id == target.id } }
+            ?.stops
             ?: return
         recommendJob?.cancel()
         recommendState.value = RecommendState.Loading(target)
@@ -148,7 +148,9 @@ class RouteDetailViewModel @Inject constructor(
         recommendState.value = RecommendState.Hidden
         viewModelScope.launch {
             repository.saveRoute(
-                route.copy(stops = route.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
+                route.copy(days = route.days.map { day ->
+                    day.copy(stops = day.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
+                })
             )
             //저장이 끝난 뒤에만 알린다 (저장 실패 처리는 backlog)
             val name = alternative.place.title

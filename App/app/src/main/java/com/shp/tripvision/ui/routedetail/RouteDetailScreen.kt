@@ -116,7 +116,7 @@ private fun RouteDetailContent(
         when {
             uiState.isLoading -> CenterBox(innerPadding) { CircularProgressIndicator() }
             uiState.route == null -> CenterBox(innerPadding) { Text("경로를 찾을 수 없습니다.") }
-            uiState.route.stops.isEmpty() -> CenterBox(innerPadding) { Text("아직 추가한 장소가 없습니다.") }
+            uiState.route.allStops.isEmpty() -> CenterBox(innerPadding) { Text("아직 추가한 장소가 없습니다.") }
             else -> RouteDays(
                 route = uiState.route,
                 weather = uiState.weather,
@@ -140,7 +140,7 @@ private fun CenterBox(innerPadding: PaddingValues, content: @Composable () -> Un
     }
 }
 
-/** 시작일이 1일차다. 장소가 없는 날은 칩이 없어서 번호가 건너뛸 수 있다 */
+/** 시작일이 1일차다 */
 private fun dayNumber(startDate: LocalDate, date: LocalDate): Long =
     ChronoUnit.DAYS.between(startDate, date) + 1
 
@@ -151,11 +151,7 @@ private fun RouteDays(
     modifier: Modifier,
     onRecommendClick: (RouteStop) -> Unit
 ) {
-    val days = route.stops
-        .sortedBy { it.order }
-        .groupBy { it.visitAt.toLocalDate() }
-        .toSortedMap()
-        .toList()
+    val days = route.days
     var selectedDay by rememberSaveable { mutableIntStateOf(0) }
     val dayIndex = selectedDay.coerceIn(0, (days.size - 1).coerceAtLeast(0))
 
@@ -164,15 +160,15 @@ private fun RouteDays(
             modifier = Modifier.padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            days.forEachIndexed { index, (date, _) ->
+            days.forEachIndexed { index, day ->
                 FilterChip(
                     selected = index == dayIndex,
                     onClick = { selectedDay = index },
-                    label = { Text("${dayNumber(route.startDate, date)}일차 ${date.toShortDate()}") }
+                    label = { Text("${dayNumber(route.startDate, day.date)}일차 ${day.date.toShortDate()}") }
                 )
             }
         }
-        val stops = days.getOrNull(dayIndex)?.second.orEmpty()
+        val stops = days.getOrNull(dayIndex)?.stops.orEmpty()
         val context = LocalContext.current
         val warningStop = stops.firstOrNull { stop ->
             weather.byStop[stop.id]?.isWarning == true

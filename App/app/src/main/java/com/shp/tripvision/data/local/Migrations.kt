@@ -45,3 +45,33 @@ val MIGRATION_2_3 = object: Migration(2,3) {
         )
     }
 }
+
+/*
+ * version 3 → 4 (12-14): route_stops.dayDate (장소가 속한 날, 사용자가 정한 값)
+ * NOT NULL 열은 ALTER TABLE ADD COLUMN에 기본값이 꼭 필요한데 날짜에는 마땅한 기본값이 없다.
+ * 그래서 새 모양의 테이블을 만들고 → 옮기면서 dayDate를 채우고(visitAt 앞 10글자) → 옛 테이블을 지우고 → 이름을 바꾼다.
+ * (Android 문서의 "테이블 다시 만들기", Room 자동 마이그레이션도 안에서 이렇게 한다.) SQL은 schemas/…/4.json 그대로.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `route_stops_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`routeId` INTEGER NOT NULL, `stopOrder` INTEGER NOT NULL, `dayDate` TEXT NOT NULL, " +
+                    "`visitAt` TEXT NOT NULL, `stayMinutes` INTEGER NOT NULL DEFAULT 60, " +
+                    "`place_contentId` TEXT NOT NULL, `place_title` TEXT NOT NULL, `place_contentType` TEXT NOT NULL, " +
+                    "`place_lat` REAL NOT NULL, `place_lon` REAL NOT NULL, `place_addr` TEXT, `place_image` TEXT, " +
+                    "FOREIGN KEY(`routeId`) REFERENCES `routes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "INSERT INTO `route_stops_new` (`id`, `routeId`, `stopOrder`, `dayDate`, `visitAt`, `stayMinutes`, " +
+                    "`place_contentId`, `place_title`, `place_contentType`, `place_lat`, `place_lon`, `place_addr`, `place_image`) " +
+                    "SELECT `id`, `routeId`, `stopOrder`, substr(`visitAt`, 1, 10), `visitAt`, `stayMinutes`, " +
+                    "`place_contentId`, `place_title`, `place_contentType`, `place_lat`, `place_lon`, `place_addr`, `place_image` " +
+                    "FROM `route_stops`"
+        )
+        db.execSQL("DROP TABLE `route_stops`")
+        db.execSQL("ALTER TABLE `route_stops_new` RENAME TO `route_stops`")
+        // 인덱스는 테이블과 함께 지워졌으므로 다시 만든다 (4.json의 indices)
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_route_stops_routeId` ON `route_stops` (`routeId`)")
+    }
+}

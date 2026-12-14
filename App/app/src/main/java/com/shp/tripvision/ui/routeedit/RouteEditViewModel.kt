@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.shp.tripvision.data.model.Place
 import com.shp.tripvision.data.model.Route
+import com.shp.tripvision.data.model.RouteDay
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.repository.RouteRepository
 import com.shp.tripvision.navigation.RouteEditGraph
@@ -43,6 +44,9 @@ class RouteEditViewModel @Inject constructor(
 
     private var nextTempStopId = -1L
 
+    //불러온 경로의 하루 정보(출발지·도착지·구간). 편집 화면은 아직 장소만 다루므로 저장할 때 이어 붙인다 (임시 다리)
+    private var loadedDays: List<RouteDay> = emptyList()
+
     init {
         if (routeId != 0L) loadRoute()
     }
@@ -50,11 +54,12 @@ class RouteEditViewModel @Inject constructor(
     private fun loadRoute() {
         viewModelScope.launch {
             val route = repository.getRoute(routeId).first() ?: return@launch
+            loadedDays = route.days
             _uiState.update {
                 it.copy(
                     title = route.title,
                     startDate = route.startDate,
-                    stops = route.stops.sortedBy { stop -> stop.visitAt }
+                    stops = route.allStops.sortedBy { stop -> stop.visitAt }
                 )
             }
         }
@@ -121,14 +126,34 @@ class RouteEditViewModel @Inject constructor(
                 Route(
                     id = routeId,
                     title = state.title.trim(),
-                    startDate = state.startDate,
-                    stops = state.stops.mapIndexed { index, stop ->
-                        stop.copy(order = index)
-                    }
+                    days = toDays(state.startDate, state.stops, loadedDays),
                 )
             )
             _uiState.update { it.copy(savedRouteId = id) }
         }
+    }
+}
+
+/*
+ * 임시 다리 (12-14 E-a): 편집 화면은 아직 장소의 visitAt으로 날짜를 정한다.
+ * 저장할 때 날짜별 RouteDay로 묶고, 불러올 때 있던 하루 정보(출발지·도착지·구간)를 이어 붙인다.
+ * - 시작 날짜의 하루는 장소가 없어도 둔다 (Route.days는 비지 않는다)
+ * - 그날 장소(순서·장소)가 그대로면 구간과 계산 상태를 유지하고, 바뀌었으면 구간을 비우고 "계산 필요"
+ * 6단계에서 편집 상태를 날짜 단위로 바꾸면 이 함수는 지운다.
+ */
+internal fun toDays(startDate: LocalDate, stops: List<RouteStop>, previous: List<RouteDay>): List<RouteDay> {
+    val byDate = stops.sortedBy { it.visitAt }.groupBy { it.visitAt.toLocalDate() }
+    val old = previous.associateBy { it.date }
+    return (byDate.keys + startDate).sorted().map { date ->
+        val dayStops = byDate[date].orEmpty().mapIndexed { index, stop -> stop.copy(order = index) }
+        val before = old[date]
+        val sameStops = before != null &&
+                before.stops.map { it.id to it.place.contentId } == dayStops.map { it.id to it.place.contentId }
+        (before ?: RouteDay(date = date)).copy(
+            stops = dayStops,
+            legs = if (sameStops) before!!.legs else emptyList(),
+            needsCalc = if (sameStops) before!!.needsCalc else true,
+        )
     }
 }
 

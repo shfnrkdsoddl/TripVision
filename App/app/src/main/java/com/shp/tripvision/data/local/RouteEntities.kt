@@ -7,7 +7,10 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.shp.tripvision.data.model.GeoPoint
 import com.shp.tripvision.data.model.PlaceType
+import com.shp.tripvision.data.model.Transit
+import com.shp.tripvision.data.model.TravelMode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -38,6 +41,7 @@ data class RouteStopEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
     val routeId: Long,
     val stopOrder: Int,
+    val dayDate: LocalDate,          // 12-14: 이 장소가 속한 날 (사용자가 정한 값). visitAt(계산 결과)과 따로 둔다
     val visitAt: LocalDateTime,          // 12-14부터: 계산된 도착 시각 (출발 시각 + 이동 + 앞 장소 머무는 시간)
     //머무는 시간(분). 마이그레이션의 DEFAULT 60과 Room이 기대하는 기본값을 맞추려고 defaultValue를 적는다.
     @ColumnInfo(defaultValue = "60") val stayMinutes: Int = 60,
@@ -55,14 +59,13 @@ data class PlaceColumns(
     val image: String?
 )
 
-data class RouteWithStops(
+//경로 하나를 장소·하루·구간과 함께 읽는다. Room이 @Relation마다 쿼리를 하나씩 더 실행한다(DAO에서 @Transaction으로 묶음).
+data class RouteWithDetails(
     @Embedded val route: RouteEntity,
-    @Relation(parentColumn = "id", entityColumn = "routeId")
-    val stops: List<RouteStopEntity>
+    @Relation(parentColumn = "id", entityColumn = "routeId") val stops: List<RouteStopEntity>,
+    @Relation(parentColumn = "id", entityColumn = "routeId") val days: List<RouteDayEntity>,
+    @Relation(parentColumn = "id", entityColumn = "routeId") val legs: List<RouteLegEntity>,
 )
-
-//이동 수단. Room은 enum을 이름(TEXT)으로 저장한다.
-enum class TravelMode { WALK, TRANSIT }
 
 //하루의 출발지·도착지 한 곳 (숙소·교통 거점, 서버 /origins의 항목). 장소처럼 이름·좌표를 함께 저장한다.
 data class EndpointColumns(
@@ -118,6 +121,6 @@ data class RouteLegEntity(
     val transitStatus: String,           // used / not_needed / slower / no_route / unavailable
     val fetchedAt: LocalDateTime,        // 이 구간을 서버에서 받은 시각 (30일 지나면 "오래된 정보", U4)
     val transitStale: Boolean,           // 서버가 30일 지난 대중교통 캐시를 썼다
-    val path: List<LegPoint>,            // JSON
-    val transit: TransitJson?            // JSON
+    val path: List<GeoPoint>,            // JSON
+    val transit: Transit?            // JSON
 )

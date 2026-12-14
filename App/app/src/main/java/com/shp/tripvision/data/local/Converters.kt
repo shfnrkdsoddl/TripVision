@@ -1,6 +1,8 @@
 package com.shp.tripvision.data.local
 
 import androidx.room.TypeConverter
+import com.shp.tripvision.data.model.GeoPoint
+import com.shp.tripvision.data.model.Transit
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -29,16 +31,16 @@ class Converters {
     fun toLocalTime(value: String?): LocalTime? = value?.let { LocalTime.parse(it, TIME) }
 
     @TypeConverter
-    fun fromPath(value: List<LegPoint>): String = JSON.encodeToString(value)
+    fun fromPath(value: List<GeoPoint>): String = JSON.encodeToString(value)
 
     @TypeConverter
-    fun toPath(value: String): List<LegPoint> = JSON.decodeFromString(value)
+    fun toPath(value: String): List<GeoPoint> = JSON.decodeFromString(value)
 
     @TypeConverter
-    fun fromTransit(value: TransitJson?): String? = value?.let { JSON.encodeToString(it) }
+    fun fromTransit(value: Transit?): String? = value?.let { JSON.encodeToString(it) }
 
     @TypeConverter
-    fun toTransit(value: String?): TransitJson? = value?.let { JSON.decodeFromString(it) }
+    fun toTransit(value: String?): Transit? = value?.let { JSON.decodeFromString(it) }
 
 
     private companion object {

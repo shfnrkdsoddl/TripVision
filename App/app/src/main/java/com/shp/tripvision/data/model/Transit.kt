@@ -1,22 +1,22 @@
-package com.shp.tripvision.data.local
+package com.shp.tripvision.data.model
 
 import kotlinx.serialization.Serializable
 
 //route_legs의 JSON 열에 저장하는 모양. 서버 /route/legs 응답의 일부와 같다.
 @Serializable
-data class LegPoint(val lat: Double, val lon: Double)
+data class GeoPoint(val lat: Double, val lon: Double)
 
 @Serializable
-data class TransitJson(
+data class Transit(
     val minutes: Double,
     val meters: Int,
     val transfers: Int,
     val fare: Int?,
-    val steps: List<TransitStepJson>
+    val steps: List<TransitStep>
 )
 
 @Serializable
-data class TransitStepJson(
+data class TransitStep(
     val type: String,            // BUS / SUBWAY
     val minutes: Double,
     val meters: Int,

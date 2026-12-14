@@ -32,7 +32,7 @@ class RainCheckWorker @AssistedInject constructor(
             rainAlertLog.deletePast(now)
             for (route in routeRepository.getRoutes().first()) {
                 //단기예보는 약 3일 뒤까지만 있어 그 밖의 장소는 묻지 않는다
-                val upcoming = route.stops.filter { it.visitAt.isAfter(now) && it.visitAt.isBefore(until) }
+                val upcoming = route.allStops.filter { it.visitAt.isAfter(now) && it.visitAt.isBefore(until) }
                 if (upcoming.isEmpty()) continue
                 val weather = weatherRepository.checkRain(upcoming)
                 val rainy = upcoming.filter { stop ->

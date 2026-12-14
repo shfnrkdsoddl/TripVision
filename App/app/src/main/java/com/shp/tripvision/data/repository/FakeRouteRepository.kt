@@ -19,13 +19,16 @@ class FakeRouteRepository @Inject constructor() : RouteRepository {
     override suspend fun saveRoute(route: Route): Long {
         var savedId = route.id
         routes.update { current ->
-            var nextStopId = (current.flatMap { it.stops }.maxOfOrNull { it.id } ?: 0L) + 1
-            val stops = route.stops.map { if (it.id > 0) it else it.copy(id = nextStopId++) }
+            var nextStopId = (current.flatMap { it.allStops }.maxOfOrNull { it.id } ?: 0L) + 1
+            //편집 중 임시 id(0 이하)인 장소에 새 번호를 매긴다 (Room과 같은 규칙)
+            val days = route.days.map { day ->
+                day.copy(stops = day.stops.map { if (it.id > 0) it else it.copy(id = nextStopId++) })
+            }
             if (route.id == 0L) {
                 savedId = (current.maxOfOrNull { it.id } ?: 0L) + 1
-                current + route.copy(id = savedId, stops = stops)
+                current + route.copy(id = savedId, days = days)
             } else {
-                current.map { if (it.id == route.id) route.copy(stops = stops) else it }
+                current.map { if (it.id == route.id) route.copy(days = days) else it }
             }
         }
         return savedId

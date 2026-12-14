@@ -131,16 +131,15 @@ private fun RouteCard(route: Route, onClick: () -> Unit) {
 
 //방문 순서대로 보며 사진이 있는 첫 장소의 사진. 식당처럼 사진이 없는 장소는 건너뛴다
 private fun Route.coverImage(): String? =
-    stops.sortedBy { it.visitAt }.firstNotNullOfOrNull { it.place.image }
+    allStops.firstNotNullOfOrNull { it.place.image }
 
 private fun Route.summary(): String {
-    val end = stops.maxOfOrNull { it.visitAt.toLocalDate() } ?: startDate
-    val period = if (end == startDate) {
+    val period = if (endDate == startDate) {
         startDate.toMonthDay()
     } else {
-        "${startDate.toMonthDay()} ~ ${end.toDay()}"
+        "${startDate.toMonthDay()} ~ ${endDate.toDay()}"
     }
-    return "$period · 장소 ${stops.size}곳"
+    return "$period · 장소 ${allStops.size}곳"
 }
 
 @Preview(showBackground = true)
