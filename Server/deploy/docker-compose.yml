@@ -5,6 +5,8 @@ services:
   ai:
     image: ${AI_IMAGE}                 # ECR 이미지 주소:태그 (.env)
     env_file: ai.env                   # API 키 (이미지에 넣지 않는다)
+    environment:
+      OSRM_URL: http://osrm:5000       # 도보 경로 엔진 (같은 Compose 네트워크)
     volumes:
       - ai-var:/app/var                # 피드백·추천 기록 SQLite. 이미지를 바꿔도 남는다
     expose:
@@ -13,6 +15,14 @@ services:
     # 8000번은 Caddy만 닿을 수 있어 모든 출처를 믿어도 위조될 길이 없다
     command: ["python", "-m", "uvicorn", "ai.main:app", "--host", "0.0.0.0", "--port", "8000",
               "--proxy-headers", "--forwarded-allow-ips", "*"]
+    depends_on:
+      - osrm
+    restart: unless-stopped
+
+  osrm:
+    image: ${OSRM_IMAGE}               # 부산 도보 경로 엔진 (OSRM, 4km/h, 데이터 포함). Server/osrm
+    expose:
+      - "5000"                         # AI 서버만 부른다 (바깥에 열지 않는다)
     restart: unless-stopped
 
   caddy:
