@@ -35,6 +35,16 @@ uv run python -m ai.embed_places          # text-embedding-3-small, -large 둘 �
 - 대체 후보 장소(1,523곳)의 "이름 + 분류 이름 + 설명글"을 한 번 임베딩해 `data/embeddings/<모델>.npy`(벡터)와 `.json`(장소 id 순서·메타)으로 저장한다. 추천 요청 때는 API를 부르지 않고 이 파일만 읽는다.
 - 같은 글로 이미 만든 파일이 있으면 건너뛴다(`--force`로 다시 만든다). 키는 `OPENAI_API_KEY`(개발·평가용).
 
+## 숙소 데이터 수집 (경로의 출발지·도착지 후보)
+
+```powershell
+uv run --group collect python -m ai.collect_lodgings
+```
+
+- 행정안전부 숙박업·관광숙박업 인허가 API(공공데이터포털, 키는 `TOUR_API_KEY`와 같음)에서 부산 16개 구·군의 숙소를 받아 `data/origins_busan.json`에 저장한다. 영업 중이고 좌표가 있는 곳만, 좌표는 EPSG:5174 → 위도·경도로 바꾼다.
+- 두 데이터에 같은 숙소가 겹친다. 150m 안에서 이름(공백·기호·법인 표기·로마 숫자 정리)이 같거나 한쪽에 들어 있으면 하나로 합친다.
+- 좌표 변환 라이브러리 `pyproj`는 `collect` 그룹에만 있어 서버 이미지에는 들어가지 않는다. 수집 뒤 `uv sync`를 하면 다시 빠진다.
+
 ## 장소 검색 API
 
 | API | 설명 |
@@ -42,7 +52,10 @@ uv run python -m ai.embed_places          # text-embedding-3-small, -large 둘 �
 | `GET /places?q=감천&type=12&limit=20&offset=0` | 이름으로 찾기 (공백·대소문자 무시). `q`와 `type`은 생략할 수 있다 |
 | `GET /places/{content_id}` | 설명글과 실내 여부를 포함한 상세. 없으면 404 |
 
+| `GET /origins?q=부산역&limit=20&offset=0` | 하루의 출발지·도착지 후보 찾기: 교통 거점 8곳(역·터미널·공항, 고정 목록) + 숙소. 거점이 앞에 온다. `q`를 비우면 거점만 |
+
 - 서버를 시작할 때 `data/places_busan.json`과 `data/indoor_labels.json`을 한 번 읽는다. 장소 데이터가 없으면 서버가 시작되지 않는다. 데이터를 바꾸면 서버를 다시 시작한다.
+- `data/origins_busan.json`이 없으면 `/origins`는 교통 거점만 찾는다(서버는 시작된다).
 
 ## 추천·날씨 API (앱용)
 

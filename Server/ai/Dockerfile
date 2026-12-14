@@ -19,7 +19,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 # 2) 코드와 데이터 (서버가 실제로 읽는 파일만, 스냅샷 2026-11-26)
 #    데이터를 이미지에 넣어 이미지 버전 = 데이터 버전이 되게 한다 (평가 수치의 측정 조건과 같은 스냅샷)
 COPY src ./src
-COPY data/places_busan.json data/indoor_labels.json data/lcls_names.json ./data/
+COPY data/places_busan.json data/indoor_labels.json data/lcls_names.json data/origins_busan.json ./data/
 COPY data/embeddings/text-embedding-3-small.npy data/embeddings/text-embedding-3-small.json ./data/embeddings/
 # 프로젝트는 기본(editable)으로 설치한다. 코드가 Path(__file__).parents[2]로 /app/data, /app/var를 찾으므로
 # --no-editable로 .venv 안에 복사하면 경로가 어긋난다

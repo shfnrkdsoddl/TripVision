@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     # 비어 있으면 추천 API(POST /recommend)가 503으로 거절한다.
     openai_api_key_app: str = ""
 
+    # 카카오맵 REST API 키 (대중교통 경로, 12-13 결정 2). 계정에서 처음 카카오맵 API를 켠 앱만 무료 쿼터
+    # (대중교통·도보 각각 하루 1,000건)라, 이 앱의 카카오맵 활성화는 끄지 않는다.
+    kakao_rest_api_key: str = ""
+
     # 앱 전용 키: 앱이 X-App-Key 헤더로 보내는 값. 비어 있으면(로컬 개발) 검사하지 않는다. 배포 서버에는 꼭 넣는다.
     app_api_key: str = ""
     # POST /recommend 호출 제한: 같은 IP에서 1분에, 서버 전체로 하루에(한국 날짜) 받는 최대 횟수

@@ -15,6 +15,7 @@ from ai.guard import APP_KEY_HEADER, limit_recommend, require_app_key
 from ai.feedback_store import REASON_TEXT_MAX, FeedbackError, FeedbackStore, RejectReason, SqliteFeedbackStore
 from ai.kma import KmaClient, KmaError
 from ai.llm import LlmError, OpenAIResponses
+from ai.origin_store import OriginStore
 from ai.place_store import PlaceStore
 from ai import recommend_graph
 from ai.recommend_service import Recommender, RequestError, StopInput
@@ -36,6 +37,8 @@ LCLS_NAMES_FILE = DATA_DIR / "lcls_names.json"
 async def lifespan(app: FastAPI):
     # 요청마다 읽지 않고 시작할 때 한 번만 읽는다. 데이터가 없으면 여기서 바로 실패한다.
     app.state.places = PlaceStore.load()
+    # 출발지·도착지 후보 (숙소 데이터가 없으면 교통 거점만)
+    app.state.origins = OriginStore.load()
     # 키가 없으면 해당 API만 503으로 거절하고, 장소 검색은 그대로 동작한다.
     app.state.recommender = None
     if settings.openai_api_key_app:
@@ -74,6 +77,13 @@ def get_places(request: Request) -> PlaceStore:
 
 
 Places = Annotated[PlaceStore, Depends(get_places)]
+
+
+def get_origins(request: Request) -> OriginStore:
+    return request.app.state.origins
+
+
+Origins = Annotated[OriginStore, Depends(get_origins)]
 
 
 def get_recommender(request: Request) -> Recommender:
@@ -168,6 +178,35 @@ def get_place(content_id: str, places: Places) -> PlaceDetail:
         overview=place.get("overview") or None,
         indoor=places.indoor(content_id),
     )
+
+
+# ---- GET /origins: 출발지·도착지 후보 ----
+
+class Origin(BaseModel):
+    id: str = Field(description="hub:… (교통 거점) 또는 lodging:… (숙소, 인허가 관리번호)")
+    name: str
+    kind: Literal["hub", "lodging"]
+    category: str = Field(description="거점 종류(기차역, 공항 등) 또는 숙박 업태(일반호텔, 여관업 등)")
+    addr: str | None
+    lat: float
+    lon: float
+
+
+class OriginSearchResult(BaseModel):
+    total: int
+    items: list[Origin]
+
+
+@app.get("/origins", dependencies=[Depends(require_app_key)])
+def search_origins(
+    origins: Origins,
+    q: Annotated[str, Query(max_length=50, description="이름. 비우면 교통 거점만")] = "",
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> OriginSearchResult:
+    """하루의 출발지·도착지 후보(역·터미널·공항, 숙소)를 이름으로 찾는다. 거점이 숙소보다 앞에 온다."""
+    total, found = origins.search(q, limit, offset)
+    return OriginSearchResult(total=total, items=[Origin(**o) for o in found])
 
 
 # ---- 경로 요청 공통 ----
