@@ -323,3 +323,27 @@ Run Command는 두 번 확인한다. `send-command` 호출을 받을 때 한 번
 - 호출이 성공(`Pending`)했다고 명령이 서버에 간 것은 아니다. 비동기로 도는 AWS 기능은 나중에 권한을 다시 확인할 수 있다.
 - 배포 전에는 `aws login`을 새로 한다. 출력 없이 `AccessDenied`가 나오면 서버보다 보내는 쪽 세션부터 본다.
 
+
+## TS-10. 마이그레이션 계측 테스트를 돌렸더니 휴대폰의 debug 앱과 데이터가 지워짐
+
+- **날짜:** 2026-12-14
+- **영역:** Android 계측 테스트(`connectedDebugAndroidTest`), Room 마이그레이션
+
+### 증상
+Room `Migration(2, 3)` 테스트(`MigrationTest`)를 휴대폰에서 `./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=…`로 실행했다. 테스트는 통과했는데, 끝난 뒤 휴대폰에서 `com.shp.tripvision.debug`가 사라졌다. 그 안의 경로 데이터(12-12에 복원한 5개)도 함께 지워졌다. release 앱(`com.shp.tripvision`)은 남아 있었다.
+
+### 원인
+Gradle의 `connected…AndroidTest` 작업은 테스트할 앱 APK와 테스트 APK를 설치해 실행한 뒤 **둘 다 제거한다.** 이미 설치돼 있던 같은 패키지의 앱도 덮어 설치한 다음 지우므로, 앱 데이터까지 사라진다. 테스트 코드 자체(`MigrationTestHelper`는 별도 DB 파일 `migration-test.db`를 쓴다)는 앱 데이터를 건드리지 않았다.
+
+### 확인 방법
+- 테스트 결과 XML(`app/build/outputs/androidTest-results/connected/…`)에는 통과로 나왔다.
+- `adb shell pm list packages | grep tripvision`에서 `.debug` 패키지가 없었다.
+
+### 해결
+- 12-12에 D 드라이브에 백업한 DB(버전 2)로 복구했다. 새 코드(버전 3)로 debug 앱을 설치하고, **처음 실행하기 전에** DB를 넣었다. 설치 직후 백그라운드 작업이 먼저 DB를 열어 빈 `-shm`·`-wal` 파일이 생겨 있었으므로, 앱을 멈추고 그 둘을 지운 뒤 실행했다. 앱이 열리면서 마이그레이션이 돌아 실제 데이터(경로 5개, 장소 22개)로도 확인됐다. 12-12 이후 debug 앱에서 바꾼 내용은 되돌리지 못했다.
+- `App/gradle.properties`에 `android.injected.androidTest.leaveApksInstalledAfterRun=true`를 넣어, 테스트가 끝나도 앱을 지우지 않게 했다(다음 테스트 실행 때 동작 확인 예정).
+
+### 배운 점
+- 휴대폰에서 도는 테스트를 실행하기 전에, 빌드 도구가 그 기기에 무엇을 설치·삭제하는지 먼저 확인한다. "테스트 코드가 앱 데이터를 안 건드린다"와 "테스트 실행이 앱을 안 건드린다"는 다르다.
+- 기기의 중요한 데이터는 작업 전에 백업한다. 이번에는 12-12 백업이 있어 대부분 복구할 수 있었다.
+
