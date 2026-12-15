@@ -62,6 +62,37 @@ class LegPlanningTest {
     }
 
     @Test
+    fun 한_번에_받은_결과를_날마다_요청한_만큼_나눠_붙인다() {
+        val day1 = day(listOf("A"), listOf(leg(0, "lodging:1", "A", 10.0)))   // A → 숙소 1구간만 물음
+        val day2 = day(listOf("B"), emptyList()).copy(date = date.plusDays(1))  // 2구간 물음
+        val days = listOf(day1, day2)
+        val plans = days.map { it.planLegs() }
+        val fetched = listOf(
+            leg(1, "A", "lodging:1", 5.0),
+            leg(0, "lodging:1", "B", 20.0), leg(1, "B", "lodging:1", 30.0),
+        )
+        val done = applyFetchedLegs(days, plans, fetched)
+        assertEquals(listOf("lodging:1" to "A", "A" to "lodging:1"), done[0].legs.map { it.fromKey to it.toKey })
+        assertEquals(listOf("lodging:1" to "B", "B" to "lodging:1"), done[1].legs.map { it.fromKey to it.toKey })
+        assertFalse(done[0].needsCalc)
+        assertEquals(date.plusDays(1).atTime(9, 20), done[1].stops[0].visitAt)
+    }
+
+    @Test
+    fun 출발지가_없는_날은_건너뛰고_계산_필요로_둔다() {
+        val noStart = day(listOf("A"), emptyList()).copy(start = null, needsCalc = false)
+        val ok = day(listOf("B"), emptyList()).copy(date = date.plusDays(1))
+        val days = listOf(noStart, ok)
+        val plans = days.map { it.planLegs() }
+        val fetched = listOf(leg(0, "lodging:1", "B"), leg(1, "B", "lodging:1"))
+        val done = applyFetchedLegs(days, plans, fetched)
+        assertTrue(done[0].needsCalc)
+        assertTrue(done[0].legs.isEmpty())
+        assertFalse(done[1].needsCalc)
+        assertEquals(2, done[1].legs.size)
+    }
+
+    @Test
     fun 받은_구간과_합쳐_순서대로_놓고_시각을_계산한다() {
         val d = day(listOf("A", "B"), listOf(leg(0, "lodging:1", "A", 10.0)))
         val fetched = listOf(leg(1, "A", "B", 20.0), leg(2, "B", "lodging:1", 5.0))

@@ -19,3 +19,6 @@ const val ROUTE_DEEP_LINK = "tripvision://route"
 @Serializable object RouteEditRoute
 
 @Serializable object PlacePickerRoute
+
+//출발지·도착지 고르기. 어느 날인지는 편집 ViewModel이 기억한다(장소 추가와 같은 방식)
+@Serializable data class OriginPickerRoute(val isStart: Boolean)

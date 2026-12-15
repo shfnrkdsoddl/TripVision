@@ -39,3 +39,17 @@ fun RouteDay.planLegs(): LegPlan? {
 /** 다시 쓰는 구간과 새로 받은 구간을 순서대로 합치고 시각을 계산한다 */
 fun RouteDay.withLegs(plan: LegPlan, fetched: List<RouteLeg>): RouteDay =
     copy(legs = (plan.reused + fetched).sortedBy { it.order }).withSchedule()
+
+/**
+ * 여러 날의 요청을 한 번에 보내고 받은 결과(요청 순서 그대로)를 날마다 나눠 붙인다.
+ * plans[i]가 null인 날(출발지·도착지 없음)은 계산할 수 없어 "계산 필요"로 둔다.
+ */
+fun applyFetchedLegs(days: List<RouteDay>, plans: List<LegPlan?>, fetched: List<RouteLeg>): List<RouteDay> {
+    var next = 0
+    return days.mapIndexed { i, day ->
+        val plan = plans[i] ?: return@mapIndexed day.copy(needsCalc = true)
+        val mine = fetched.subList(next, next + plan.requests.size)
+        next += plan.requests.size
+        day.withLegs(plan, mine)
+    }
+}

@@ -18,6 +18,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import com.shp.tripvision.ui.originpicker.OriginPickerScreen
 import com.shp.tripvision.ui.routedetail.RouteDetailScreen
 import com.shp.tripvision.ui.routeedit.RouteEditScreen
 import com.shp.tripvision.ui.routeedit.RouteEditViewModel
@@ -73,6 +74,9 @@ fun TripVisionApp() {
                                     navController.popBackStack<RouteEditGraph>(inclusive = true)
                                 }
                             },
+                            onEndpointClick = { isStart ->
+                                navController.navigate(OriginPickerRoute(isStart)) { launchSingleTop = true }
+                            },
                             viewModel = hiltViewModel(graphEntry)
                         )
                     }
@@ -86,6 +90,21 @@ fun TripVisionApp() {
                                 // 빠르게 두 번 눌러도 한 번만 추가한다
                                 if (navController.popBackStack<PlacePickerRoute>(inclusive = true)) {
                                     editViewModel.addPlace(place)
+                                }
+                            }
+                        )
+                    }
+                    composable<OriginPickerRoute> { entry ->
+                        val graphEntry =
+                            remember(entry) { navController.getBackStackEntry<RouteEditGraph>() }
+                        val editViewModel: RouteEditViewModel = hiltViewModel(graphEntry)
+                        OriginPickerScreen(
+                            isStart = entry.toRoute<OriginPickerRoute>().isStart,
+                            onBackClick = { navController.popBackStack() },
+                            onPick = { endpoint ->
+                                // 빠르게 두 번 눌러도 한 번만 넣는다 (장소 추가와 같은 방식)
+                                if (navController.popBackStack<OriginPickerRoute>(inclusive = true)) {
+                                    editViewModel.onEndpointPicked(endpoint)
                                 }
                             }
                         )

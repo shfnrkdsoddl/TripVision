@@ -3,6 +3,7 @@ package com.shp.tripvision.ui.routeedit
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,10 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +69,7 @@ import java.time.ZoneOffset
 fun RouteEditScreen(
     onBackClick: () -> Unit,
     onAddPlaceClick: () -> Unit,
+    onEndpointClick: (isStart: Boolean) -> Unit,
     onSaved: (Long) -> Unit,
     viewModel: RouteEditViewModel
 ) {
@@ -85,11 +89,17 @@ fun RouteEditScreen(
         onDeadlineChange = viewModel::onDeadlineChange,
         onRemoveStop = viewModel::removeStop,
         onMoveStop = viewModel::moveStop,
+        onEndpointClick = { date, isStart ->
+            viewModel.onEndpointClick(date, isStart)
+            onEndpointClick(isStart)
+        },
+        onStayChange = viewModel::setStay,
+        onMoveStopToDay = viewModel::moveStopToDay,
         onAddPlaceClick = { date ->
             viewModel.onAddPlaceClick(date)
             onAddPlaceClick()
         },
-        onSaveClick = viewModel::save
+        onSaveClick = viewModel::save,
     )
 }
 
@@ -105,6 +115,9 @@ private fun RouteEditContent(
     onDeadlineChange: (LocalDate, LocalTime?) -> Unit,
     onRemoveStop: (Long) -> Unit,
     onMoveStop: (Long, Long) -> Unit,
+    onEndpointClick: (LocalDate, Boolean) -> Unit,
+    onStayChange: (Long, Int) -> Unit,
+    onMoveStopToDay: (Long, LocalDate) -> Unit,
     onAddPlaceClick: (LocalDate) -> Unit,
     onSaveClick: () -> Unit
 ) {
@@ -112,12 +125,16 @@ private fun RouteEditContent(
     //지우려는 날. 장소가 있는 날은 한 번 묻는다
     var removingDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
 
+    //시트를 연 장소
+    var editingStopId by rememberSaveable { mutableStateOf<Long?>(null) }
+
     //비 예보 알림 권한은 경로를 저장할 때 묻는다: 경로가 생겨야 알림이 의미가 있어 "왜 필요한지"가 분명한 순간이다 (12-07 결정)
     //허용하든 거절하든 저장은 그대로 한다. 두 번 거절하면 Android가 더 묻지 않고 바로 거절로 돌려준다
     val context = LocalContext.current
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        onSaveClick()
-    }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            onSaveClick()
+        }
 
     val listState = rememberLazyListState()
     // 끌고 있는 장소의 날짜. 끄는 동안 다른 날짜의 칸은 끌기 대상에서 뺀다(enabled = false).
@@ -135,16 +152,26 @@ private fun RouteEditContent(
                 title = if (uiState.isNew) "경로 만들기" else "경로 편집",
                 onBackClick = onBackClick,
                 actions = {
-                    TextButton(
-                        onClick = {
-                            if (needsNotificationPermission(context)) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                onSaveClick()
-                            }
-                        },
-                        enabled = uiState.canSave
-                    ) { Text("저장") }
+                    if (uiState.isSaving) {
+                        //구간 계산(서버) + 저장 중
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .size(24.dp)
+                        )
+                    } else {
+                        TextButton(
+                            onClick = {
+                                if (needsNotificationPermission(context)) {
+                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    onSaveClick()
+                                }
+                            },
+                            enabled = uiState.canSave
+                        ) { Text("저장") }
+                    }
                 }
             )
         }
@@ -182,7 +209,8 @@ private fun RouteEditContent(
                         day = day,
                         canRemove = uiState.days.size > 1,
                         onRemoveClick = {
-                            if (day.stops.isEmpty()) onRemoveDay(day.date) else removingDay = day.date
+                            if (day.stops.isEmpty()) onRemoveDay(day.date) else removingDay =
+                                day.date
                         }
                     )
                 }
@@ -193,6 +221,7 @@ private fun RouteEditContent(
                         timeText = day.departAt?.let { "출발 ${it.toTime()}" } ?: "출발 시각",
                         dialogTime = day.departAt ?: DEFAULT_DEPART,
                         onTimeChange = { onDepartAtChange(day.date, it) },
+                        onClick = { onEndpointClick(day.date, true) },    // 출발 줄
                     )
                 }
                 items(day.stops, key = { it.id }) { stop ->
@@ -209,9 +238,10 @@ private fun RouteEditContent(
                                     onRemoveClick = { onRemoveStop(stop.id) },
                                     dragHandleModifier = Modifier.draggableHandle(
                                         onDragStarted = { draggingDate = day.date },
-                                        onDragStopped = { draggingDate = null }
+                                        onDragStopped = { draggingDate = null },
+                                        ),
+                                    onClick = { editingStopId = stop.id },
                                     )
-                                )
                                 HorizontalDivider()
                             }
                         }
@@ -225,10 +255,14 @@ private fun RouteEditContent(
                         dialogTime = day.deadline ?: LocalTime.of(18, 0),
                         onTimeChange = { onDeadlineChange(day.date, it) },
                         onTimeClear = { onDeadlineChange(day.date, null) },
+                        onClick = { onEndpointClick(day.date, false) },   // 도착 줄
                     )
                 }
                 item(key = "add-${day.date}") {
-                    OutlinedButton(onClick = { onAddPlaceClick(day.date) }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { onAddPlaceClick(day.date) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text("+ ${index + 1}일차에 장소 추가")
                     }
                 }
@@ -264,20 +298,35 @@ private fun RouteEditContent(
             text = { Text("${dayNumber}일차와 그날 장소를 모두 지웁니다. 뒤의 날은 하루씩 당겨집니다.") }
         )
     }
+    editingStopId?.let { id ->
+        val day = uiState.days.firstOrNull { d -> d.stops.any { it.id == id } }
+        val stop = day?.stops?.first { it.id == id }
+        if (day != null && stop != null) {
+            StopSheet(
+                stop = stop,
+                otherDays = uiState.days.mapIndexedNotNull { i, d -> (i + 1 to d.date).takeIf { d.date != day.date } },
+                onStayChange = { onStayChange(id, it) },
+                onMoveToDay = { onMoveStopToDay(id, it) },
+                onDismiss = { editingStopId = null },
+            )
+        }
+    }
 }
 
 @Composable
 private fun StopEditItem(
     stop: RouteStop,
     showArrival: Boolean,
+    onClick: () -> Unit,
     onRemoveClick: () -> Unit,
-    dragHandleModifier: Modifier
+    dragHandleModifier: Modifier,
 ) {
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         headlineContent = { Text(stop.place.title) },
         supportingContent = {
             //도착 시각은 계산을 마친 날만 보여 준다(계산 전 visitAt은 의미가 없다)
-            val stay = "${stop.stayMinutes}분 머묾"
+            val stay = "${stayText(stop.stayMinutes)} 머묾"
             Text(if (showArrival) "도착 ${stop.visitAt.toTime()} · $stay" else "$stay · ${stop.place.contentType.label}")
         },
         trailingContent = {
@@ -348,7 +397,14 @@ private fun TimeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text("확인") }
+            TextButton(onClick = {
+                onConfirm(
+                    LocalTime.of(
+                        state.hour,
+                        state.minute
+                    )
+                )
+            }) { Text("확인") }
         },
         dismissButton = {
             Row {
@@ -361,7 +417,12 @@ private fun TimeDialog(
 }
 
 @Composable
-private fun DayHeader(dayNumber: Int, day: RouteDay, canRemove: Boolean, onRemoveClick: () -> Unit) {
+private fun DayHeader(
+    dayNumber: Int,
+    day: RouteDay,
+    canRemove: Boolean,
+    onRemoveClick: () -> Unit
+) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
             "${dayNumber}일차 · ${day.date.toMonthDay()}",
@@ -377,7 +438,10 @@ private fun DayHeader(dayNumber: Int, day: RouteDay, canRemove: Boolean, onRemov
         }
         if (canRemove) {
             IconButton(onClick = onRemoveClick) {
-                Icon(painterResource(R.drawable.ic_close), contentDescription = "${dayNumber}일차 지우기")
+                Icon(
+                    painterResource(R.drawable.ic_close),
+                    contentDescription = "${dayNumber}일차 지우기"
+                )
             }
         }
     }
@@ -390,11 +454,13 @@ private fun EndpointRow(
     endpoint: Endpoint?,
     timeText: String,
     dialogTime: LocalTime,
+    onClick: () -> Unit,
     onTimeChange: (LocalTime) -> Unit,
     onTimeClear: (() -> Unit)? = null,
 ) {
     var showTimeDialog by rememberSaveable { mutableStateOf(false) }
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         overlineContent = { Text(label) },
         headlineContent = { Text(endpoint?.name ?: "${label}지를 정해 주세요") },
         supportingContent = endpoint?.category?.let { category -> { Text(category) } },
