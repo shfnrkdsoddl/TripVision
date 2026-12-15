@@ -3,6 +3,7 @@ package com.shp.tripvision.di
 import com.shp.tripvision.BuildConfig
 import com.shp.tripvision.data.remote.PlaceApi
 import com.shp.tripvision.data.remote.RouteAssistApi
+import com.shp.tripvision.data.remote.RoutingApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,4 +50,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideRouteAssistApi(retrofit: Retrofit): RouteAssistApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideRoutingApi(retrofit: Retrofit): RoutingApi = retrofit.create()
 }

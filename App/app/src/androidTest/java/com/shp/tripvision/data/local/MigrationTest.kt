@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +73,29 @@ class MigrationTest {
                     "VALUES (1, 1, '2026-12-20', '2026-12-20T12:00:00', 'c', '새 장소', 'ATTRACTION', 35.1, 129.0)"
         )
         db.query("SELECT MAX(id) FROM route_stops").use { it.moveToFirst(); assertEquals(13L, it.getLong(0)) }
+    }
+
+    @Test
+    fun migrate4To5_출발지_종류와_주소_열이_비어_있는_채로_추가된다() {
+        helper.createDatabase(DB, 4).apply {
+            execSQL("INSERT INTO routes (id, title, startDate) VALUES (1, '부산', '2026-12-20')")
+            execSQL(
+                "INSERT INTO route_days (routeId, date, needsCalc, start_id, start_name, start_kind, start_lat, start_lon) " +
+                        "VALUES (1, '2026-12-20', 1, 'hub:busan_station', '부산역', 'hub', 35.1, 129.0)"
+            )
+            close()
+        }
+
+        // AutoMigration(4, 5)는 helper가 DB 클래스에서 찾아 실행한다 (수동 마이그레이션을 넘길 필요 없음)
+        val db = helper.runMigrationsAndValidate(DB, 5, true)
+
+        db.query("SELECT start_id, start_category, start_addr, end_category FROM route_days").use {
+            it.moveToFirst()
+            assertEquals("hub:busan_station", it.getString(0))   // 기존 값 그대로
+            assertTrue(it.isNull(1))
+            assertTrue(it.isNull(2))
+            assertTrue(it.isNull(3))
+        }
     }
 
     private fun stop(id: Long, routeId: Long, order: Int, visitAt: String) =

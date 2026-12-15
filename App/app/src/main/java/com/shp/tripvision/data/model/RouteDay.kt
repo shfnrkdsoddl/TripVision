@@ -23,6 +23,8 @@ data class Endpoint(
     val kind: EndpointKind,
     val lat: Double,
     val lon: Double,
+    val category: String? = null,   // 기차역, 공항, 일반호텔 … (서버 /origins의 category)
+    val addr: String? = null,       // 숙소 주소 (거점은 없음)
 )
 
 enum class EndpointKind { HUB, LODGING }

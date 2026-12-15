@@ -73,7 +73,9 @@ data class EndpointColumns(
     val name: String,
     val kind: String,        // hub / lodging
     val lat: Double,
-    val lon: Double
+    val lon: Double,
+    val category: String?,   // v5. @Embedded가 nullable이라 Room이 열을 nullable로 만든다
+    val addr: String?,
 )
 
 //경로의 하루. 출발지 → 장소들 → 도착지 (12-13 결정 5-①, S2)
@@ -119,7 +121,7 @@ data class RouteLegEntity(
     val walkMinutes: Double,             // 도보로 갈 때 (수단 바꾸기 시트에서 비교)
     val walkMeters: Int,
     val transitStatus: String,           // used / not_needed / slower / no_route / unavailable
-    val fetchedAt: LocalDateTime,        // 이 구간을 서버에서 받은 시각 (30일 지나면 "오래된 정보", U4)
+    val fetchedAt: LocalDateTime,        // 정보가 만들어진 시각: 대중교통을 썼거나 비교했으면 서버가 카카오에서 받은 시각, 아니면 앱이 받은 시각 (30일 지나면 "오래된 정보", U4)
     val transitStale: Boolean,           // 서버가 30일 지난 대중교통 캐시를 썼다
     val path: List<GeoPoint>,            // JSON
     val transit: Transit?            // JSON

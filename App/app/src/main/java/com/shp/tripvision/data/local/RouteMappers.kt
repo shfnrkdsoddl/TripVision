@@ -54,6 +54,7 @@ fun RouteStopEntity.toModel(): RouteStop = RouteStop(
 
 fun EndpointColumns.toModel(): Endpoint = Endpoint(
     id = id, name = name, kind = if (kind == "hub") EndpointKind.HUB else EndpointKind.LODGING, lat = lat, lon = lon,
+    category = category, addr = addr,
 )
 
 fun RouteLegEntity.toModel(): RouteLeg = RouteLeg(
@@ -105,6 +106,7 @@ fun RouteStop.toEntity(routeId: Long, date: java.time.LocalDate, order: Int): Ro
 
 fun Endpoint.toColumns(): EndpointColumns = EndpointColumns(
     id = id, name = name, kind = if (kind == EndpointKind.HUB) "hub" else "lodging", lat = lat, lon = lon,
+    category = category, addr = addr,
 )
 
 fun RouteLeg.toEntity(routeId: Long, date: java.time.LocalDate): RouteLegEntity = RouteLegEntity(
