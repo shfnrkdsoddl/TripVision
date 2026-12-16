@@ -93,6 +93,17 @@ class LegPlanningTest {
     }
 
     @Test
+    fun 구간_하나를_바꾸면_그_뒤_시각만_달라진다() {
+        val d = day(listOf("A", "B"), listOf(leg(0, "lodging:1", "A", 10.0), leg(1, "A", "B", 20.0), leg(2, "B", "lodging:1", 5.0)))
+            .withSchedule()
+        val changed = d.withReplacedLeg(leg(1, "A", "B", 50.0, requested = TravelMode.WALK))
+        assertEquals(listOf(10.0, 50.0, 5.0), changed.legs.map { it.minutes })
+        assertEquals(TravelMode.WALK, changed.legs[1].requestedMode)
+        assertEquals(listOf(date.atTime(9, 10), date.atTime(11, 0)), changed.stops.map { it.visitAt })   // 10:10 + 50
+        assertFalse(changed.needsCalc)
+    }
+
+    @Test
     fun 받은_구간과_합쳐_순서대로_놓고_시각을_계산한다() {
         val d = day(listOf("A", "B"), listOf(leg(0, "lodging:1", "A", 10.0)))
         val fetched = listOf(leg(1, "A", "B", 20.0), leg(2, "B", "lodging:1", 5.0))

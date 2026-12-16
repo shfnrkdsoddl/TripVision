@@ -1,6 +1,7 @@
 package com.shp.tripvision.ui.routedetail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -44,22 +45,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shp.tripvision.data.model.Route
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
+import com.shp.tripvision.data.model.TravelMode
 import com.shp.tripvision.ui.component.PlaceImage
 import com.shp.tripvision.ui.component.TripVisionTopBar
 import com.shp.tripvision.ui.util.alertSummary
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
 @Composable
@@ -79,7 +85,8 @@ fun RouteDetailScreen(
         snackbarHostState = snackbarHostState,
         onBackClick = onBackClick,
         onEditClick = onEditClick,
-        onRecommendClick = viewModel::requestRecommendation
+        onRecommendClick = viewModel::requestRecommendation,
+        onLegModeChange = viewModel::changeLegMode,
     )
     RecommendSheet(
         state = uiState.recommend,
@@ -97,7 +104,8 @@ private fun RouteDetailContent(
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onEditClick: (Long) -> Unit,
-    onRecommendClick: (RouteStop) -> Unit
+    onRecommendClick: (RouteStop) -> Unit,
+    onLegModeChange: (LocalDate, Int, TravelMode?) -> Unit
 ) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -121,7 +129,9 @@ private fun RouteDetailContent(
                 route = uiState.route,
                 weather = uiState.weather,
                 modifier = Modifier.padding(innerPadding),
-                onRecommendClick = onRecommendClick
+                onRecommendClick = onRecommendClick,
+                changingLeg = uiState.changingLeg,
+                onLegModeChange = onLegModeChange,
             )
         }
 
@@ -149,7 +159,9 @@ private fun RouteDays(
     route: Route,
     weather: WeatherState,
     modifier: Modifier,
-    onRecommendClick: (RouteStop) -> Unit
+    onRecommendClick: (RouteStop) -> Unit,
+    changingLeg: Boolean,
+    onLegModeChange: (LocalDate, Int, TravelMode?) -> Unit,
 ) {
     val days = route.days
     var selectedDay by rememberSaveable { mutableIntStateOf(0) }
@@ -164,11 +176,24 @@ private fun RouteDays(
                 FilterChip(
                     selected = index == dayIndex,
                     onClick = { selectedDay = index },
-                    label = { Text("${dayNumber(route.startDate, day.date)}일차 ${day.date.toShortDate()}") }
+                    label = {
+                        Text(
+                            "${
+                                dayNumber(
+                                    route.startDate,
+                                    day.date
+                                )
+                            }일차 ${day.date.toShortDate()}"
+                        )
+                    }
                 )
             }
         }
-        val stops = days.getOrNull(dayIndex)?.stops.orEmpty()
+        val day = days[dayIndex]
+        val rows = timelineRows(day)
+        //시트를 연 구간(그날 안의 순서). 저장 뒤에도 같은 순서의 새 구간을 찾아 그린다
+        var openLegOrder by rememberSaveable(dayIndex) { mutableStateOf<Int?>(null) }
+        val stops = day.stops
         val context = LocalContext.current
         val warningStop = stops.firstOrNull { stop ->
             weather.byStop[stop.id]?.isWarning == true
@@ -179,32 +204,61 @@ private fun RouteDays(
         //지도도 목록의 첫 항목으로 넣어 페이지 전체가 함께 스크롤되게 한다 (장소가 많은 날 목록이 답답하지 않게)
         LazyColumn(userScrollEnabled = !touchingMap) {
             item(key = "map") {
-                RouteMap(
-                    stops = stops,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(220.dp)
-                        .padding(16.dp)
-                        .pointerInput(Unit) {
-                            //Initial 단계에서 보기만 하고 소비하지 않아 지도도 같은 터치를 그대로 받는다
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                touchingMap = true
-                                try {
-                                    do {
-                                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                                    } while (event.changes.any { it.pressed })
-                                } finally {
-                                    touchingMap = false
+                Column {
+                    RouteMap(
+                        day = day,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                            .pointerInput(Unit) {
+                                //Initial 단계에서 보기만 하고 소비하지 않아 지도도 같은 터치를 그대로 받는다
+                                awaitEachGesture {
+                                    awaitFirstDown(
+                                        requireUnconsumed = false,
+                                        pass = PointerEventPass.Initial
+                                    )
+                                    touchingMap = true
+                                    try {
+                                        do {
+                                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        } while (event.changes.any { it.pressed })
+                                    } finally {
+                                        touchingMap = false
+                                    }
                                 }
+
                             }
-                        }
-                )
+                    )
+                    //도보 길(OSRM)과 출발지 좌표는 OpenStreetMap 데이터라 출처를 표기한다 (ODbL, 12-13 결정 9)
+                    Text(
+                        "© OpenStreetMap contributors",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .padding(end = 16.dp, top = 4.dp, bottom = 8.dp)
+                    )
+                }
+            }
+            //근거 없는 시각을 보여 주지 않는다 (12-16). "다시 계산" 버튼은 7-4에서
+            if (day.needsCalc && stops.isNotEmpty()) {
+                item(key = "needs-calc") {
+                    Text(
+                        if (day.start == null || day.end == null) "편집에서 출발지·도착지를 정하면 시각을 계산합니다."
+                        else "시각을 계산하지 못했습니다. 편집에서 다시 저장해 주세요.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
             }
             if (warningStop != null) {
                 item(key = "weather-banner") {
                     WeatherBanner(
                         stop = warningStop,
+                        time = rows.filterIsInstance<StopRow>()
+                            .firstOrNull { it.stop.id == warningStop.id }?.time,
                         weather = weather.byStop.getValue(warningStop.id),
                         onRecommendClick = { onRecommendClick(warningStop) }
                     )
@@ -220,24 +274,36 @@ private fun RouteDays(
                     )
                 }
             }
-            itemsIndexed(stops, key = { _, stop -> stop.id }) { index, stop ->
-                val next = stops.getOrNull(index + 1)
-                TimelineStop(
-                    number = index + 1,
-                    stop = stop,
-                    weather = weather.byStop[stop.id],
-                    isFirst = index == 0,
-                    isLast = next == null,
-                    onChangeClick = { onRecommendClick(stop) },
-                    onDirectionsClick = next?.let {
-                        {
-                            openNaverTransitRoute(
-                                context,
-                                stop.place,
-                                it.place
-                            )
+            itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
+                val isFirst = index == 0
+                val isLast = index == rows.lastIndex
+                when (row) {
+                    is EndpointRow -> TimelineEndpoint(row, isFirst, isLast)
+                    is LegRow -> TimelineLeg(row = row, onClick = { openLegOrder = row.leg.order })
+                    is StopRow -> TimelineStop(
+                        number = row.number,
+                        stop = row.stop,
+                        time = row.time,
+                        weather = weather.byStop[row.stop.id],
+                        isFirst = isFirst,
+                        isLast = isLast,
+                        onChangeClick = { onRecommendClick(row.stop) },
+                        onDirectionsClick = row.directionsTo?.let { to ->
+                            { openNaverTransitRoute(context, row.stop.place.toNamedPoint(), to) }
                         }
-                    }
+                    )
+                }
+            }
+        }
+        openLegOrder?.let { order ->
+            val row = rows.filterIsInstance<LegRow>().firstOrNull { it.leg.order == order }
+            if (row != null) {
+                LegSheet(
+                    row = row,
+                    changing = changingLeg,
+                    onModeChange = { mode -> onLegModeChange(day.date, order, mode) },
+                    onDirectionsClick = { openNaverTransitRoute(context, row.from, row.to) },
+                    onDismiss = { openLegOrder = null },
                 )
             }
         }
@@ -250,10 +316,93 @@ private val RailWidth = 36.dp
 private val PinSize = 26.dp
 private val PinTop = 14.dp
 
+
+//타임라인 세로선. 첫 줄은 표시(핀) 가운데부터, 마지막 줄은 표시 가운데까지, 나머지는 줄 높이 전체
+private fun Modifier.timelineRail(color: Color, isFirst: Boolean, isLast: Boolean): Modifier =
+    drawBehind {
+        val x = (TimeWidth + RailWidth / 2).toPx()
+        val pinCenter = (PinTop + PinSize / 2).toPx()
+        val top = if (isFirst) pinCenter else 0f
+        val bottom = if (isLast) pinCenter else size.height
+        drawLine(color, Offset(x, top), Offset(x, bottom), strokeWidth = 2.dp.toPx())
+    }
+
+//출발·도착 줄 (W1과 같은 구조): 시각 | 네모 표시 | 이름·종류
+@Composable
+private fun TimelineEndpoint(row: EndpointRow, isFirst: Boolean, isLast: Boolean) {
+    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .timelineRail(lineColor, isFirst, isLast)
+    ) {
+        Text(
+            text = row.time?.toTime() ?: "—",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .width(TimeWidth)
+                .padding(top = PinTop + 4.dp)
+        )
+        Box(
+            modifier = Modifier
+                .width(RailWidth)
+                .padding(top = PinTop),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            EndpointBadge(if (row.isStart) "출" else "도")
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp, top = PinTop, bottom = 16.dp)
+        ) {
+            Text(row.endpoint.name, style = MaterialTheme.typography.titleSmall)
+            row.endpoint.category?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+//구간 한 줄 (12-13 결정 9): "대중교통 66분 · 환승 1 · 1,550원". 누르면 구간 시트(V2)
+@Composable
+private fun TimelineLeg(row: LegRow, onClick: () -> Unit) {
+    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp)
+            .timelineRail(
+                legColor(row.leg.order), isFirst = false, isLast = false,
+                width = 4.dp, dashed = row.leg.mode == TravelMode.WALK
+            )
+            .padding(vertical = 12.dp)
+    ) {
+        Spacer(Modifier.width(TimeWidth + RailWidth))
+        Text(
+            legSummary(row.leg),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp)
+        )
+        Text("›", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
 @Composable
 private fun TimelineStop(
     number: Int,
     stop: RouteStop,
+    time: LocalTime?,
     weather: StopWeather?,
     isFirst: Boolean,
     isLast: Boolean,
@@ -265,16 +414,10 @@ private fun TimelineStop(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .drawBehind {
-                val x = (TimeWidth + RailWidth / 2).toPx()
-                val pinCenter = (PinTop + PinSize / 2).toPx()
-                val top = if (isFirst) pinCenter else 0f
-                val bottom = if (isLast) pinCenter else size.height
-                drawLine(lineColor, Offset(x, top), Offset(x, bottom), strokeWidth = 2.dp.toPx())
-            }
+            .timelineRail(lineColor, isFirst, isLast)
     ) {
         Text(
-            text = stop.visitAt.toTime(),
+            text = time?.toTime() ?: "—",
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier
                 .width(TimeWidth)
@@ -382,7 +525,12 @@ private fun StopWeather.label(): String? {
 }
 
 @Composable
-private fun WeatherBanner(stop: RouteStop, weather: StopWeather, onRecommendClick: () -> Unit) {
+private fun WeatherBanner(
+    stop: RouteStop,
+    time: LocalTime?,
+    weather: StopWeather,
+    onRecommendClick: () -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.inverseSurface,
@@ -398,7 +546,7 @@ private fun WeatherBanner(stop: RouteStop, weather: StopWeather, onRecommendClic
         ) {
             Text("날씨 경고", style = MaterialTheme.typography.labelMedium)
             Text(
-                "${stop.visitAt.toTime()} ${stop.place.title}에 ${weather.alertSummary()} 예보",
+                "${listOfNotNull(time?.toTime(), stop.place.title).joinToString(" ")}에 ${weather.alertSummary()} 예보",
                 style = MaterialTheme.typography.titleMedium
             )
             Text("야외 장소", style = MaterialTheme.typography.bodySmall)
@@ -413,4 +561,24 @@ private fun WeatherBanner(stop: RouteStop, weather: StopWeather, onRecommendClic
             }
         }
     }
+}
+
+//타임라인 세로선. 첫 줄은 표시(핀) 가운데부터, 마지막 줄은 표시 가운데까지, 나머지는 줄 높이 전체
+//구간 줄은 구간 색 막대로 굵게 그리고, 도보면 점선 (지도 선과 같은 규칙)
+private fun Modifier.timelineRail(
+    color: Color,
+    isFirst: Boolean,
+    isLast: Boolean,
+    width: Dp = 2.dp,
+    dashed: Boolean = false,
+): Modifier = drawBehind {
+    val x = (TimeWidth + RailWidth / 2).toPx()
+    val pinCenter = (PinTop + PinSize / 2).toPx()
+    val top = if (isFirst) pinCenter else 0f
+    val bottom = if (isLast) pinCenter else size.height
+    drawLine(
+        color, Offset(x, top), Offset(x, bottom),
+        strokeWidth = width.toPx(),
+        pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())) else null
+    )
 }

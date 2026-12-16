@@ -53,3 +53,7 @@ fun applyFetchedLegs(days: List<RouteDay>, plans: List<LegPlan?>, fetched: List<
         day.withLegs(plan, mine)
     }
 }
+
+/** 구간 하나를 바꿔 끼우고(수단 바꾸기, 7-2) 시각을 다시 계산한다. 같은 순서(order)의 구간을 바꾼다 */
+fun RouteDay.withReplacedLeg(leg: RouteLeg): RouteDay =
+    copy(legs = legs.map { if (it.order == leg.order) leg else it }).withSchedule()

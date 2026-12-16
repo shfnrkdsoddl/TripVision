@@ -6,15 +6,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.shp.tripvision.data.model.Alternative
+import com.shp.tripvision.data.model.LegRequest
 import com.shp.tripvision.data.model.Recommendation
 import com.shp.tripvision.data.model.RejectReason
 import com.shp.tripvision.data.model.Route
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
+import com.shp.tripvision.data.model.TravelMode
 import com.shp.tripvision.data.repository.RecommendRepository
 import com.shp.tripvision.data.repository.RouteRepository
+import com.shp.tripvision.data.repository.RoutingRepository
 import com.shp.tripvision.data.repository.WeatherRepository
 import com.shp.tripvision.navigation.RouteDetailRoute
+import com.shp.tripvision.schedule.withReplacedLeg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 enum class WeatherStatus { LOADING, LOADED, FAILED }
@@ -57,7 +62,8 @@ data class RouteDetailUiState(
     val isLoading: Boolean = true,
     val route: Route? = null,
     val weather: WeatherState = WeatherState(),
-    val recommend: RecommendState = RecommendState.Hidden
+    val recommend: RecommendState = RecommendState.Hidden,
+    val changingLeg: Boolean = false,   //구간 수단을 바꾸는 중 (서버 호출 + 저장)
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -66,7 +72,8 @@ class RouteDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: RouteRepository,
     private val weatherRepository: WeatherRepository,
-    private val recommendRepository: RecommendRepository
+    private val recommendRepository: RecommendRepository,
+    private val routingRepository: RoutingRepository,
 ) : ViewModel() {
     private val routeId = savedStateHandle.toRoute<RouteDetailRoute>().routeId
     private val route: Flow<Route?> = repository.getRoute(routeId)
@@ -94,17 +101,20 @@ class RouteDetailViewModel @Inject constructor(
     private val recommendState = MutableStateFlow<RecommendState>(RecommendState.Hidden)
     private var recommendJob: Job? = null
 
+    private val changingLeg = MutableStateFlow(false)
+
     //스낵바처럼 한 번만 보여 줄 메시지. StateFlow는 마지막 값을 다시 내보내서 화면 회전 때 같은 메시지가 또 뜬다
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages: Flow<String> = _messages.receiveAsFlow()
 
     val uiState: StateFlow<RouteDetailUiState> =
-        combine(route, weather, recommendState) { route, weather, recommend ->
+        combine(route, weather, recommendState, changingLeg) { route, weather, recommend, changing ->
             RouteDetailUiState(
                 isLoading = false,
                 route = route,
                 weather = weather,
-                recommend = recommend
+                recommend = recommend,
+                changingLeg = changing,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -139,6 +149,32 @@ class RouteDetailViewModel @Inject constructor(
         }
         recommendJob?.cancel()
         recommendState.value = RecommendState.Hidden
+    }
+
+    //구간 수단 바꾸기 (12-13 결정 5-③·5-④): 그 구간만 서버에 다시 묻고 바로 저장한다. mode = null이면 자동
+    //대중교통을 골랐는데 서버가 도보로 답하면(경로 없음 등) 그 이유는 시트가 보여 준다
+    fun changeLegMode(date: LocalDate, order: Int, mode: TravelMode?) {
+        val route = uiState.value.route ?: return
+        val day = route.days.firstOrNull { it.date == date } ?: return
+        val leg = day.legs.firstOrNull { it.order == order } ?: return
+        if (changingLeg.value || leg.requestedMode == mode) return
+        changingLeg.value = true
+        viewModelScope.launch {
+            try {
+                val fetched = routingRepository
+                    .computeLegs(listOf(LegRequest(order, leg.fromKey, leg.toKey, mode)))
+                    .single()
+                repository.saveRoute(
+                    route.copy(days = route.days.map { if (it.date == date) it.withReplacedLeg(fetched) else it })
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.trySend("수단을 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.")
+            } finally {
+                changingLeg.value = false
+            }
+        }
     }
 
     //장소 줄(id, 방문 시각)은 그대로 두고 장소만 바꿔 저장한다. 저장하면 Flow로 목록, 지도, 날씨가 갱신된다.

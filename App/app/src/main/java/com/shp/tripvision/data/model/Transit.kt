@@ -17,7 +17,7 @@ data class Transit(
 
 @Serializable
 data class TransitStep(
-    val type: String,            // BUS / SUBWAY
+    val type: String,            // BUS / SUBWAY / WALKING(환승 통로)
     val minutes: Double,
     val meters: Int,
     val guidance: String,
