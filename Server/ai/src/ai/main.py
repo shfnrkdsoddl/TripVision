@@ -237,7 +237,7 @@ class LegsRequest(BaseModel):
 
 
 class TransitStepOut(BaseModel):
-    type: str = Field(description="BUS / SUBWAY")
+    type: str = Field(description="BUS / SUBWAY / WALKING(환승 통로 걷기)")
     minutes: float
     meters: int
     guidance: str

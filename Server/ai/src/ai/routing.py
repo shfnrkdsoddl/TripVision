@@ -28,7 +28,7 @@ class WalkRoute:
 
 @dataclass
 class TransitStep:
-    type: str                  # BUS / SUBWAY (카카오 응답에 도보 단계는 없다)
+    type: str                  # BUS / SUBWAY / WALKING(환승 통로 걷기, 예: "동래동래역 환승"). 정류장까지 걷는 구간은 없다
     seconds: float
     meters: float
     guidance: str              # 예: "일반 71외 1대 (신동아시장 > 흰여울 문화마을)"
