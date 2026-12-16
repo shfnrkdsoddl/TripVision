@@ -10,6 +10,7 @@ import com.shp.tripvision.data.model.LegRequest
 import com.shp.tripvision.data.model.Recommendation
 import com.shp.tripvision.data.model.RejectReason
 import com.shp.tripvision.data.model.Route
+import com.shp.tripvision.data.model.RouteDay
 import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.StopWeather
 import com.shp.tripvision.data.model.TravelMode
@@ -18,6 +19,9 @@ import com.shp.tripvision.data.repository.RouteRepository
 import com.shp.tripvision.data.repository.RoutingRepository
 import com.shp.tripvision.data.repository.WeatherRepository
 import com.shp.tripvision.navigation.RouteDetailRoute
+import com.shp.tripvision.schedule.isStale
+import com.shp.tripvision.schedule.planLegs
+import com.shp.tripvision.schedule.withLegs
 import com.shp.tripvision.schedule.withReplacedLeg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -37,6 +41,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 enum class WeatherStatus { LOADING, LOADED, FAILED }
@@ -63,7 +68,8 @@ data class RouteDetailUiState(
     val route: Route? = null,
     val weather: WeatherState = WeatherState(),
     val recommend: RecommendState = RecommendState.Hidden,
-    val changingLeg: Boolean = false,   //구간 수단을 바꾸는 중 (서버 호출 + 저장)
+    val changingLeg: Boolean = false,
+    val recalculatingDate: LocalDate? = null,   //"다시 계산" 중인 날
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,18 +109,21 @@ class RouteDetailViewModel @Inject constructor(
 
     private val changingLeg = MutableStateFlow(false)
 
+    private val recalculating = MutableStateFlow<LocalDate?>(null)
+
     //스낵바처럼 한 번만 보여 줄 메시지. StateFlow는 마지막 값을 다시 내보내서 화면 회전 때 같은 메시지가 또 뜬다
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages: Flow<String> = _messages.receiveAsFlow()
 
     val uiState: StateFlow<RouteDetailUiState> =
-        combine(route, weather, recommendState, changingLeg) { route, weather, recommend, changing ->
+        combine(route, weather, recommendState, changingLeg, recalculating) { route, weather, recommend, changing, recalcDate ->
             RouteDetailUiState(
                 isLoading = false,
                 route = route,
                 weather = weather,
                 recommend = recommend,
                 changingLeg = changing,
+                recalculatingDate = recalcDate,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -177,22 +186,63 @@ class RouteDetailViewModel @Inject constructor(
         }
     }
 
-    //장소 줄(id, 방문 시각)은 그대로 두고 장소만 바꿔 저장한다. 저장하면 Flow로 목록, 지도, 날씨가 갱신된다.
+    //다시 계산 (12-14 U4, 12-16 7-4): 그날 없는 구간과 30일 지난 구간만 서버에 묻고 시각을 다시 계산해 저장한다
+    fun recalculateDay(date: LocalDate) {
+        val route = uiState.value.route ?: return
+        val day = route.days.firstOrNull { it.date == date } ?: return
+        if (recalculating.value != null) return
+        val now = LocalDateTime.now()
+        val plan = day.planLegs { it.isStale(now) } ?: return
+        recalculating.value = date
+        viewModelScope.launch {
+            try {
+                val fetched = routingRepository.computeLegs(plan.requests)
+                repository.saveRoute(
+                    route.copy(days = route.days.map { if (it.date == date) it.withLegs(plan, fetched) else it })
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.trySend("다시 계산하지 못했습니다. 잠시 뒤 다시 시도해 주세요.")
+            } finally {
+                recalculating.value = null
+            }
+        }
+    }
+
+    //장소 줄(id)은 그대로 두고 장소만 바꾼 뒤, 그날 바뀐 앞뒤 구간만 서버에 묻고 시각을 다시 계산해 저장한다 (12-13 결정 5-④)
+    //저장하면 Flow로 목록, 지도, 날씨가 갱신된다.
     fun applyAlternative(target: RouteStop, alternative: Alternative) {
         val route = uiState.value.route ?: return
         val loaded = recommendState.value as? RecommendState.Loaded
         recommendState.value = RecommendState.Hidden
         viewModelScope.launch {
-            repository.saveRoute(
-                route.copy(days = route.days.map { day ->
-                    day.copy(stops = day.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
-                })
-            )
+            val replaced = route.days.map { day ->
+                day.copy(stops = day.stops.map { if (it.id == target.id) it.copy(place = alternative.place) else it })
+            }
+            val date = replaced.first { day -> day.stops.any { it.id == target.id } }.date
+            val days = replaced.map { if (it.date == date) recalculated(it) else it }
+            repository.saveRoute(route.copy(days = days))
             //저장이 끝난 뒤에만 알린다 (저장 실패 처리는 backlog)
             val name = alternative.place.title
-            _messages.trySend("$name${particleRo(name)} 바꿨습니다")
+            val failed = days.first { it.date == date }.needsCalc
+            _messages.trySend(
+                "$name${particleRo(name)} 바꿨습니다" + if (failed) ". 이동 시간은 '다시 계산'을 눌러 주세요." else ""
+            )
         }
         loaded?.let { sendFeedback { recommendRepository.accept(it.result, alternative) } }
+    }
+
+    //바뀐 구간만 서버에 묻고 시각을 계산한다. 서버를 쓸 수 없으면 구간은 그대로 두고 "계산 필요"로 (다시 계산 버튼, 7-4)
+    private suspend fun recalculated(day: RouteDay): RouteDay {
+        val plan = day.planLegs() ?: return day.copy(needsCalc = true)
+        return try {
+            day.withLegs(plan, routingRepository.computeLegs(plan.requests))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            day.copy(needsCalc = true)
+        }
     }
 
     //"마음에 드는 곳이 없어요": 시트를 사유 고르기로 바꾼다. 피드백은 사유를 보내거나 건너뛸 때 보낸다

@@ -7,7 +7,10 @@ import com.shp.tripvision.data.model.RouteStop
 import com.shp.tripvision.data.model.TransitStep
 import com.shp.tripvision.data.model.TravelMode
 import com.shp.tripvision.schedule.computeSchedule
+import com.shp.tripvision.schedule.isStale
 import com.shp.tripvision.schedule.legMinutes
+import com.shp.tripvision.ui.util.toTime
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
 
@@ -21,15 +24,18 @@ sealed interface TimelineRow {
     val key: String
 }
 
-data class EndpointRow(val endpoint: Endpoint, val isStart: Boolean, val time: LocalTime?) :
-    TimelineRow {
-    override val key: String
-        get() = if (isStart) "start" else "end"
+data class EndpointRow(
+    val endpoint: Endpoint,
+    val isStart: Boolean,
+    val time: LocalTime?,
+    val deadline: LocalTime? = null,      // 도착 줄만: 마감
+    val overdueMinutes: Long? = null,     // 도착 줄만: 마감보다 늦은 분
+) : TimelineRow {
+    override val key: String get() = if (isStart) "start" else "end"
 }
 
-data class LegRow(val leg: RouteLeg, val from: NamedPoint, val to: NamedPoint) : TimelineRow {
-    override val key: String
-        get() = "leg-${leg.order}"
+data class LegRow(val leg: RouteLeg, val from: NamedPoint, val to: NamedPoint, val stale: Boolean = false) : TimelineRow {
+    override val key: String get() = "leg-${leg.order}"
 }
 
 //directionsTo: 구간 줄이 없을 때(계산 전) 다음 장소로 가는 길찾기
@@ -43,7 +49,7 @@ data class StopRow(
         get() = "stop-${stop.id}"
 }
 
-fun timelineRows(day: RouteDay): List<TimelineRow> {
+fun timelineRows(day: RouteDay, now: LocalDateTime = LocalDateTime.now()): List<TimelineRow> {
     val schedule = if (day.needsCalc) null else computeSchedule(day)
     val start = day.start
     val end = day.end
@@ -59,10 +65,10 @@ fun timelineRows(day: RouteDay): List<TimelineRow> {
             val points =
                 listOf(start.toNamedPoint()) + day.stops.map { it.place.toNamedPoint() } + end.toNamedPoint()
             day.stops.forEachIndexed { i, stop ->
-                add(LegRow(day.legs[i], points[i], points[i + 1]))
+                add(LegRow(day.legs[i], points[i], points[i + 1], stale = day.legs[i].isStale(now)))
                 add(StopRow(i + 1, stop, schedule.arrivals[i].toLocalTime(), directionsTo = null))
             }
-            add(LegRow(day.legs.last(), points[points.size - 2], points.last()))
+            add(LegRow(day.legs.last(), points[points.size - 2], points.last(), stale = day.legs.last().isStale(now)))
         } else {
             day.stops.forEachIndexed { i, stop ->
                 val next = day.stops.getOrNull(i + 1)
@@ -71,9 +77,8 @@ fun timelineRows(day: RouteDay): List<TimelineRow> {
         }
         if (end != null) add(
             EndpointRow(
-                end,
-                isStart = false,
-                time = schedule?.endArrival?.toLocalTime()
+                end, isStart = false, time = schedule?.endArrival?.toLocalTime(),
+                deadline = day.deadline, overdueMinutes = schedule?.overDeadline?.toMinutes(),
             )
         )
     }
@@ -131,3 +136,34 @@ fun stepDetail(step: TransitStep): String =
             (step.stops - 1).takeIf { it > 0 }?.let { "${it}정거장" },
         ).joinToString(" · ")
     }
+
+//지도 아래 안내 줄 (12-16 7-4)
+sealed interface DayNotice
+data object NeedsEndpoints : DayNotice                              // 출발지·도착지가 없다 → 편집에서
+data object CalcFailed : DayNotice                                  // 출발지·도착지는 있는데 계산 전·실패 → 다시 계산
+data class StaleLegs(val count: Int) : DayNotice                    // 30일 지난 대중교통 구간 → 다시 계산
+data class Overdue(val deadline: LocalTime, val minutes: Long) : DayNotice
+
+val DayNotice.canRecalculate: Boolean get() = this is CalcFailed || this is StaleLegs
+
+fun dayNotices(day: RouteDay, now: LocalDateTime): List<DayNotice> {
+    if (day.needsCalc) {
+        return when {
+            day.start == null || day.end == null -> if (day.stops.isEmpty()) emptyList() else listOf(NeedsEndpoints)
+            else -> listOf(CalcFailed)
+        }
+    }
+    val stale = day.legs.count { it.isStale(now) }
+    val overdue = computeSchedule(day)?.overDeadline
+    return listOfNotNull(
+        overdue?.let { Overdue(day.deadline!!, it.toMinutes()) },
+        StaleLegs(stale).takeIf { stale > 0 },
+    )
+}
+
+fun noticeText(notice: DayNotice): String = when (notice) {
+    NeedsEndpoints -> "편집에서 출발지·도착지를 정하면 시각을 계산합니다."
+    CalcFailed -> "시각을 계산하지 못했습니다."
+    is StaleLegs -> "대중교통 정보가 30일 넘게 지났습니다(${notice.count}구간). 노선이 바뀌었을 수 있습니다."
+    is Overdue -> "도착이 마감 ${notice.deadline.toTime()}보다 ${notice.minutes}분 늦습니다."
+}

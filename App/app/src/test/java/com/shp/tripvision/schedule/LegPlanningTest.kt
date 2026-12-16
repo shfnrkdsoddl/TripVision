@@ -93,6 +93,26 @@ class LegPlanningTest {
     }
 
     @Test
+    fun 다시_받을_구간은_가지고_있어도_묻고_고른_수단을_유지한다() {
+        val legs = listOf(leg(0, "lodging:1", "A"), leg(1, "A", "lodging:1", requested = TravelMode.TRANSIT))
+        val plan = day(listOf("A"), legs).planLegs { it.order == 1 }!!
+        assertEquals(listOf(LegRequest(1, "A", "lodging:1", TravelMode.TRANSIT)), plan.requests)
+        assertEquals(listOf(0), plan.reused.map { it.order })
+    }
+
+    @Test
+    fun 대중교통_정보는_30일이_되면_오래됨_도보는_오래되지_않는다() {
+        val now = date.atTime(12, 0)
+        val transit = com.shp.tripvision.data.model.Transit(40.0, 9000, 0, 1550, emptyList())
+        fun withTransit(fetched: java.time.LocalDateTime) =
+            leg(0, "a", "b").copy(transit = transit, fetchedAt = fetched)
+        assertFalse(withTransit(now.minusDays(30).plusMinutes(1)).isStale(now))
+        assertTrue(withTransit(now.minusDays(30)).isStale(now))
+        assertFalse(leg(0, "a", "b").copy(fetchedAt = now.minusDays(400)).isStale(now))   // 도보만(transit 없음)
+        assertTrue(leg(0, "a", "b").copy(transitStale = true).isStale(now))              // 서버가 만료 캐시를 씀
+    }
+
+    @Test
     fun 구간_하나를_바꾸면_그_뒤_시각만_달라진다() {
         val d = day(listOf("A", "B"), listOf(leg(0, "lodging:1", "A", 10.0), leg(1, "A", "B", 20.0), leg(2, "B", "lodging:1", 5.0)))
             .withSchedule()

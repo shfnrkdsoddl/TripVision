@@ -137,6 +137,43 @@ class DayTimelineTest {
         assertEquals("6분 · 163m", stepDetail(transfer))
     }
 
+    private val now = date.atTime(8, 0)
+    private val busFare = Transit(minutes = 20.0, meters = 5000, transfers = 0, fare = 1550, steps = emptyList())
+
+    @Test
+    fun 마감을_넘으면_도착_줄과_안내_줄에_늦은_분() {
+        val late = calculated.copy(deadline = LocalTime.of(11, 0))   // 도착 11:35
+        val end = timelineRows(late, now).last() as EndpointRow
+        assertEquals(LocalTime.of(11, 0), end.deadline)
+        assertEquals(35L, end.overdueMinutes)
+        assertEquals(listOf(Overdue(LocalTime.of(11, 0), 35)), dayNotices(late, now))
+        assertEquals("도착이 마감 11:00보다 35분 늦습니다.", noticeText(Overdue(LocalTime.of(11, 0), 35)))
+
+        val inTime = calculated.copy(deadline = LocalTime.of(12, 0))
+        assertNull((timelineRows(inTime, now).last() as EndpointRow).overdueMinutes)
+        assertTrue(dayNotices(inTime, now).isEmpty())
+    }
+
+    @Test
+    fun 오래된_대중교통_구간은_줄에_표시하고_다시_계산을_권한다() {
+        val old = leg(1, 20.0, TravelMode.TRANSIT, 5000, busFare).copy(fetchedAt = now.minusDays(31))
+        val day = calculated.copy(legs = listOf(leg(0, 10.0), old, leg(2, 5.0)))
+        assertEquals(listOf(false, true, false), timelineRows(day, now).filterIsInstance<LegRow>().map { it.stale })
+        val notices = dayNotices(day, now)
+        assertEquals(listOf(StaleLegs(1)), notices)
+        assertTrue(notices.single().canRecalculate)
+    }
+
+    @Test
+    fun 계산_필요인_날의_안내() {
+        assertEquals(listOf(CalcFailed), dayNotices(calculated.copy(needsCalc = true), now))
+        assertTrue(CalcFailed.canRecalculate)
+        assertEquals(listOf(NeedsEndpoints), dayNotices(calculated.copy(end = null, needsCalc = true), now))
+        assertTrue(!NeedsEndpoints.canRecalculate)
+        //출발지만 있고 장소도 없는 날(예: 2일차를 막 추가한 날)은 안내하지 않는다
+        assertTrue(dayNotices(calculated.copy(stops = emptyList(), end = null, needsCalc = true), now).isEmpty())
+    }
+
     @Test
     fun 출발과_도착이_같은_곳이면_핀_하나() {
         assertEquals(listOf("출·도"), endpointPins(station, station).map { it.label })

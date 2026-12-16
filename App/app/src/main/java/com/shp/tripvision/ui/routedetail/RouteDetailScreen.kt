@@ -25,7 +25,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -65,6 +67,7 @@ import com.shp.tripvision.ui.util.alertSummary
 import com.shp.tripvision.ui.util.toShortDate
 import com.shp.tripvision.ui.util.toTime
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
@@ -87,6 +90,7 @@ fun RouteDetailScreen(
         onEditClick = onEditClick,
         onRecommendClick = viewModel::requestRecommendation,
         onLegModeChange = viewModel::changeLegMode,
+        onRecalculate = viewModel::recalculateDay,
     )
     RecommendSheet(
         state = uiState.recommend,
@@ -105,7 +109,8 @@ private fun RouteDetailContent(
     onBackClick: () -> Unit,
     onEditClick: (Long) -> Unit,
     onRecommendClick: (RouteStop) -> Unit,
-    onLegModeChange: (LocalDate, Int, TravelMode?) -> Unit
+    onLegModeChange: (LocalDate, Int, TravelMode?) -> Unit,
+    onRecalculate: (LocalDate) -> Unit
 ) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -132,6 +137,8 @@ private fun RouteDetailContent(
                 onRecommendClick = onRecommendClick,
                 changingLeg = uiState.changingLeg,
                 onLegModeChange = onLegModeChange,
+                recalculatingDate = uiState.recalculatingDate,
+                onRecalculate = onRecalculate,
             )
         }
 
@@ -162,6 +169,8 @@ private fun RouteDays(
     onRecommendClick: (RouteStop) -> Unit,
     changingLeg: Boolean,
     onLegModeChange: (LocalDate, Int, TravelMode?) -> Unit,
+    recalculatingDate: LocalDate?,
+    onRecalculate: (LocalDate) -> Unit
 ) {
     val days = route.days
     var selectedDay by rememberSaveable { mutableIntStateOf(0) }
@@ -190,7 +199,9 @@ private fun RouteDays(
             }
         }
         val day = days[dayIndex]
-        val rows = timelineRows(day)
+        val now = LocalDateTime.now()
+        val rows = timelineRows(day, now)
+        val notices = dayNotices(day, now)
         //시트를 연 구간(그날 안의 순서). 저장 뒤에도 같은 순서의 새 구간을 찾아 그린다
         var openLegOrder by rememberSaveable(dayIndex) { mutableStateOf<Int?>(null) }
         val stops = day.stops
@@ -242,14 +253,12 @@ private fun RouteDays(
                 }
             }
             //근거 없는 시각을 보여 주지 않는다 (12-16). "다시 계산" 버튼은 7-4에서
-            if (day.needsCalc && stops.isNotEmpty()) {
-                item(key = "needs-calc") {
-                    Text(
-                        if (day.start == null || day.end == null) "편집에서 출발지·도착지를 정하면 시각을 계산합니다."
-                        else "시각을 계산하지 못했습니다. 편집에서 다시 저장해 주세요.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            if (notices.isNotEmpty()) {
+                item(key = "notices") {
+                    DayNotices(
+                        notices = notices,
+                        recalculating = recalculatingDate == day.date,
+                        onRecalculate = { onRecalculate(day.date) }
                     )
                 }
             }
@@ -310,6 +319,32 @@ private fun RouteDays(
     }
 }
 
+//지도 아래 안내 줄 (12-16 7-4). 계산 실패·오래된 정보면 "다시 계산"
+@Composable
+private fun DayNotices(notices: List<DayNotice>, recalculating: Boolean, onRecalculate: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        notices.forEach { notice ->
+            Text(
+                noticeText(notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (notice is Overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (notices.any { it.canRecalculate }) {
+            if (recalculating) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            } else {
+                OutlinedButton(onClick = onRecalculate) { Text("다시 계산") }
+            }
+        }
+    }
+}
+
 //타임라인 치수. 세로선 x 위치와 번호 원 위치를 계산할 때 같이 쓴다
 private val TimeWidth = 52.dp
 private val RailWidth = 36.dp
@@ -365,6 +400,14 @@ private fun TimelineEndpoint(row: EndpointRow, isFirst: Boolean, isLast: Boolean
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            row.deadline?.let { deadline ->
+                val overdue = row.overdueMinutes
+                Text(
+                    "마감 ${deadline.toTime()}" + (overdue?.let { " · ${it}분 늦음" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (overdue != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -387,7 +430,7 @@ private fun TimelineLeg(row: LegRow, onClick: () -> Unit) {
     ) {
         Spacer(Modifier.width(TimeWidth + RailWidth))
         Text(
-            legSummary(row.leg),
+            legSummary(row.leg) + if (row.stale) " · 오래된 정보" else "",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier

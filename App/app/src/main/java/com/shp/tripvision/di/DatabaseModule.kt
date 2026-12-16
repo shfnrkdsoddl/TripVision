@@ -29,7 +29,7 @@ object DatabaseModule {
     ): TripVisionDatabase =
         Room.databaseBuilder(context, TripVisionDatabase::class.java, "tripvision.db")
             .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
-            .addCallback(SampleRoutesCallback(routeDao))
+            .addCallback(SampleRoutesCallback(context, routeDao))
             .build()
 
     @Provides
