@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS recommendations (
     graph_version INTEGER NOT NULL,
     model         TEXT NOT NULL,
     request       TEXT NOT NULL,              -- JSON: {stops: [{stop_id, content_id, visit_at}], rain_stop_id}
-    alternatives  TEXT NOT NULL,              -- JSON: [{content_id, title, km, detour_km, reason}]
+    alternatives  TEXT NOT NULL,              -- JSON: [{content_id, title, km, detour_km, added_minutes(12-20부터), reason}]
     candidates    INTEGER NOT NULL,
     attempts      INTEGER NOT NULL,
     input_tokens  INTEGER NOT NULL,
@@ -111,7 +111,7 @@ class SqliteFeedbackStore:
     def save_recommendation(self, request: dict, result: dict) -> str:
         rec_id = str(uuid.uuid4())
         meta = result["meta"]
-        alternatives = [{k: a[k] for k in ("content_id", "title", "km", "detour_km", "reason")}
+        alternatives = [{k: a[k] for k in ("content_id", "title", "km", "detour_km", "added_minutes", "reason")}
                         for a in result["alternatives"]]
         with self._lock, self._conn:   # with conn: 끝나면 commit, 예외면 rollback
             self._conn.execute(

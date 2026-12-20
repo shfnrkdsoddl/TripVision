@@ -4,6 +4,7 @@
 - OSRM은 우리 서버의 컨테이너(부산 영역, 걷는 속도 4km/h)라 호출 제한이 없고 수 ms에 답한다.
 - 카카오는 하루 무료 1,000건이다. 캐시·하루 상한은 이 모듈 밖(route_service)에서 다룬다.
 """
+import math
 from dataclasses import dataclass, field
 
 import httpx
@@ -64,6 +65,36 @@ class OsrmClient:
             return WalkRoute(route["distance"], route["duration"], path)
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:
             raise RoutingError(f"OSRM 도보 경로 실패: {e}") from e
+
+
+class OsrmWalkTimes:
+    """여러 지점 사이의 도보 시간을 한 번에 (OSRM table). 추천 후보 거르기용이라 경로 좌표는 받지 않는다."""
+    CHUNK = 90      # osrm-routed의 지점 수 상한(기본 100)보다 작게 나눠 묻는다
+
+    def __init__(self, base_url: str, client: httpx.Client | None = None) -> None:
+        self._base = base_url.rstrip("/")
+        self._client = client or httpx.Client(timeout=5)
+
+    def table(self, sources: list[dict], destinations: list[dict]) -> list[list[float]]:
+        """sources × destinations 도보 시간(분). 길이 없으면 math.inf. 둘 중 한쪽은 1곳이다(앞·다음 장소)."""
+        if len(destinations) > self.CHUNK:
+            parts = [self.table(sources, destinations[i:i + self.CHUNK])
+                     for i in range(0, len(destinations), self.CHUNK)]
+            return [[m for part in parts for m in part[r]] for r in range(len(sources))]
+        if len(sources) > self.CHUNK:
+            return [row for i in range(0, len(sources), self.CHUNK)
+                    for row in self.table(sources[i:i + self.CHUNK], destinations)]
+        points = [*sources, *destinations]
+        n = len(sources)
+        try:
+            body = self._client.get(
+                f"{self._base}/table/v1/foot/" + ";".join(f"{p['lon']},{p['lat']}" for p in points),
+                params={"sources": ";".join(map(str, range(n))),
+                        "destinations": ";".join(map(str, range(n, len(points)))), "annotations": "duration"},
+            ).raise_for_status().json()
+            return [[math.inf if s is None else s / 60 for s in row] for row in body["durations"]]
+        except (httpx.HTTPError, KeyError, TypeError, ValueError) as e:
+            raise RoutingError(f"OSRM 도보 시간표 실패: {e}") from e
 
 
 class KakaoTransitClient:

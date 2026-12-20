@@ -21,6 +21,7 @@ from pathlib import Path
 from ai import baseline, recommend_graph
 from ai.collect_places import DATA_DIR, KST, PLACES_FILE, _read_json
 from ai.config import settings
+from ai.detour import MAX_DETOUR_MIN, FileWalkTimes, walk_detours
 from ai.llm import LlmError, OpenAIResponses
 from ai.make_scenarios import EVAL_DIR, LABELS_FILE, SCENARIOS_FILE, detour_km, km
 from ai.similar import EMB_MODELS, EmbeddingIndex
@@ -68,14 +69,14 @@ class NameMatcher:
         return None, "unreviewed"
 
 
-def judge_rec(place: dict | None, scenario: dict, labels: dict) -> dict:
-    """추천 하나의 자동 지표."""
+def judge_rec(place: dict | None, scenario: dict, labels: dict, walk: FileWalkTimes | None = None) -> dict:
+    """추천 하나의 자동 지표. walk를 주면 도보 우회 시간도 잰다(5km 안의 실내·혼합 장소만 시간표에 있다)."""
     c = scenario["constraints"]
     rain_order = scenario["rain"]["stop_order"]
     rain = scenario["stops"][rain_order]
     if place is None:
         return {"in_data": False, "indoor": None, "indoor_ok": False, "km": None, "distance_ok": False,
-                "in_route": False, "detour_km": None, "valid": False}
+                "in_route": False, "detour_km": None, "detour_walk_min": None, "valid": False}
     label = labels.get(place["contentid"])
     indoor = label["indoor"] if label else None   # 음식점·숙박 등 후보 타입이 아니면 None
     d = km(place, rain)
@@ -88,6 +89,10 @@ def judge_rec(place: dict | None, scenario: dict, labels: dict) -> dict:
         "in_route": place["contentid"] in c["exclude_contentids"],
         "detour_km": round(detour_km(scenario["stops"], rain_order, place), 2),
     }
+    try:
+        r["detour_walk_min"] = round(walk_detours(scenario, [place], walk)[0], 1) if walk else None
+    except KeyError:
+        r["detour_walk_min"] = None
     r["valid"] = r["in_data"] and r["indoor_ok"] and r["distance_ok"] and not r["in_route"]
     return r
 
@@ -101,6 +106,7 @@ def summarize(calls: list[dict]) -> dict:
         return round(sum(1 for r in recs if r["auto"][key] == want) / n, 3) if n else None
 
     valid = [r for r in recs if r["auto"]["valid"]]
+    walks = [r["auto"]["detour_walk_min"] for r in valid if r["auto"].get("detour_walk_min") is not None]
     usages = [c["usage"] for c in ok_calls]
 
     def match_rate(kind):
@@ -121,6 +127,13 @@ def summarize(calls: list[dict]) -> dict:
         "in_route_rate": rate("in_route", True),
         "valid_rate": round(len(valid) / n, 3) if n else None,
         "detour_km_mean_valid": round(statistics.mean(r["auto"]["detour_km"] for r in valid), 2) if valid else None,
+        # 유효 추천의 도보 우회 시간 (분모 = walk_measured). 4판은 상한 45분, 2곳이 안 되는 지역만 넘을 수 있다
+        "walk_measured": len(walks),
+        "detour_walk_min_mean_valid": round(statistics.mean(walks), 1) if walks else None,
+        "detour_walk_min_median_valid": round(statistics.median(walks), 1) if walks else None,
+        "detour_walk_min_max_valid": max(walks) if walks else None,
+        "detour_over_30min": sum(1 for m in walks if m > 30),
+        "detour_over_limit": sum(1 for m in walks if m > MAX_DETOUR_MIN),
         "seconds_mean": round(statistics.mean(u["seconds"] for u in usages), 2) if usages else None,
         "input_tokens_mean": round(statistics.mean(u["input_tokens"] for u in usages)) if usages else None,
         "output_tokens_mean": round(statistics.mean(u["output_tokens"] for u in usages)) if usages else None,
@@ -170,8 +183,8 @@ def main() -> None:
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--limit", type=int, default=None, help="시나리오 수 제한 (시험용)")
-    parser.add_argument("--graph", type=int, choices=[2, 3], default=recommend_graph.GRAPH_VERSION,
-                        help="lg의 그래프 판. 3 = 임베딩 유사도 상위 15곳, 2 = 거른 후보 전부")
+    parser.add_argument("--graph", type=int, choices=[2, 3, 4], default=recommend_graph.GRAPH_VERSION,
+                        help="lg의 그래프 판. 4 = 3판 + 도보 우회 +45분, 3 = 임베딩 유사도 상위 15곳, 2 = 거른 후보 전부")
     parser.add_argument("--rescore", default=None, help="저장된 실행 결과를 LLM 호출 없이 다시 채점 (B0 이름 판정 반영)")
     args = parser.parse_args()
 
@@ -184,8 +197,9 @@ def main() -> None:
         raise SystemExit("시나리오와 실내 판단의 스냅샷이 다르다.")
     matcher = NameMatcher(places, _read_json(NAME_REVIEW_FILE, {}).get("names", {}))
 
+    walk = FileWalkTimes.load()
     if args.rescore:
-        rescore(args.rescore, sdoc, places, labels, matcher)
+        rescore(args.rescore, sdoc, places, labels, matcher, walk)
         return
     if not args.method:
         parser.error("--method가 필요하다")
@@ -198,8 +212,8 @@ def main() -> None:
 
     graph = None
     if args.method == "lg":
-        emb = EmbeddingIndex.load(EMB_MODELS[recommend_graph.SHORTLIST_METHOD]) if args.graph == 3 else None
-        graph = recommend_graph.build_graph(llm, places, labels, names, emb)
+        emb = EmbeddingIndex.load(EMB_MODELS[recommend_graph.SHORTLIST_METHOD]) if args.graph >= 3 else None
+        graph = recommend_graph.build_graph(llm, places, labels, names, emb, walk if args.graph == 4 else None)
     calls = []
     for s in scenarios:
         rain = s["stops"][s["rain"]["stop_order"]]
@@ -240,7 +254,7 @@ def main() -> None:
                     "match": how,
                     "contentid": place["contentid"] if place else None,
                     "matched_title": place["title"] if place else None,
-                    "auto": judge_rec(place, s, labels),
+                    "auto": judge_rec(place, s, labels, walk),
                 })
             call.update({"usage": usage, "returned": len(out["recommendations"]), "recs": recs})
             calls.append(call)
@@ -261,7 +275,8 @@ def main() -> None:
             "b2_overview_chars": baseline.B2_OVERVIEW_CHARS if args.method in ("b2", "lg") else None,
             "graph_version": args.graph if args.method == "lg" else None,
             "shortlist": {"k": recommend_graph.SHORTLIST_K, "method": recommend_graph.SHORTLIST_METHOD}
-                         if args.method == "lg" and args.graph == 3 else None,
+                         if args.method == "lg" and args.graph >= 3 else None,
+            "max_detour_walk_min": MAX_DETOUR_MIN if args.method == "lg" and args.graph == 4 else None,
             "max_attempts": recommend_graph.MAX_ATTEMPTS if args.method == "lg" else None,
             "scenario_version": sdoc["meta"]["version"], "snapshot": sdoc["meta"]["snapshot_collected_at"],
             "labels_created_at": ldoc["meta"]["created_at"], "run_at": datetime.now(KST).isoformat(timespec="seconds"),
@@ -274,7 +289,8 @@ def main() -> None:
         print(f"  {k}: {v}")
 
 
-def rescore(path: str, sdoc: dict, places: dict, labels: dict, matcher: NameMatcher) -> None:
+def rescore(path: str, sdoc: dict, places: dict, labels: dict, matcher: NameMatcher,
+            walk: FileWalkTimes) -> None:
     """LLM 답은 그대로 두고 매칭·지표만 다시 계산한다. 원본은 두고 _rescored 파일로 저장한다."""
     src = Path(path)
     doc = json.loads(src.read_text(encoding="utf-8"))
@@ -289,7 +305,7 @@ def rescore(path: str, sdoc: dict, places: dict, labels: dict, matcher: NameMatc
                 place = places.get(r["answer"].get("id", ""))
                 how = "id" if place else "none"
             r.update({"match": how, "contentid": place["contentid"] if place else None,
-                      "matched_title": place["title"] if place else None, "auto": judge_rec(place, s, labels)})
+                      "matched_title": place["title"] if place else None, "auto": judge_rec(place, s, labels, walk)})
     doc["summary_before_rescore"] = doc.get("summary_before_rescore", doc["summary"])
     doc["summary"] = summarize(doc["calls"])
     doc["meta"]["rescored_at"] = datetime.now(KST).isoformat(timespec="seconds")

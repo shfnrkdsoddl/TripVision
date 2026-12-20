@@ -21,7 +21,7 @@ from ai import recommend_graph
 from ai.recommend_service import Recommender, RequestError, StopInput
 from ai import route_service
 from ai.route_service import DailyCounter, LegPlanner
-from ai.routing import KakaoTransitClient, OsrmClient, RoutingError
+from ai.routing import KakaoTransitClient, OsrmClient, OsrmWalkTimes, RoutingError
 from ai.transit_cache import TransitCache
 from ai.similar import EMB_MODELS, EmbeddingIndex
 from ai.weather_service import WeatherChecker
@@ -55,7 +55,8 @@ async def lifespan(app: FastAPI):
     if settings.openai_api_key_app:
         names = json.loads(LCLS_NAMES_FILE.read_text(encoding="utf-8")) if LCLS_NAMES_FILE.exists() else {}
         app.state.recommender = Recommender(OpenAIResponses(settings.openai_api_key_app), app.state.places, names,
-                                            load_embeddings())
+                                            load_embeddings(), OsrmWalkTimes(settings.osrm_url), app.state.legs,
+                                            app.state.origins)
     else:
         logger.warning("OPENAI_API_KEY_APP가 없다. POST /recommend는 503을 돌려준다.")
     app.state.weather = None
@@ -322,6 +323,8 @@ class StopIn(BaseModel):
 class RecommendRequest(BaseModel):
     stops: list[StopIn] = Field(min_length=1, max_length=30)
     rain_stop_id: int = Field(description="바꿀 장소(비 예보 등)의 stop_id")
+    start_id: str | None = Field(default=None, description="그날 출발지 (/origins의 id). 첫 장소를 바꿀 때 이동 시간에 쓴다")
+    end_id: str | None = Field(default=None, description="그날 도착지 (/origins의 id). 마지막 장소를 바꿀 때 쓴다")
 
 
 class Alternative(BaseModel):
@@ -336,6 +339,9 @@ class Alternative(BaseModel):
     indoor: Literal["indoor", "mixed", "outdoor"] | None
     km: float = Field(description="바꿀 장소에서의 직선거리")
     detour_km: float = Field(description="앞뒤 장소를 거칠 때 늘어나는 이동 거리 (직선, 줄면 음수)")
+    added_minutes: int | None = Field(
+        description="바꾸면 늘어나는 실제 이동 시간(분, 줄면 음수). 도보 15분 이하는 도보, 넘으면 대중교통. "
+                    "앞뒤 지점이 없거나 구하지 못하면 null")
     reason: str
 
 
@@ -345,12 +351,13 @@ class TimingMs(BaseModel):
     select: list[float] = Field(description="LLM 선택, 시도마다 하나 (프롬프트 만들기 포함, 대부분 LLM 응답 대기)")
     verify: list[float] = Field(description="존재 검증, 시도마다 하나 (코드)")
     graph: float = Field(description="LangGraph 전체")
+    travel: float = Field(description="최종 대체지의 실제 이동 시간 계산 (도보·카카오, 동시에)")
     recommend: float = Field(description="요청 변환 + 그래프 + 응답 조립")
     server: float = Field(description="엔드포인트 전체 (추천 기록 저장 포함, 요청 파싱·키 확인은 제외)")
 
 
 class RecommendMeta(BaseModel):
-    candidates: int = Field(description="거른 뒤 남은 후보 수 (실내·혼합, 5km 이내, 경로에 없음, 우회 +3km 이하)")
+    candidates: int = Field(description="거른 뒤 남은 후보 수 (실내·혼합, 5km 이내, 경로에 없음, 도보 우회 +45분 이하)")
     shown: int = Field(description="LLM에 준 후보 수. 그래프 3판은 설명글이 비슷한 상위 15곳")
     attempts: int = Field(description="LLM 선택 시도 횟수 (검증 실패 시 재시도, 최대 3)")
     llm_calls: int
@@ -383,7 +390,7 @@ def recommend(
     """
     start = time.perf_counter()
     try:
-        result = recommender.recommend([s.to_input() for s in req.stops], req.rain_stop_id)
+        result = recommender.recommend([s.to_input() for s in req.stops], req.rain_stop_id, req.start_id, req.end_id)
     except RequestError as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
     except LlmError as e:
@@ -392,8 +399,9 @@ def recommend(
     rec_id = feedback.save_recommendation(req.model_dump(mode="json"), result)
     result["meta"]["timing_ms"]["server"] = round((time.perf_counter() - start) * 1000, 1)
     t = result["meta"]["timing_ms"]
-    logger.info("추천 %s: server %.0fms (prepare %.0f, select %s, verify %s), 시도 %d", rec_id[:8], t["server"],
-                t["prepare"], t["select"], t["verify"], result["meta"]["attempts"])
+    logger.info("추천 %s: server %.0fms (prepare %.0f, select %s, verify %s, travel %.0f), 시도 %d, 그래프 %d판",
+                rec_id[:8], t["server"], t["prepare"], t["select"], t["verify"], t["travel"],
+                result["meta"]["attempts"], result["meta"]["graph_version"])
     return RecommendResponse(recommendation_id=rec_id, **result)
 
 

@@ -8,8 +8,11 @@
   transit_status로 이유를 알린다. 정류장까지 걷는 구간은 카카오 응답에 좌표가 없어 OSRM으로 채운다(세부 1).
 """
 import logging
+import math
+import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
@@ -44,15 +47,17 @@ class DailyCounter:
         self.limit = limit
         self.clock = clock
         self._day, self._count = "", 0
+        self._lock = threading.Lock()      # 추천은 구간 여러 개를 동시에 계산한다
 
     def take(self) -> bool:
-        day = datetime.fromtimestamp(self.clock(), KST).date().isoformat()
-        if day != self._day:
-            self._day, self._count = day, 0
-        if self._count >= self.limit:
-            return False
-        self._count += 1
-        return True
+        with self._lock:
+            day = datetime.fromtimestamp(self.clock(), KST).date().isoformat()
+            if day != self._day:
+                self._day, self._count = day, 0
+            if self._count >= self.limit:
+                return False
+            self._count += 1
+            return True
 
 
 class LegPlanner:
@@ -61,6 +66,7 @@ class LegPlanner:
         self._places, self._origins = places, origins
         self._osrm, self._kakao, self._cache, self._budget = osrm, kakao, cache, kakao_budget
         self._walk_max_s = walk_max_minutes * 60
+        self._pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="legs")
 
     def point(self, point_id: str) -> LatLon:
         p = self._places.get(point_id) or self._origins.get(point_id)
@@ -72,6 +78,25 @@ class LegPlanner:
         """구간마다 결과 dict. OSRM이 실패하면 RoutingError(엔드포인트가 502로 바꾼다)."""
         points = {i: self.point(i) for leg in legs for i in (leg.from_id, leg.to_id)}   # 먼저 전부 확인(422)
         return [self._leg(n, leg, points[leg.from_id], points[leg.to_id]) for n, leg in enumerate(legs)]
+
+    def minutes(self, pairs: list[tuple[str, str]], timeout_s: float = 4.0) -> dict[tuple[str, str], int]:
+        """(출발 id, 도착 id)마다 자동 수단으로 걸리는 시간(분, 앱 타임라인과 같은 올림). 추천 시트의 "이동 +n분"용.
+
+        동시에 묻고 timeout_s까지만 기다린다. 실패하거나 늦은 구간은 결과에서 빠진다(추천 자체는 막지 않는다).
+        """
+        futures = {self._pool.submit(self.plan, [LegRequest(a, b)]): (a, b) for a, b in dict.fromkeys(pairs)}
+        done, late = wait(futures, timeout=timeout_s)
+        for f in late:
+            f.cancel()
+        result = {}
+        for f in done:
+            try:
+                result[futures[f]] = math.ceil(f.result()[0]["minutes"] - 1e-9)
+            except (RoutingError, RequestError) as e:
+                logger.warning("추천 이동 시간 실패 %s: %s", futures[f], e)
+        if late:
+            logger.warning("추천 이동 시간: %d구간이 %.0f초 안에 오지 않았다", len(late), timeout_s)
+        return result
 
     def _leg(self, index: int, leg: LegRequest, a: LatLon, b: LatLon) -> dict:
         walk = self._osrm.walk(a, b)

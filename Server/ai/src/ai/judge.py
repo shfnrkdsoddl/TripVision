@@ -45,6 +45,7 @@ RUN_FILES_SET2: dict[str, Path] = {
     "b2": EVAL_DIR / "runs" / "20261207-1934_b2_test.json",
     "lg2": EVAL_DIR / "runs" / "20261207-1937_lg_test.json",   # 그래프 2판 (거른 후보 전부)
     "lg3": EVAL_DIR / "runs" / "20261207-1940_lg_test.json",   # 그래프 3판 (임베딩 상위 15곳)
+    "lg4": EVAL_DIR / "runs" / "20261220-2145_lg_test.json",   # 그래프 4판 (도보 우회 +45분)
 }
 RUN_SETS = {
     1: (RUN_FILES, RUN_RESULT_FILE),
@@ -240,7 +241,7 @@ def run(methods: list[str], token_budget: int, limit: int | None, eval_set: int 
 def main() -> None:
     parser = argparse.ArgumentParser(description="LLM 심판")
     parser.add_argument("--calibrate", action="store_true", help="대조 20건 채점 후 사람 점수와 비교")
-    parser.add_argument("--run", nargs="+", choices=sorted(set(RUN_FILES) | {"lg3"}),
+    parser.add_argument("--run", nargs="+", choices=sorted(set(RUN_FILES) | set(RUN_FILES_SET2)),
                         help="기준선 결과의 유효 추천 전체 채점 (예: --run b0 b1)")
     parser.add_argument("--set", type=int, choices=sorted(RUN_SETS), default=1, dest="eval_set",
                         help="평가 세트 판. 2 = 12-07 다시 잰 결과 (결과 파일도 따로)")
