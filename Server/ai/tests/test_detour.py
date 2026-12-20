@@ -113,6 +113,20 @@ def test_osrm_table_is_split_and_joined_in_order():
     assert max(sizes) <= 100
 
 
+def test_osrm_rechecks_near_pair_with_odd_time():
+    asked = []
+
+    def handler(req: httpx.Request):
+        n = len(req.url.params["destinations"].split(";"))
+        asked.append(n)
+        return httpx.Response(200, json={"durations": [[30] if n == 1 else [2000, 2000]]})
+
+    src = [{"lat": 35.1, "lon": 129.0}]
+    near, far = {"lat": 35.1005, "lon": 129.0}, {"lat": 35.12, "lon": 129.0}      # 약 55m, 2.2km
+    out = osrm(handler).table(src, [near, far])[0]
+    assert out == [0.5, 2000 / 60] and asked == [2, 1]            # 가까운 쌍만 다시 묻는다
+
+
 def test_osrm_error_becomes_routing_error():
     with pytest.raises(RoutingError):
         osrm(lambda r: httpx.Response(500)).table([{"lat": 1, "lon": 1}], [{"lat": 1, "lon": 1}])

@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from ai.make_scenarios import km
+
 LatLon = tuple[float, float]
 
 
@@ -70,6 +72,9 @@ class OsrmClient:
 class OsrmWalkTimes:
     """여러 지점 사이의 도보 시간을 한 번에 (OSRM table). 추천 후보 거르기용이라 경로 좌표는 받지 않는다."""
     CHUNK = 90      # osrm-routed의 지점 수 상한(기본 100)보다 작게 나눠 묻는다
+    # 바로 옆 두 지점을 여러 지점과 함께 물으면 드물게 한 바퀴 도는 시간이 온다(평가 2,244쌍 중 1쌍: 0.5분 → 33분, 12-20).
+    # 한 쌍만 물으면 맞으므로, 가까운데 오래 걸린다는 쌍만 다시 묻는다. 정말 막힌 곳이면 같은 값이 온다.
+    NEAR_KM, SUSPICIOUS_MIN = 0.5, 15.0
 
     def __init__(self, base_url: str, client: httpx.Client | None = None) -> None:
         self._base = base_url.rstrip("/")
@@ -84,6 +89,15 @@ class OsrmWalkTimes:
         if len(sources) > self.CHUNK:
             return [row for i in range(0, len(sources), self.CHUNK)
                     for row in self.table(sources[i:i + self.CHUNK], destinations)]
+        rows = self._ask(sources, destinations)
+        if len(sources) * len(destinations) > 1:
+            for i, a in enumerate(sources):
+                for j, b in enumerate(destinations):
+                    if rows[i][j] > self.SUSPICIOUS_MIN and km(a, b) <= self.NEAR_KM:
+                        rows[i][j] = self._ask([a], [b])[0][0]
+        return rows
+
+    def _ask(self, sources: list[dict], destinations: list[dict]) -> list[list[float]]:
         points = [*sources, *destinations]
         n = len(sources)
         try:
