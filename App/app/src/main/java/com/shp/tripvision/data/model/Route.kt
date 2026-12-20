@@ -18,4 +18,7 @@ data class Route(
     val endDate: LocalDate get() = days.last().date
     //모든 날의 장소를 순서대로 (목록 카드, 비 알림처럼 날짜를 가리지 않는 곳에서 쓴다)
     val allStops: List<RouteStop> get() = days.flatMap { it.stops }
+
+    //비 예보를 확인할 장소: 시각이 계산된 날의 장소만 (12-20 결정). "계산 필요"인 날의 visitAt은 근거가 없다
+    val calculatedStops: List<RouteStop> get() = days.filterNot { it.needsCalc }.flatMap { it.stops }
 }

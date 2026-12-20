@@ -87,7 +87,7 @@ class RouteDetailViewModel @Inject constructor(
     // 장소나 방문 시각이 바뀔 때만 다시 묻는다. 제목만 바꾼 저장에는 날씨를 다시 확인하지 않는다.
     // flatMapLatest: 확인 중에 경로가 또 바뀌면 이전 요청을 취소하고 새로 묻는다.
     private val weather: Flow<WeatherState> = route
-        .map { it?.allStops.orEmpty() }
+        .map { it?.calculatedStops.orEmpty() }
         .distinctUntilChanged { old, new -> old.weatherKey() == new.weatherKey() }
         .flatMapLatest { stops ->
             flow {

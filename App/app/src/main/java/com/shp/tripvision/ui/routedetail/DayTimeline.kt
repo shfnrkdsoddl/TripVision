@@ -162,8 +162,8 @@ fun dayNotices(day: RouteDay, now: LocalDateTime): List<DayNotice> {
 }
 
 fun noticeText(notice: DayNotice): String = when (notice) {
-    NeedsEndpoints -> "편집에서 출발지·도착지를 정하면 시각을 계산합니다."
-    CalcFailed -> "시각을 계산하지 못했습니다."
+    NeedsEndpoints -> "편집에서 출발지·도착지를 정하면 시각을 계산합니다. 시각이 정해지면 비 예보를 확인합니다."
+    CalcFailed -> "시각을 계산하지 못했습니다. 시각이 정해지면 비 예보를 확인합니다."
     is StaleLegs -> "대중교통 정보가 30일 넘게 지났습니다(${notice.count}구간). 노선이 바뀌었을 수 있습니다."
     is Overdue -> "도착이 마감 ${notice.deadline.toTime()}보다 ${notice.minutes}분 늦습니다."
 }
