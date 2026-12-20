@@ -202,7 +202,7 @@ private fun AlternativeCard(alt: Alternative, onApply: () -> Unit) {
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 InfoTag(
-                    text = "동선 ${if (alt.detourKm >= 0) "+" else ""}${alt.detourKm.km()}km",
+                    text = travelTag(alt),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
@@ -255,6 +255,17 @@ private fun ColumnScope.FailedContent(
 
 
 private fun Double.km(): String = String.format(Locale.US, "%.1f", this)
+
+//바꾸면 이동이 얼마나 달라지는지. 실제 시간을 모르면 직선거리로 (12-20)
+internal fun travelTag(alt: Alternative): String {
+    val minutes = alt.addedMinutes
+    return when {
+        minutes == null -> "동선 ${if (alt.detourKm >= 0) "+" else ""}${alt.detourKm.km()}km"
+        minutes > 0 -> "이동 +${minutes}분"
+        minutes < 0 -> "이동 ${minutes}분"
+        else -> "이동 시간 같음"
+    }
+}
 
 private val RejectReason.label: String
     get() = when (this) {

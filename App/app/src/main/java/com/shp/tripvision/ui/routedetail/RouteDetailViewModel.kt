@@ -132,16 +132,15 @@ class RouteDetailViewModel @Inject constructor(
         )
 
     fun requestRecommendation(target: RouteStop) {
-        // 그날 장소만 보낸다. 경로 전체를 보내면 하루의 마지막 장소의 다음 장소가 다음 날 첫 장소가 된다
-        val stops = uiState.value.route?.days
+        // 그날만 보낸다. 경로 전체를 보내면 하루의 마지막 장소의 다음 장소가 다음 날 첫 장소가 된다
+        val day = uiState.value.route?.days
             ?.firstOrNull { day -> day.stops.any { it.id == target.id } }
-            ?.stops
             ?: return
         recommendJob?.cancel()
         recommendState.value = RecommendState.Loading(target)
         recommendJob = viewModelScope.launch {
             recommendState.value = try {
-                RecommendState.Loaded(target, recommendRepository.recommend(stops, target))
+                RecommendState.Loaded(target, recommendRepository.recommend(day, target))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

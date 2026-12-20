@@ -10,7 +10,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RecommendRequestDto(
     val stops: List<StopDto>,
-    @SerialName("rain_stop_id") val rainStopId: Long
+    @SerialName("rain_stop_id") val rainStopId: Long,
+    //그날 출발지·도착지. 첫 장소나 마지막 장소를 바꿀 때 이동 시간에 쓴다 (12-20)
+    @SerialName("start_id") val startId: String?,
+    @SerialName("end_id") val endId: String?,
 )
 
 @Serializable
@@ -32,6 +35,7 @@ data class AlternativeDto(
     val indoor: String?,
     val km: Double,
     @SerialName("detour_km") val detourKm: Double,
+    @SerialName("added_minutes") val addedMinutes: Int? = null,
     val reason: String,
 )
 
@@ -64,6 +68,7 @@ private fun AlternativeDto.toModel(): Alternative? {
         isIndoor = indoor == "indoor",
         distanceKm = km,
         detourKm = detourKm,
+        addedMinutes = addedMinutes,
         reason = reason,
     )
 }

@@ -13,5 +13,6 @@ data class Alternative(
     val isIndoor: Boolean, //false면 혼합(일부 실내)
     val distanceKm: Double,
     val detourKm: Double,
+    val addedMinutes: Int?,   //바꾸면 늘어나는 실제 이동 시간(분, 줄면 음수). 서버가 구하지 못하면 null
     val reason: String
 )
