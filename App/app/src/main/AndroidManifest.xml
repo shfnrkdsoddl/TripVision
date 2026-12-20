@@ -16,6 +16,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication"
         android:name=".TripVisionApplication">
+        <!-- 옛 Google Play 서비스의 지도 엔진이 org.apache.http를 찾는다. 없으면 지도를 열 때 앱이 죽는다 (TS-11) -->
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" />
         <!-- Google 지도 키: app/build.gradle.kts가 local.properties의 MAPS_API_KEY를 넣는다 -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"

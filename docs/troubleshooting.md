@@ -347,3 +347,40 @@ Gradle의 `connected…AndroidTest` 작업은 테스트할 앱 APK와 테스트 
 - 휴대폰에서 도는 테스트를 실행하기 전에, 빌드 도구가 그 기기에 무엇을 설치·삭제하는지 먼저 확인한다. "테스트 코드가 앱 데이터를 안 건드린다"와 "테스트 실행이 앱을 안 건드린다"는 다르다.
 - 기기의 중요한 데이터는 작업 전에 백업한다. 이번에는 12-12 백업이 있어 대부분 복구할 수 있었다.
 
+## TS-11. 가상기기에서 상세 화면을 열면 앱이 강제 종료됨 (옛 Google Play 서비스의 지도 엔진과 `org.apache.http`)
+
+- **날짜:** 2026-12-20
+- **영역:** Android 지도(`maps-compose` 8.3.1), 매니페스트
+- **환경:** 가상기기 Pixel 3a API 34(Android 14), Google Play 서비스 23.18.18(2023년판), 앱 `targetSdk` 37
+
+### 증상
+실제 휴대폰에서는 문제가 없던 앱이, 가상기기에서는 지도가 있는 경로 상세 화면을 열고 몇 초 안에 강제 종료됐다. 열 때마다 똑같이 났다.
+
+처음에는 다른 문제로 보였다. 앱이 죽자 뒤에 있던 예전 개발판(`com.shp.tripvision`, 12-11 설치, 이름·아이콘이 같음)이 앞으로 나와 "새 화면이 반영되지 않은 것"처럼 보였다.
+
+### 원인
+지도 SDK는 실제 지도 엔진을 기기의 Google Play 서비스에서 불러와 쓴다. 가상기기의 옛 Play 서비스에 든 지도 엔진은 `org.apache.http` 클래스를 쓰는데, `targetSdk` 28 이상인 앱에서는 이 라이브러리가 기본으로 빠진다. 엔진의 배경 스레드에서 `NoClassDefFoundError`가 나고, 앱 코드가 잡을 수 없어 앱 전체가 종료된다.
+
+```
+FATAL EXCEPTION: Thread-11   Process: com.shp.tripvision.debug
+java.lang.NoClassDefFoundError: Failed resolution of: Lorg/apache/http/ProtocolVersion;
+    at ...com.google.android.gms.dynamite_mapsdynamite@231818047@23.18.18
+```
+
+### 확인 방법
+- 앞에 있는 앱: `adb shell dumpsys activity activities | grep topResumedActivity` → 예전 패키지였다.
+- 강제 종료 기록: `adb logcat -b crash -d` → 위 스택. 앱 코드는 한 줄도 없고 전부 Play 서비스 쪽이다.
+- Play 서비스 버전: `adb shell dumpsys package com.google.android.gms | grep versionName`
+
+### 해결
+`AndroidManifest.xml`의 `<application>` 안에 선택 라이브러리로 선언한다.
+
+```xml
+<uses-library android:name="org.apache.http.legacy" android:required="false" />
+```
+
+`required="false"`라서 이 라이브러리가 없는 기기에도 설치된다. 이 선언만 넣고 같은 화면을 다시 열자 강제 종료가 없어지고 지도·핀·경로 선이 정상으로 나왔다(바꾼 것은 이 선언 하나).
+
+### 배운 점
+- 지도처럼 Play 서비스에 기대는 기능은 같은 APK라도 기기의 Play 서비스 버전에 따라 다르게 동작한다. 최신 휴대폰 한 대로는 이런 문제가 보이지 않는다.
+- 화면이 예상과 다르면 코드부터 의심하기 전에 앞에 떠 있는 앱의 패키지와 강제 종료 기록을 먼저 본다.
